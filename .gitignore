@@ -1,0 +1,11 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Local builds and unrelated workspace files
+*.apk
+/typeglow/
+/typeglow.zip
+/ОТЛОЖЕННОЕ.md
