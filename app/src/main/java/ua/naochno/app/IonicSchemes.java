@@ -17,7 +17,7 @@ final class IonicSchemes {
     static final class Atom {final String element;final float x,y;Atom(String e,float x,float y){element=e;this.x=x;this.y=y;}}
     static final class Bond {final int a,b,order;Bond(int a,int b,int order){this.a=a;this.b=b;this.order=order;}}
     static final class Component {final List<Atom> atoms;final List<Bond> bonds;final int charge;Component(List<Atom>a,List<Bond>b,int c){atoms=Collections.unmodifiableList(a);bonds=Collections.unmodifiableList(b);charge=c;}}
-    static final class Scheme {final List<Component> components;Scheme(List<Component> c){components=Collections.unmodifiableList(c);}}
+    static final class Scheme {final List<Component> components;final String label;Scheme(List<Component> c,String label){components=Collections.unmodifiableList(c);this.label=label;}}
     private static final class Holder {static final Map<String,Scheme> DATA=load();}
     static Scheme get(String id){return Holder.DATA.get(id);}
     static Map<String,Scheme> all(){return Holder.DATA;}
@@ -37,7 +37,7 @@ final class IonicSchemes {
                     List<Bond> bonds=new ArrayList<>();for(int i=0;i<bb.length();i++){JSONObject row=bb.getJSONObject(i);int a=row.getInt("a"),b=row.getInt("b"),order=row.getInt("order");if(a<0||b<0||a>=aa.length()||b>=aa.length()||a==b||order<1||order>3)throw new IllegalArgumentException("Invalid bond");bonds.add(new Bond(a,b,order));}
                     components.add(new Component(normalized,bonds,charge));
                 }
-                if(totalCharge!=0||!counts.equals(substance.atoms))throw new IllegalArgumentException("Ion composition/charge "+id);result.put(id,new Scheme(components));
+                if(totalCharge!=0||!counts.equals(substance.atoms))throw new IllegalArgumentException("Ion composition/charge "+id);String label=structures.getJSONObject(id).optString("label","");if(label.isEmpty()||label.equals("Схема іонів"))label="Умовна схема іонів";result.put(id,new Scheme(components,label));
             }
         }catch(Exception e){Log.e("NaochnoIons","Could not read ion schemes",e);return Collections.emptyMap();}
         return Collections.unmodifiableMap(result);

@@ -168,10 +168,10 @@ final class MoleculeField extends View {
     private void drawParticle(Canvas c,Particle part){
         int count=part.atoms.size();if(part.atom!=null){atom(c,part.atom,part.x,part.y,dp(18));return;}
         MolecularStructures.Structure structure=MolecularStructures.get(part.substance.id);
-        CrystalStructures.Cell crystal=CrystalStructures.get(part.substance.id);
-        if(structure==null&&crystal!=null){drawCrystal(c,part,crystal);return;}
         IonicSchemes.Scheme ions=IonicSchemes.get(part.substance.id);
         if(structure==null&&ions!=null){drawIonicScheme(c,part,ions);return;}
+        CrystalStructures.Cell crystal=CrystalStructures.get(part.substance.id);
+        if(structure==null&&crystal!=null){drawCrystal(c,part,crystal);return;}
         float radius=dp(count>20?6.5f:count>8?9f:count>3?11f:15f);
         if(structure!=null){
             float size=structureSize(count);
@@ -188,24 +188,26 @@ final class MoleculeField extends View {
         }
     }
     private void drawIonicScheme(Canvas c,Particle part,IonicSchemes.Scheme scheme){
-        int count=scheme.components.size(),columns=Math.min(4,(int)Math.ceil(Math.sqrt(count*1.5))),rows=(count+columns-1)/columns;float step=dp(60),componentSize=dp(40),radius=dp(6);
+        int count=scheme.components.size(),columns=Math.min(4,(int)Math.ceil(Math.sqrt(count*1.5))),rows=(count+columns-1)/columns;float step=dp(48),componentSize=dp(37),radius=dp(6);
         for(int i=0;i<count;i++){
             IonicSchemes.Component component=scheme.components.get(i);int row=i/columns,col=i%columns,items=Math.min(columns,count-row*columns);float x=part.x+(col-(items-1)/2f)*step,y=part.y+(row-(rows-1)/2f)*step;
             for(IonicSchemes.Bond edge:component.bonds){IonicSchemes.Atom a=component.atoms.get(edge.a),b=component.atoms.get(edge.b);chemicalBond(c,x+a.x*componentSize,y+a.y*componentSize,x+b.x*componentSize,y+b.y*componentSize,edge.order,"",1);}
             for(IonicSchemes.Atom a:component.atoms)atom(c,a.element,x+a.x*componentSize,y+a.y*componentSize,radius);
-            if(component.charge!=0)text(c,(Math.abs(component.charge)>1?Integer.toString(Math.abs(component.charge)):"")+(component.charge>0?"⁺":"⁻"),x+dp(25),y-dp(22),9,INK);
+            if(component.charge!=0)text(c,(Math.abs(component.charge)>1?Integer.toString(Math.abs(component.charge)):"")+(component.charge>0?"⁺":"⁻"),x+dp(21),y-dp(20),9,INK);
         }
-        float label=part.y+rows*step/2+dp(8);text(c,part.formula(),part.x,label,13,INK);text(c,part.name(),part.x,label+dp(15),10,INK);text(c,"Умовна схема іонів · не кристал",part.x,label+dp(28),9,INK);
+        float label=part.y+rows*step/2+dp(8);text(c,part.formula(),part.x,label,13,INK);text(c,part.name(),part.x,label+dp(15),10,INK);text(c,scheme.label,part.x,label+dp(28),9,INK);
     }
     private void drawCrystal(Canvas c,Particle part,CrystalStructures.Cell cell){
-        int n=cell.sites.size();float[] xs=new float[n],ys=new float[n],zs=new float[n];float minX=Float.POSITIVE_INFINITY,maxX=Float.NEGATIVE_INFINITY,minY=Float.POSITIVE_INFINITY,maxY=Float.NEGATIVE_INFINITY;
-        for(int i=0;i<n;i++){CrystalStructures.Site a=cell.sites.get(i);xs[i]=a.x*.866f-a.y*.5f;ys[i]=a.x*.25f+a.y*.433f-a.z*.866f;zs[i]=a.x*.433f+a.y*.75f+a.z*.5f;minX=Math.min(minX,xs[i]);maxX=Math.max(maxX,xs[i]);minY=Math.min(minY,ys[i]);maxY=Math.max(maxY,ys[i]);}
+        List<CrystalStructures.Site> sites=new ArrayList<>(cell.sites);boolean fragment=sites.size()>20;
+        if(fragment){float ax=0,ay=0,az=0;for(CrystalStructures.Site site:sites){ax+=site.x;ay+=site.y;az+=site.z;}final float mx=ax/sites.size(),my=ay/sites.size(),mz=az/sites.size();java.util.Collections.sort(sites,(a,b)->Float.compare((a.x-mx)*(a.x-mx)+(a.y-my)*(a.y-my)+(a.z-mz)*(a.z-mz),(b.x-mx)*(b.x-mx)+(b.y-my)*(b.y-my)+(b.z-mz)*(b.z-mz)));sites=new ArrayList<>(sites.subList(0,16));}
+        int n=sites.size();float[] xs=new float[n],ys=new float[n],zs=new float[n];float minX=Float.POSITIVE_INFINITY,maxX=Float.NEGATIVE_INFINITY,minY=Float.POSITIVE_INFINITY,maxY=Float.NEGATIVE_INFINITY;
+        for(int i=0;i<n;i++){CrystalStructures.Site a=sites.get(i);xs[i]=a.x*.866f-a.y*.5f;ys[i]=a.x*.25f+a.y*.433f-a.z*.866f;zs[i]=a.x*.433f+a.y*.75f+a.z*.5f;minX=Math.min(minX,xs[i]);maxX=Math.max(maxX,xs[i]);minY=Math.min(minY,ys[i]);maxY=Math.max(maxY,ys[i]);}
         float extent=Math.max(maxX-minX,maxY-minY);if(extent<.001f)extent=1;float scale=dp(140)/extent,cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-        float[] nearest=new float[n];java.util.Arrays.fill(nearest,Float.POSITIVE_INFINITY);for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){CrystalStructures.Site a=cell.sites.get(i),b=cell.sites.get(j);float d=(float)Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z));if(d>.1f){nearest[i]=Math.min(nearest[i],d);nearest[j]=Math.min(nearest[j],d);}}
-        paint.setShader(null);paint.setStyle(Paint.Style.STROKE);paint.setColor(Color.argb(160,126,132,140));paint.setStrokeWidth(dp(2));paint.setStrokeCap(Paint.Cap.BUTT);paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(5),dp(5)},0));for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){CrystalStructures.Site a=cell.sites.get(i),b=cell.sites.get(j);float d=(float)Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z));if(d>.1f&&d<=Math.max(nearest[i],nearest[j])*1.12f)c.drawLine(part.x+(xs[i]-cx)*scale,part.y+(ys[i]-cy)*scale,part.x+(xs[j]-cx)*scale,part.y+(ys[j]-cy)*scale,paint);}paint.setPathEffect(null);
+        float[] nearest=new float[n];java.util.Arrays.fill(nearest,Float.POSITIVE_INFINITY);for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){CrystalStructures.Site a=sites.get(i),b=sites.get(j);float d=(float)Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z));if(d>.1f){nearest[i]=Math.min(nearest[i],d);nearest[j]=Math.min(nearest[j],d);}}
+        paint.setShader(null);paint.setStyle(Paint.Style.STROKE);paint.setColor(Color.argb(160,126,132,140));paint.setStrokeWidth(dp(2));paint.setStrokeCap(Paint.Cap.BUTT);paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(5),dp(5)},0));for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){CrystalStructures.Site a=sites.get(i),b=sites.get(j);float d=(float)Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z));if(d>.1f&&d<=Math.max(nearest[i],nearest[j])*1.12f)c.drawLine(part.x+(xs[i]-cx)*scale,part.y+(ys[i]-cy)*scale,part.x+(xs[j]-cx)*scale,part.y+(ys[j]-cy)*scale,paint);}paint.setPathEffect(null);
         java.util.List<Integer> order=new ArrayList<>();for(int i=0;i<n;i++)order.add(i);java.util.Collections.sort(order,(a,b)->Float.compare(zs[a],zs[b]));
-        for(int i:order)atom(c,cell.sites.get(i).element,part.x+(xs[i]-cx)*scale,part.y+(ys[i]-cy)*scale,dp(n>25?5:8));
-        text(c,part.formula(),part.x,part.y+dp(83),13,INK);text(c,part.name(),part.x,part.y+dp(98),10,INK);text(c,"Приклад комірки · пунктир: сусіди",part.x,part.y+dp(111),9,INK);
+        for(int i:order)atom(c,sites.get(i).element,part.x+(xs[i]-cx)*scale,part.y+(ys[i]-cy)*scale,dp(n>25?5:8));
+        text(c,part.formula(),part.x,part.y+dp(83),13,INK);text(c,part.name(),part.x,part.y+dp(98),10,INK);text(c,cell.note.isEmpty()?(fragment?"Фрагмент ґратки · пунктир: сусіди":"Приклад комірки · пунктир: сусіди"):(cell.note+(fragment?" · фрагмент":"")),part.x,part.y+dp(111),9,INK);
     }
     private void advance(){if(anim<1)return;if(stage<2){stage++;animateStep();return;}particles.removeAll(reactants);int index=0;for(ChemistryDatabase.Term term:reaction.products)for(int i=0;i<term.coefficient;i++){AtomGroup group=outputs.get(index++);particles.add(new Particle(null,term.substance,term.substance.atomSymbols(),group.x,group.y,phaseMarks.containsKey(term.substanceId)?phaseMarks.get(term.substanceId):""));}stage=-1;invalidate();}
     private void animateStep(){anim=0;ValueAnimator a=ValueAnimator.ofFloat(0,1);a.setDuration(900);a.addUpdateListener(v->{anim=(float)v.getAnimatedValue();invalidate();});a.start();}

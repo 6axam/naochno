@@ -16,9 +16,9 @@ for entry in catalog:
     crystal = crystals.get(ident)
     ion = ions.get(ident)
     rows.append({'id': ident, 'formula': entry['formula'], 'name_uk': entry['name_uk'],
-                 'atoms': entry['atoms'], 'structure': 'molecule' if source else 'crystal' if crystal else 'ionic_scheme' if ion else 'missing',
-                 'source': source['source']['url'] if source else crystal['url'] if crystal else None,
-                 'ion_sources': sorted({c['source'] for c in ion['components'] if c.get('source')}) if ion and not source and not crystal else []})
+                 'atoms': entry['atoms'], 'structure': 'molecule' if source else 'ionic_scheme' if ion else 'crystal' if crystal else 'missing',
+                 'source': source['source']['url'] if source else crystal['url'] if crystal and not ion else None,
+                 'ion_sources': sorted({c['source'] for c in ion['components'] if c.get('source')}) if ion and not source else []})
 result = {'total': len(rows), 'molecules': sum(r['structure'] == 'molecule' for r in rows),
           'crystals': sum(r['structure'] == 'crystal' for r in rows),
           'ionic_schemes': sum(r['structure'] == 'ionic_scheme' for r in rows),

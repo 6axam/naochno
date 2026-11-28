@@ -12,6 +12,9 @@ ENTRIES.update({'C': '1000065', 'Na': '9008545', 'Mg': '9008506', 'Al': '9008460
 ENTRIES.update({'MgH2': '4124639', 'AlH3': '4307206', 'CaH2': '4103660', 'NaAlH4': '1533929', 'AlN': '1010514', 'Fe4N': '9004225', 'Cu3N': '1010167', 'CaC2': '1540818', 'Fe3C': '1008725'})
 ENTRIES.update({'FeSO4': '2216658', 'Na2SO4': '1010522', 'CuSO4': '2310620', 'Fe2(SO4)3': '4343674', 'ZnSO4': '1539120', 'MgSO4': '1000027', 'CaSO4': '1537315', 'Ag2SO4': '1509700', '(NH4)2SO4': '1528159', 'Na2SO3': '1010523', 'Ag2SO3': '1509693', 'Na2S2O3': '2310480', 'Na2CO3': '1527606', 'NaHCO3': '1011016', 'MgCO3': '9000096', 'ZnCO3': '9000099', 'FeCO3': '1548824', 'NH4HCO3': '9009605', 'NaNO3': '1011029', 'Cu(NO3)2': '1542184', 'Ca(NO3)2': '5910045', 'AgNO3': '1509468', 'NaNO2': '1010525', 'AgNO2': '1010262', 'NaClO4': '1010214', 'Mg(ClO4)2': '2018117', 'AgClO4': '1010574', 'CuSO4·5H2O': '1565849', 'NH4NO3': '9008080', 'NH4ClO4': '1533304', 'CaSO4·2H2O': '8103630', 'CaCl2·6H2O': '1001770', 'MgCl2·6H2O': '9011352', 'NaO2': '4124631', 'Na2O2': '4124685', 'CaO2': '1530292', 'AgO': '1509488'})
 ENTRIES.update({'Fe': '5000217', 'CaMg(CO3)2': '1200014', 'NaClO3': '1010057'})
+ENTRIES.update({'Mg2C3':'4350825','C3N4':'1534042'})
+NOTES={'Mg2C3':'β-фаза · високий тиск', 'C3N4':'Метастабільна модель'}
+
 root=Path(__file__).resolve().parents[1]/'app/src/main/resources/ua/naochno/app'
 catalog={s['id']:s for s in json.loads((root/'naochno_chemistry.json').read_text())['substances']}
 def read_cell(item):
@@ -25,7 +28,7 @@ def read_cell(item):
   for a in sites:
    frac=gemmi.Fractional(a.fract.x%1,a.fract.y%1,a.fract.z%1);pos=s.cell.orthogonalize(frac);atoms.append({'element':a.element.name,'x':round(pos.x,5),'y':round(pos.y,5),'z':round(pos.z,5)})
   if len(atoms)>80: raise ValueError('cell too large')
-  return ident,{'cod':cod,'url':url,'spacegroup':s.spacegroup_hm,'atoms':atoms},None
+  return ident,{'cod':cod,'url':url,'spacegroup':s.spacegroup_hm,'note':NOTES.get(ident,''),'atoms':atoms},None
  except Exception as e:return ident,None,str(e)
 
 output=root/'crystal_structures.json'

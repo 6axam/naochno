@@ -1,5 +1,47 @@
 {
   "structures": {
+    "Na2O": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Na",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Na",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
     "Na2O2": {
       "kind": "ionic_scheme",
       "label": "Схема іонів",
@@ -94,6 +136,36 @@
         }
       ]
     },
+    "MgO": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
     "MgO2": {
       "kind": "ionic_scheme",
       "label": "Схема іонів",
@@ -132,6 +204,270 @@
           ],
           "charge": -2,
           "source": "https://pubchem.ncbi.nlm.nih.gov/compound/14774"
+        }
+      ]
+    },
+    "Al2O3": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
+    "FeO": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Fe",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
+    "Fe2O3": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Fe",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Fe",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
+    "Cu2O": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
+    "CuO": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
+    "CaO": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Ca",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
         }
       ]
     },
@@ -176,6 +512,36 @@
         }
       ]
     },
+    "ZnO": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Zn",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
+        }
+      ]
+    },
     "ZnO2": {
       "kind": "ionic_scheme",
       "label": "Схема іонів",
@@ -214,6 +580,48 @@
           ],
           "charge": -2,
           "source": "https://pubchem.ncbi.nlm.nih.gov/compound/14774"
+        }
+      ]
+    },
+    "Ag2O": {
+      "kind": "ionic_scheme",
+      "label": "Схема іонів",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Ag",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Ag",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/190217"
         }
       ]
     },
@@ -10576,6 +10984,722 @@
           ],
           "charge": 0,
           "source": "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+        }
+      ]
+    },
+    "Cu2(OH)2CO3": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "element": "H",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 1,
+              "order": 1
+            }
+          ],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "element": "H",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 1,
+              "order": 1
+            }
+          ],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 2,
+              "y": 0.75
+            },
+            {
+              "element": "O",
+              "x": 2.866,
+              "y": -0.75
+            },
+            {
+              "element": "O",
+              "x": 3.7321,
+              "y": 0.75
+            },
+            {
+              "element": "C",
+              "x": 2.866,
+              "y": 0.25
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 1,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 2,
+              "b": 3,
+              "order": 2
+            }
+          ],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/19660"
+        }
+      ]
+    },
+    "Cu3(OH)2(CO3)2": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Cu",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "element": "H",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 1,
+              "order": 1
+            }
+          ],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "element": "H",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 1,
+              "order": 1
+            }
+          ],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 2,
+              "y": 0.75
+            },
+            {
+              "element": "O",
+              "x": 2.866,
+              "y": -0.75
+            },
+            {
+              "element": "O",
+              "x": 3.7321,
+              "y": 0.75
+            },
+            {
+              "element": "C",
+              "x": 2.866,
+              "y": 0.25
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 1,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 2,
+              "b": 3,
+              "order": 2
+            }
+          ],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/19660"
+        },
+        {
+          "atoms": [
+            {
+              "element": "O",
+              "x": 2,
+              "y": 0.75
+            },
+            {
+              "element": "O",
+              "x": 2.866,
+              "y": -0.75
+            },
+            {
+              "element": "O",
+              "x": 3.7321,
+              "y": 0.75
+            },
+            {
+              "element": "C",
+              "x": 2.866,
+              "y": 0.25
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 1,
+              "b": 3,
+              "order": 1
+            },
+            {
+              "a": 2,
+              "b": 3,
+              "order": 2
+            }
+          ],
+          "charge": -2,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/19660"
+        }
+      ]
+    },
+    "NaH": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Na",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 1,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "H",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/166653"
+        }
+      ]
+    },
+    "ZnH2": {
+      "kind": "ionic_scheme",
+      "label": "Формальний склад · не будова",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Zn",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "H",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/166653"
+        },
+        {
+          "atoms": [
+            {
+              "element": "H",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -1,
+          "source": "https://pubchem.ncbi.nlm.nih.gov/compound/166653"
+        }
+      ]
+    },
+    "Mg3N2": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        }
+      ]
+    },
+    "Ca3N2": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Ca",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Ca",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Ca",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        }
+      ]
+    },
+    "Zn3N2": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Zn",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Zn",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Zn",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        },
+        {
+          "atoms": [
+            {
+              "element": "N",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -3,
+          "source": "https://edu.rsc.org/download?ac=541082"
+        }
+      ]
+    },
+    "Al4C3": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Al",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 3,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -4,
+          "source": "https://wrap.warwick.ac.uk/id/eprint/18384/"
+        },
+        {
+          "atoms": [
+            {
+              "element": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -4,
+          "source": "https://wrap.warwick.ac.uk/id/eprint/18384/"
+        },
+        {
+          "atoms": [
+            {
+              "element": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": -4,
+          "source": "https://wrap.warwick.ac.uk/id/eprint/18384/"
+        }
+      ]
+    },
+    "Mg2C3": {
+      "kind": "ionic_scheme",
+      "label": "Умовна схема іонів · не кристал",
+      "components": [
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "Mg",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "bonds": [],
+          "charge": 2,
+          "source": null
+        },
+        {
+          "atoms": [
+            {
+              "element": "C",
+              "x": -1,
+              "y": 0
+            },
+            {
+              "element": "C",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "element": "C",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "bonds": [
+            {
+              "a": 0,
+              "b": 1,
+              "order": 2
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "order": 2
+            }
+          ],
+          "charge": -4,
+          "source": "https://pubs.acs.org/doi/10.1021/ic00041a018"
         }
       ]
     }

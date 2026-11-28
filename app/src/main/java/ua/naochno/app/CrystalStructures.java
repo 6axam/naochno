@@ -19,8 +19,8 @@ final class CrystalStructures {
         Site(String element,float x,float y,float z){this.element=element;this.x=x;this.y=y;this.z=z;}
     }
     static final class Cell {
-        final String url; final List<Site> sites;
-        Cell(String url,List<Site> sites){this.url=url;this.sites=Collections.unmodifiableList(sites);}
+        final String url,note; final List<Site> sites;
+        Cell(String url,String note,List<Site> sites){this.url=url;this.note=note;this.sites=Collections.unmodifiableList(sites);}
     }
     private static final class Holder {static final Map<String,Cell> DATA=load();}
     static Cell get(String id){return Holder.DATA.get(id);}
@@ -38,7 +38,7 @@ final class CrystalStructures {
                 for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);String symbol=row.getString("element");float x=(float)row.getDouble("x"),y=(float)row.getDouble("y"),z=(float)row.getDouble("z");if(Float.isNaN(x)||Float.isInfinite(x)||Float.isNaN(y)||Float.isInfinite(y)||Float.isNaN(z)||Float.isInfinite(z))throw new IllegalArgumentException("Invalid coordinates");sites.add(new Site(symbol,x,y,z));counts.put(symbol,counts.containsKey(symbol)?counts.get(symbol)+1:1);}
                 int factor=0;for(Map.Entry<String,Integer> e:substance.atoms.entrySet()){int n=counts.containsKey(e.getKey())?counts.get(e.getKey()):0;if(n%e.getValue()!=0||n==0)throw new IllegalArgumentException("Invalid composition "+id);int f=n/e.getValue();if(factor!=0&&factor!=f)throw new IllegalArgumentException("Invalid composition "+id);factor=f;}
                 if(counts.size()!=substance.atoms.size())throw new IllegalArgumentException("Extra elements "+id);
-                String url=entry.getString("url");if(!url.startsWith("https://www.crystallography.net/cod/"))throw new IllegalArgumentException("Invalid source");cells.put(id,new Cell(url,sites));
+                String url=entry.getString("url");if(!url.startsWith("https://www.crystallography.net/cod/"))throw new IllegalArgumentException("Invalid source");cells.put(id,new Cell(url,entry.optString("note",""),sites));
             }
         }catch(Exception e){Log.e("NaochnoCrystals","Could not read crystal cells",e);return Collections.emptyMap();}
         return Collections.unmodifiableMap(cells);
