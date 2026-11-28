@@ -34,7 +34,7 @@ import android.widget.Toast;
 import java.util.List;
 import java.util.Random;
 
-/** Native Android screens. All content is bundled; no network permission or WebView. */
+/** Native Android screens. Lessons are bundled; network is used for updates only. */
 public final class MainActivity extends Activity {
     private static final int INK=Color.rgb(39,43,57), MUTED=Color.rgb(119,125,143), BG=Color.rgb(249,249,247);
     private static final int WHITE=Color.WHITE, BORDER=Color.rgb(232,234,236);
@@ -48,6 +48,7 @@ public final class MainActivity extends Activity {
     private Curriculum.Subject subject=Curriculum.Subject.CHEMISTRY;
     private int grade=7;
     private RectF transitionOrigin;
+    private AppUpdater updater;
     private boolean compact(){return getResources().getConfiguration().screenHeightDp < 500;}
     private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
 
@@ -56,8 +57,10 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         if(saved!=null){try{screen=Screen.valueOf(saved.getString("screen", "HOME"));subject=Curriculum.Subject.valueOf(saved.getString("subject", "CHEMISTRY"));grade=saved.getInt("grade",7);}catch(IllegalArgumentException ignored){screen=Screen.HOME;}}
-        render();
+        updater=new AppUpdater(this);render();
+        new android.os.Handler().postDelayed(()->{if(!isFinishing())updater.check(false);},2000);
     }
+    @Override protected void onResume(){super.onResume();if(updater!=null)updater.onResume();}
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("screen",screen.name());out.putString("subject",subject.name());out.putInt("grade",grade);}
     @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
     private void render(){switch(screen){case GRADES:showGrades();break;case TOPICS:showTopics();break;case SANDBOX:showSandbox();break;case LESSON:showLesson();break;default:showHome();}}
@@ -140,7 +143,9 @@ public final class MainActivity extends Activity {
         IconView ico=new IconView(3,SAND_DARK);sandbox.addView(ico,new LinearLayout.LayoutParams(dp(compact()?42:54),dp(compact()?42:54)));
         TextView label=text("Пісочниця",21,INK,true);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(17);sandbox.addView(label,lp);
         touch(sandbox,()->{screen=Screen.SANDBOX;render();});c.addView(sandbox,new LinearLayout.LayoutParams(-1,dp(compact()?70:96)));
-        TextView version=text(appVersion(),11,Color.BLACK,false);version.setGravity(Gravity.END);version.setPadding(0,dp(8),0,0);c.addView(version,new LinearLayout.LayoutParams(-1,dp(23)));
+        LinearLayout bottom=row();bottom.setGravity(Gravity.CENTER_VERTICAL);
+        TextView updates=text("↻  Оновлення",12,Color.BLACK,true);updates.setGravity(Gravity.CENTER_VERTICAL);updates.setContentDescription("Перевірити оновлення");updates.setOnClickListener(v->updater.check(true));updates.setClickable(true);bottom.addView(updates,new LinearLayout.LayoutParams(0,dp(36),1));
+        TextView version=text(appVersion(),11,Color.BLACK,false);version.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);bottom.addView(version,new LinearLayout.LayoutParams(-2,dp(36)));c.addView(bottom,new LinearLayout.LayoutParams(-1,dp(36)));
         frostedCards.add(sandbox);
         FrameLayout home=new FrameLayout(this);home.addView(new ScienceBackground(frostedCards),new FrameLayout.LayoutParams(-1,-1));home.addView(root,new FrameLayout.LayoutParams(-1,-1));setPage(home);
     }

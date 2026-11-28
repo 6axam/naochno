@@ -8,11 +8,19 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The sandbox and the remaining lessons are placeholders. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
-The app works offline, uses native Android Views, and is built with Java. It requires Android 6.0 (API 23) or later.
+Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 
 ## Download
 
 Download the APK from [GitHub Releases](../../releases). The current APK is a debug build intended for testing. Android may ask you to allow installation from your file manager or browser.
+
+## Updates
+
+The app checks the latest GitHub release when opened. You can also tap **Оновлення** on the home screen. If a newer version is available, the app downloads its APK, verifies its SHA-256 digest against GitHub release metadata, and opens the Android installer. Android asks for confirmation and may require permission to install updates from Naochno.
+
+An app version without this feature must first be updated manually. Published updates must keep the same Android signing key as the installed app. A separately built debug APK generally uses a different key and cannot update this release without uninstalling it first.
+
+For future releases, use a version tag such as `v0.5.1` and attach an APK named `naochno-0.5.1.apk`. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
 
 ## Build
 
