@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "sources": {
+    "openstax-ionic": "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+    "openstax-hydrogen": "https://openstax.org/books/chemistry/pages/18-5-occurrence-preparation-and-compounds-of-hydrogen",
+    "openstax-reaction-types": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions",
+    "openstax-equations": "https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations",
+    "openstax-metals": "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+    "openstax-oxygen": "https://openstax.org/books/chemistry-2e/pages/18-9-occurrence-preparation-and-compounds-of-oxygen",
+    "openstax-carbonates": "https://openstax.org/books/chemistry-2e/pages/18-6-occurrence-preparation-and-properties-of-carbonates",
+    "openstax-combustion-enthalpy": "https://openstax.org/books/chemistry-2e/pages/5-3-enthalpy",
+    "rsc-acids": "https://edu.rsc.org/experiments/microscale-reactions-of-metals-with-acids/509.article",
+    "rsc-displacement": "https://edu.rsc.org/experiments/exothermic-metal-displacement-reactions/1730.article",
+    "rsc-iron-sulfide": "https://edu.rsc.org/representing-chemical-reactions/iron-and-sulfur-reaction/713.article",
+    "rsc-zinc-sulfide": "https://edu.rsc.org/properties-of-elements-and-compounds/the-reaction-between-zinc-powder-and-sulfur/714.article",
+    "purdue-copper-oxide": "https://chemed.chem.purdue.edu/demos/demosheets/9.9.html",
+    "purdue-magnesium-carbon-dioxide": "https://chemed.chem.purdue.edu/demos/demosheets/9.8.html",
+    "purdue-carbon-dioxide": "https://chemed.chem.purdue.edu/genchem/demosheets/18.2.html",
+    "harvard-silver-chloride": "https://sciencedemonstrations.fas.harvard.edu/presentations/precipitation-silver-chloride",
+    "wisconsin-copper-sulfate": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/ccaold/main/cuso/page1.htm",
+    "wisconsin-ionic-equations": "https://www2.chem.wisc.edu/deptfiles/genchem/sstutorial/Text11/Tx116/tx116.html",
+    "illinois-reaction-types": "https://www.chem.uiuc.edu/rogers/Text8/Tx82/tx82.html",
+    "ohio-main-group": "https://u.osu.edu/cbcdemolab/demos-2/demos-by-topic/main-group-elements/",
+    "penn-state-sodium-water": "https://science.psu.edu/chem/undergrad/about-our-program/demonstrations",
+    "uc-davis-copper-cycle": "https://chemistry.ucdavis.edu/sites/g/files/dgvnsk196/files/inline-files/Chem%202A%20Lab%20Manual%202018%20Summer.pdf",
+    "ut-dallas-iron-oxide": "https://personal.utdallas.edu/~son051000/chem1311/Lectures2012/Chapter9b.pdf",
+    "fsu-magnesium-oxide": "https://www.chem.fsu.edu/chemlab/chm1045lmanual/calorimetry/introduction.html",
+    "nasa-ozone": "https://science.nasa.gov/earth/earth-observatory/ozone/",
+    "ozone-kinetics": "https://arxiv.org/abs/2109.00315",
+    "mit-ammonia": "https://ocw.mit.edu/courses/20-106j-systems-microbiology-fall-2006/fcc2105e34fd77250eb0236cff9c9a31_slides14.pdf",
+    "mtsu-silver-chloride": "https://chemistry.mtsu.edu/wp-content/uploads/sites/57/2024/07/GravimetricChloride.pdf"
+  },
+  "reactions": [
+    {
+      "reactants": [{"formula": "H", "coefficient": 1}, {"formula": "H", "coefficient": 1}],
+      "products": [{"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Умовна збірка молекули з атомів",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "O", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "O₂", "coefficient": 1, "name": "Кисень"}],
+      "condition": "Умовна збірка молекули з атомів",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "N", "coefficient": 1}, {"formula": "N", "coefficient": 1}],
+      "products": [{"formula": "N₂", "coefficient": 1, "name": "Азот"}],
+      "condition": "Умовна збірка молекули з атомів",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "Cl", "coefficient": 1}, {"formula": "Cl", "coefficient": 1}],
+      "products": [{"formula": "Cl₂", "coefficient": 1, "name": "Хлор"}],
+      "condition": "Умовна збірка молекули з атомів",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "H", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "OH", "coefficient": 1, "name": "Гідроксильний радикал"}],
+      "condition": "Атомарна модель: утворюється радикал OH",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "OH", "coefficient": 1}, {"formula": "H", "coefficient": 1}],
+      "products": [{"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Умовна атомарна модель",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "H₂", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Умовна збірка молекули води",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "H", "coefficient": 1}, {"formula": "Cl", "coefficient": 1}],
+      "products": [{"formula": "HCl", "coefficient": 1, "name": "Гідроген хлорид"}],
+      "condition": "Умовна атомарна модель",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "C", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "CO", "coefficient": 1, "name": "Карбон(II) оксид"}],
+      "condition": "Умовна атомарна модель",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "CO", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "CO₂", "coefficient": 1, "name": "Карбон(IV) оксид"}],
+      "condition": "Умовна атомарна модель",
+      "kind": "atomic_model"
+    },
+    {
+      "reactants": [{"formula": "O₂", "coefficient": 1}, {"formula": "O", "coefficient": 1}],
+      "products": [{"formula": "O₃", "coefficient": 1, "name": "Озон"}],
+      "condition": "Утворення озону за участю третього тіла",
+      "kind": "reaction",
+      "sources": ["nasa-ozone", "ozone-kinetics"]
+    },
+    {
+      "reactants": [{"formula": "H₂", "coefficient": 1}, {"formula": "Cl₂", "coefficient": 1}],
+      "products": [{"formula": "HCl", "coefficient": 2, "name": "Гідроген хлорид"}],
+      "condition": "На світлі; спрощене сумарне рівняння",
+      "kind": "reaction",
+      "sources": ["openstax-hydrogen"]
+    },
+    {
+      "reactants": [{"formula": "Mg", "coefficient": 2}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "MgO", "coefficient": 2, "name": "Магній оксид"}],
+      "condition": "За запалювання; спрощена модель горіння",
+      "kind": "reaction",
+      "sources": ["fsu-magnesium-oxide"]
+    },
+    {
+      "reactants": [{"formula": "S", "coefficient": 1}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "SO₂", "coefficient": 1, "name": "Сульфур(IV) оксид"}],
+      "condition": "За запалювання; S — формульна одиниця сірки",
+      "kind": "reaction",
+      "sources": ["ohio-main-group"]
+    },
+    {
+      "reactants": [{"formula": "C", "coefficient": 1}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "CO₂", "coefficient": 1, "name": "Карбон(IV) оксид"}],
+      "condition": "Горіння за надлишку кисню",
+      "kind": "reaction",
+      "sources": ["openstax-combustion-enthalpy"]
+    },
+    {
+      "reactants": [{"formula": "Fe", "coefficient": 1}, {"formula": "S", "coefficient": 1}],
+      "products": [{"formula": "FeS", "coefficient": 1, "name": "Ферум(II) сульфід"}],
+      "condition": "За нагрівання; S — формульна одиниця сірки",
+      "kind": "reaction",
+      "sources": ["rsc-iron-sulfide"]
+    },
+    {
+      "reactants": [{"formula": "HCl", "coefficient": 1}, {"formula": "NaOH", "coefficient": 1}],
+      "products": [{"formula": "NaCl", "coefficient": 1, "name": "Натрій хлорид"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Водні розчини; нейтралізація",
+      "kind": "reaction",
+      "sources": ["openstax-reaction-types"]
+    },
+    {
+      "reactants": [{"formula": "H₂SO₄", "coefficient": 1}, {"formula": "NaOH", "coefficient": 2}],
+      "products": [{"formula": "Na₂SO₄", "coefficient": 1, "name": "Натрій сульфат"}, {"formula": "H₂O", "coefficient": 2, "name": "Вода"}],
+      "condition": "Водні розчини; повна нейтралізація",
+      "kind": "reaction",
+      "sources": ["wisconsin-ionic-equations"]
+    },
+    {
+      "reactants": [{"formula": "Mg", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "MgCl₂", "coefficient": 1, "name": "Магній хлорид"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Хлоридна кислота у водному розчині",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Zn", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "ZnCl₂", "coefficient": 1, "name": "Цинк хлорид"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Хлоридна кислота у водному розчині",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Fe", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "FeCl₂", "coefficient": 1, "name": "Ферум(II) хлорид"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Розбавлена хлоридна кислота",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Zn", "coefficient": 1}, {"formula": "H₂SO₄", "coefficient": 1}],
+      "products": [{"formula": "ZnSO₄", "coefficient": 1, "name": "Цинк сульфат"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Розбавлена сульфатна кислота",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Mg", "coefficient": 1}, {"formula": "H₂SO₄", "coefficient": 1}],
+      "products": [{"formula": "MgSO₄", "coefficient": 1, "name": "Магній сульфат"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Розбавлена сульфатна кислота",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Fe", "coefficient": 1}, {"formula": "CuSO₄", "coefficient": 1}],
+      "products": [{"formula": "FeSO₄", "coefficient": 1, "name": "Ферум(II) сульфат"}, {"formula": "Cu", "coefficient": 1, "name": "Мідь"}],
+      "condition": "Водний розчин купрум(II) сульфату",
+      "kind": "reaction",
+      "sources": ["rsc-displacement"]
+    },
+    {
+      "reactants": [{"formula": "Zn", "coefficient": 1}, {"formula": "CuSO₄", "coefficient": 1}],
+      "products": [{"formula": "ZnSO₄", "coefficient": 1, "name": "Цинк сульфат"}, {"formula": "Cu", "coefficient": 1, "name": "Мідь"}],
+      "condition": "Водний розчин купрум(II) сульфату",
+      "kind": "reaction",
+      "sources": ["rsc-displacement"]
+    },
+    {
+      "reactants": [{"formula": "Cu", "coefficient": 1}, {"formula": "AgNO₃", "coefficient": 2}],
+      "products": [{"formula": "Cu(NO₃)₂", "coefficient": 1, "name": "Купрум(II) нітрат"}, {"formula": "Ag", "coefficient": 2, "name": "Срібло"}],
+      "condition": "Водний розчин; виділяється срібло",
+      "kind": "reaction",
+      "sources": ["illinois-reaction-types"]
+    },
+    {
+      "reactants": [{"formula": "CuSO₄", "coefficient": 1}, {"formula": "NaOH", "coefficient": 2}],
+      "products": [{"formula": "Cu(OH)₂↓", "coefficient": 1, "name": "Купрум(II) гідроксид"}, {"formula": "Na₂SO₄", "coefficient": 1, "name": "Натрій сульфат"}],
+      "condition": "Водні розчини; Cu(OH)₂ випадає в осад",
+      "kind": "reaction",
+      "sources": ["wisconsin-copper-sulfate"]
+    },
+    {
+      "reactants": [{"formula": "CaCO₃", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "CaCl₂", "coefficient": 1, "name": "Кальцій хлорид"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}, {"formula": "CO₂↑", "coefficient": 1, "name": "Вуглекислий газ"}],
+      "condition": "Водний розчин кислоти, виділяється CO₂",
+      "kind": "reaction",
+      "sources": ["openstax-carbonates"]
+    },
+    {
+      "reactants": [{"formula": "H₂", "coefficient": 2}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "H₂O", "coefficient": 2, "name": "Вода"}],
+      "condition": "Горіння водню після запалювання",
+      "kind": "reaction",
+      "sources": ["openstax-hydrogen"]
+    },
+    {
+      "reactants": [{"formula": "NaCl", "coefficient": 1}, {"formula": "AgNO₃", "coefficient": 1}],
+      "products": [{"formula": "AgCl↓", "coefficient": 1, "name": "Аргентум хлорид"}, {"formula": "NaNO₃", "coefficient": 1, "name": "Натрій нітрат"}],
+      "condition": "Водні розчини, випадає осад AgCl",
+      "kind": "reaction",
+      "sources": ["harvard-silver-chloride"]
+    },
+    {
+      "reactants": [{"formula": "Na", "coefficient": 2}, {"formula": "H₂O", "coefficient": 2}],
+      "products": [{"formula": "NaOH", "coefficient": 2, "name": "Натрій гідроксид"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Реакція з водою, виділяється водень",
+      "kind": "reaction",
+      "sources": ["penn-state-sodium-water"]
+    },
+    {
+      "reactants": [{"formula": "Ca", "coefficient": 1}, {"formula": "H₂O", "coefficient": 2}],
+      "products": [{"formula": "Ca(OH)₂", "coefficient": 1, "name": "Кальцій гідроксид"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Реакція з водою, виділяється водень",
+      "kind": "reaction",
+      "sources": ["openstax-metals"]
+    },
+    {
+      "reactants": [{"formula": "Na", "coefficient": 2}, {"formula": "Cl₂", "coefficient": 1}],
+      "products": [{"formula": "NaCl", "coefficient": 2, "name": "Натрій хлорид"}],
+      "condition": "Пряма взаємодія натрію з хлором",
+      "kind": "reaction",
+      "sources": ["openstax-ionic"]
+    },
+    {
+      "reactants": [{"formula": "Ca", "coefficient": 1}, {"formula": "Cl₂", "coefficient": 1}],
+      "products": [{"formula": "CaCl₂", "coefficient": 1, "name": "Кальцій хлорид"}],
+      "condition": "Пряма взаємодія кальцію з хлором",
+      "kind": "reaction",
+      "sources": ["openstax-ionic"]
+    },
+    {
+      "reactants": [{"formula": "Cu", "coefficient": 2}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "CuO", "coefficient": 2, "name": "Купрум(II) оксид"}],
+      "condition": "Нагрівання міді на повітрі",
+      "kind": "reaction",
+      "sources": ["purdue-copper-oxide"]
+    },
+    {
+      "reactants": [{"formula": "CuO", "coefficient": 1}, {"formula": "H₂", "coefficient": 1}],
+      "products": [{"formula": "Cu", "coefficient": 1, "name": "Мідь"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Відновлення нагрітого оксиду воднем",
+      "kind": "reaction",
+      "sources": ["purdue-copper-oxide"]
+    },
+    {
+      "reactants": [{"formula": "CuO", "coefficient": 1}, {"formula": "H₂SO₄", "coefficient": 1}],
+      "products": [{"formula": "CuSO₄", "coefficient": 1, "name": "Купрум(II) сульфат"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Водний розчин сульфатної кислоти",
+      "kind": "reaction",
+      "sources": ["uc-davis-copper-cycle"]
+    },
+    {
+      "reactants": [{"formula": "MgO", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "MgCl₂", "coefficient": 1, "name": "Магній хлорид"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Водний розчин хлоридної кислоти",
+      "kind": "reaction",
+      "sources": ["fsu-magnesium-oxide"]
+    },
+    {
+      "reactants": [{"formula": "Mg", "coefficient": 2}, {"formula": "CO₂", "coefficient": 1}],
+      "products": [{"formula": "MgO", "coefficient": 2, "name": "Магній оксид"}, {"formula": "C", "coefficient": 1, "name": "Карбон"}],
+      "condition": "Горіння магнію в атмосфері CO₂",
+      "kind": "reaction",
+      "sources": ["purdue-magnesium-carbon-dioxide"]
+    },
+    {
+      "reactants": [{"formula": "Mg", "coefficient": 1}, {"formula": "CuSO₄", "coefficient": 1}],
+      "products": [{"formula": "MgSO₄", "coefficient": 1, "name": "Магній сульфат"}, {"formula": "Cu", "coefficient": 1, "name": "Мідь"}],
+      "condition": "Водний розчин, магній витісняє мідь",
+      "kind": "reaction",
+      "sources": ["rsc-displacement"]
+    },
+    {
+      "reactants": [{"formula": "Fe", "coefficient": 1}, {"formula": "H₂SO₄", "coefficient": 1}],
+      "products": [{"formula": "FeSO₄", "coefficient": 1, "name": "Ферум(II) сульфат"}, {"formula": "H₂", "coefficient": 1, "name": "Водень"}],
+      "condition": "Розбавлена сульфатна кислота",
+      "kind": "reaction",
+      "sources": ["rsc-acids"]
+    },
+    {
+      "reactants": [{"formula": "Al", "coefficient": 2}, {"formula": "HCl", "coefficient": 6}],
+      "products": [{"formula": "AlCl₃", "coefficient": 2, "name": "Алюміній хлорид"}, {"formula": "H₂", "coefficient": 3, "name": "Водень"}],
+      "condition": "Водна кислота, після руйнування оксидної плівки",
+      "kind": "reaction",
+      "sources": ["illinois-reaction-types"]
+    },
+    {
+      "reactants": [{"formula": "Fe₂O₃", "coefficient": 1}, {"formula": "HCl", "coefficient": 6}],
+      "products": [{"formula": "FeCl₃", "coefficient": 2, "name": "Ферум(III) хлорид"}, {"formula": "H₂O", "coefficient": 3, "name": "Вода"}],
+      "condition": "Розчинення оксиду у водній кислоті",
+      "kind": "reaction",
+      "sources": ["ut-dallas-iron-oxide"]
+    },
+    {
+      "reactants": [{"formula": "CO₂", "coefficient": 1}, {"formula": "NaOH", "coefficient": 2}],
+      "products": [{"formula": "Na₂CO₃", "coefficient": 1, "name": "Натрій карбонат"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Водний розчин за надлишку лугу",
+      "kind": "reaction",
+      "sources": ["openstax-equations"]
+    },
+    {
+      "reactants": [{"formula": "Na₂CO₃", "coefficient": 1}, {"formula": "HCl", "coefficient": 2}],
+      "products": [{"formula": "NaCl", "coefficient": 2, "name": "Натрій хлорид"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}, {"formula": "CO₂↑", "coefficient": 1, "name": "Вуглекислий газ"}],
+      "condition": "Водні розчини, достатньо кислоти",
+      "kind": "reaction",
+      "sources": ["openstax-carbonates"]
+    },
+    {
+      "reactants": [{"formula": "Ca(OH)₂", "coefficient": 1}, {"formula": "CO₂", "coefficient": 1}],
+      "products": [{"formula": "CaCO₃↓", "coefficient": 1, "name": "Кальцій карбонат"}, {"formula": "H₂O", "coefficient": 1, "name": "Вода"}],
+      "condition": "Вапняна вода, без надлишку CO₂",
+      "kind": "reaction",
+      "sources": ["purdue-carbon-dioxide", "openstax-carbonates"]
+    },
+    {
+      "reactants": [{"formula": "Ca(OH)₂", "coefficient": 1}, {"formula": "H₂SO₄", "coefficient": 1}],
+      "products": [{"formula": "CaSO₄", "coefficient": 1, "name": "Кальцій сульфат"}, {"formula": "H₂O", "coefficient": 2, "name": "Вода"}],
+      "condition": "Повна нейтралізація у водному розчині",
+      "kind": "reaction",
+      "sources": ["illinois-reaction-types"]
+    },
+    {
+      "reactants": [{"formula": "MgSO₄", "coefficient": 1}, {"formula": "NaOH", "coefficient": 2}],
+      "products": [{"formula": "Mg(OH)₂↓", "coefficient": 1, "name": "Магній гідроксид"}, {"formula": "Na₂SO₄", "coefficient": 1, "name": "Натрій сульфат"}],
+      "condition": "Водні розчини, випадає осад",
+      "kind": "reaction",
+      "sources": ["openstax-oxygen"]
+    },
+    {
+      "reactants": [{"formula": "ZnSO₄", "coefficient": 1}, {"formula": "NaOH", "coefficient": 2}],
+      "products": [{"formula": "Zn(OH)₂↓", "coefficient": 1, "name": "Цинк гідроксид"}, {"formula": "Na₂SO₄", "coefficient": 1, "name": "Натрій сульфат"}],
+      "condition": "Водні розчини, без надлишку лугу",
+      "kind": "reaction",
+      "sources": ["openstax-oxygen"]
+    },
+    {
+      "reactants": [{"formula": "HCl", "coefficient": 1}, {"formula": "AgNO₃", "coefficient": 1}],
+      "products": [{"formula": "AgCl↓", "coefficient": 1, "name": "Аргентум хлорид"}, {"formula": "HNO₃", "coefficient": 1, "name": "Нітратна кислота"}],
+      "condition": "Розбавлені розчини, випадає осад AgCl",
+      "kind": "reaction",
+      "sources": ["mtsu-silver-chloride"]
+    },
+    {
+      "reactants": [{"formula": "Zn", "coefficient": 1}, {"formula": "S", "coefficient": 1}],
+      "products": [{"formula": "ZnS", "coefficient": 1, "name": "Цинк сульфід"}],
+      "condition": "Нагрівання, S — формульна одиниця сірки",
+      "kind": "reaction",
+      "sources": ["rsc-zinc-sulfide"]
+    },
+    {
+      "reactants": [{"formula": "CO", "coefficient": 2}, {"formula": "O₂", "coefficient": 1}],
+      "products": [{"formula": "CO₂", "coefficient": 2, "name": "Карбон(IV) оксид"}],
+      "condition": "Горіння CO після запалювання",
+      "kind": "reaction",
+      "sources": ["ohio-main-group"]
+    },
+    {
+      "reactants": [{"formula": "H₂", "coefficient": 3}, {"formula": "N₂", "coefficient": 1}],
+      "products": [{"formula": "NH₃", "coefficient": 2, "name": "Амоніак"}],
+      "condition": "Синтез Габера, тиск, нагрівання й каталізатор",
+      "kind": "reaction",
+      "sources": ["mit-ammonia"]
+    }
+  ]
+}

@@ -1,19 +1,114 @@
 package ua.naochno.app;
+
 import org.junit.Test;
-import java.util.*;
-import static org.junit.Assert.*;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
 public class ReactionCatalogTest {
-    private static Map<String,Integer> composition(String value){
-        String f=value.replace('₂','2').replace('₃','3').replace('₄','4').replace("↓","").replace("↑","");
-        Deque<Map<String,Integer>> stack=new ArrayDeque<>();stack.push(new HashMap<>());
-        for(int i=0;i<f.length();){char c=f.charAt(i);
-            if(c=='('){stack.push(new HashMap<>());i++;continue;}
-            if(c==')'){Map<String,Integer> group=stack.pop();i++;int n=0;while(i<f.length()&&Character.isDigit(f.charAt(i)))n=n*10+f.charAt(i++)-'0';int multiplier=n==0?1:n;for(Map.Entry<String,Integer> e:group.entrySet())stack.peek().merge(e.getKey(),e.getValue()*multiplier,Integer::sum);continue;}
-            if(Character.isUpperCase(c)){String symbol=""+c;i++;if(i<f.length()&&Character.isLowerCase(f.charAt(i)))symbol+=f.charAt(i++);int n=0;while(i<f.length()&&Character.isDigit(f.charAt(i)))n=n*10+f.charAt(i++)-'0';stack.peek().merge(symbol,n==0?1:n,Integer::sum);continue;}
-            throw new IllegalArgumentException(f);
-        }return stack.pop();
+    @Test
+    public void everyEquationConservesAtoms() {
+        for (ReactionCatalog.Rule rule : ReactionCatalog.RULES) {
+            Map<String, Integer> input = new HashMap<>();
+            Map<String, Integer> output = new HashMap<>();
+            add(input, composition(rule.a), rule.countA);
+            add(input, composition(rule.b), rule.countB);
+            for (int i = 0; i < rule.products.length; i++) {
+                add(output, composition(rule.products[i]), rule.counts[i]);
+            }
+            assertEquals(rule.a + " + " + rule.b, input, output);
+        }
     }
-    private static void add(Map<String,Integer> dest,String formula,int count){for(Map.Entry<String,Integer> e:composition(formula).entrySet())dest.merge(e.getKey(),e.getValue()*count,Integer::sum);}
-    @Test public void everyEquationConservesAtoms(){for(ReactionCatalog.Rule r:ReactionCatalog.RULES){Map<String,Integer> in=new TreeMap<>(),out=new TreeMap<>();add(in,r.a,r.countA);add(in,r.b,r.countB);for(int i=0;i<r.products.length;i++)add(out,r.products[i],r.counts[i]);assertEquals(r.a+" + "+r.b,in,out);}}
-    @Test public void pairsWorkInEitherOrder(){assertEquals("H₂",ReactionCatalog.find("H","H").products[0]);assertEquals("H₂O",ReactionCatalog.find("O","H₂").products[0]);assertEquals(ReactionCatalog.find("Zn","CuSO₄"),ReactionCatalog.find("CuSO₄","Zn"));assertNull(ReactionCatalog.find("Cu","HCl"));}
+
+    @Test
+    public void eachPairResolvesToExactlyOneRuleInEitherOrder() {
+        for (ReactionCatalog.Rule rule : ReactionCatalog.RULES) {
+            assertSame(rule, ReactionCatalog.find(rule.a, rule.b));
+            assertSame(rule, ReactionCatalog.find(rule.b, rule.a));
+        }
+        assertNull(ReactionCatalog.find("Cu", "HCl"));
+    }
+
+    @Test
+    public void teachingModelsAndDemonstrationsRemainAvailable() {
+        ReactionCatalog.Rule atomicWater = ReactionCatalog.find("O", "H₂");
+        assertTrue(atomicWater.atomicModel);
+        assertArrayEquals(new String[]{"H₂O"}, atomicWater.products);
+
+        ReactionCatalog.Rule combustion = ReactionCatalog.find("O₂", "H₂");
+        assertFalse(combustion.atomicModel);
+        assertEquals(2, combustion.countA);
+        assertArrayEquals(new String[]{"H₂O"}, combustion.products);
+        assertArrayEquals(new int[]{2}, combustion.counts);
+
+        ReactionCatalog.Rule precipitation = ReactionCatalog.find("NaCl", "AgNO₃");
+        assertArrayEquals(new String[]{"AgCl↓", "NaNO₃"}, precipitation.products);
+    }
+
+    @Test
+    public void reactionsCanUseCompoundsProducedByEarlierRules() {
+        ReactionCatalog.Rule oxidation = ReactionCatalog.find("Cu", "O₂");
+        ReactionCatalog.Rule dissolution = ReactionCatalog.find(oxidation.products[0], "H₂SO₄");
+        assertArrayEquals(new String[]{"CuSO₄", "H₂O"}, dissolution.products);
+        assertTrue(dissolution.sources[0].contains("ucdavis.edu"));
+        assertSame(ReactionCatalog.find("HCl", "CaCO₃"), ReactionCatalog.find("CaCO₃↓", "HCl"));
+        assertSame(ReactionCatalog.find("CO₂", "NaOH"), ReactionCatalog.find("NaOH", "CO₂↑"));
+    }
+
+    private static Map<String, Integer> composition(String formula) {
+        String normalized = formula.replace("↓", "").replace("↑", "");
+        Deque<Map<String, Integer>> groups = new ArrayDeque<>();
+        groups.push(new HashMap<>());
+        int index = 0;
+        while (index < normalized.length()) {
+            char character = normalized.charAt(index++);
+            if (character == '(') {
+                groups.push(new HashMap<>());
+                continue;
+            }
+            Map<String, Integer> term;
+            if (character == ')') {
+                assertTrue(formula, groups.size() > 1);
+                term = groups.pop();
+                assertFalse(formula, term.isEmpty());
+            } else {
+                assertTrue(formula, Character.isUpperCase(character));
+                String element = String.valueOf(character);
+                if (index < normalized.length() && Character.isLowerCase(normalized.charAt(index))) {
+                    element += normalized.charAt(index++);
+                }
+                term = new HashMap<>();
+                term.put(element, 1);
+            }
+            int start = index;
+            int multiplier = 0;
+            while (index < normalized.length()) {
+                char digit = normalized.charAt(index);
+                int value = digit >= '₀' && digit <= '₉' ? digit - '₀' : Character.digit(digit, 10);
+                if (value < 0) break;
+                multiplier = multiplier * 10 + value;
+                index++;
+            }
+            assertTrue(formula, index == start || multiplier > 0);
+            add(groups.peek(), term, index == start ? 1 : multiplier);
+        }
+        assertEquals(formula, 1, groups.size());
+        assertFalse(formula, groups.peek().isEmpty());
+        return groups.pop();
+    }
+
+    private static void add(Map<String, Integer> total, Map<String, Integer> term, int coefficient) {
+        for (Map.Entry<String, Integer> element : term.entrySet()) {
+            total.merge(element.getKey(), coefficient * element.getValue(), Integer::sum);
+        }
+    }
 }

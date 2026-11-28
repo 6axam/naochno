@@ -32,6 +32,10 @@ Install JDK 17 and Android SDK Platform 35 with Build Tools 35.0.0, then run:
 
 The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. You can also open the project in Android Studio. The interface is in Ukrainian.
 
+## Chemistry sandbox catalog
+
+The app ships the [reaction catalog](app/src/main/resources/ua/naochno/app/reactions.json) as an offline resource. Each entry has two reactant terms, one or more products, positive integer coefficients and a Ukrainian condition label. For reactions, add references to the catalog’s `sources` map. The `atomic_model` kind is used for schematic assembly from atoms. Keep reactant formulas free of phase symbols and use `↑` or `↓` on products to mark evolved gas or a precipitate. Run `./gradlew testDebugUnitTest` to check atom balance and detect duplicate reactant pairs.
+
 ## Curriculum sources
 
 Topic lists for grades 7–9 follow these model curricula recommended by Ukraine's Ministry of Education and Science (MON):
