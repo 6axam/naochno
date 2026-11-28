@@ -148,7 +148,13 @@ public final class MainActivity extends Activity {
         TextView updates=text("↻  Оновлення",12,Color.BLACK,true);updates.setGravity(Gravity.CENTER_VERTICAL);updates.setContentDescription("Перевірити оновлення");updates.setOnClickListener(v->updater.check(true));updates.setClickable(true);bottom.addView(updates,new LinearLayout.LayoutParams(0,dp(36),1));
         TextView version=text(appVersion(),11,Color.BLACK,false);version.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);bottom.addView(version,new LinearLayout.LayoutParams(-2,dp(36)));c.addView(bottom,new LinearLayout.LayoutParams(-1,dp(36)));
         frostedCards.add(sandbox);
-        FrameLayout home=new FrameLayout(this);home.addView(new ScienceBackground(frostedCards),new FrameLayout.LayoutParams(-1,-1));home.addView(root,new FrameLayout.LayoutParams(-1,-1));setPage(home);
+        FrameLayout home=new FrameLayout(this);home.addView(new ScienceBackground(frostedCards),new FrameLayout.LayoutParams(-1,-1));home.addView(root,new FrameLayout.LayoutParams(-1,-1));
+        TextView settings=text("⚙",26,INK,false);settings.setGravity(Gravity.CENTER);settings.setContentDescription("Налаштування");settings.setBackground(shape(WHITE,14,BORDER));settings.setOnClickListener(v->showSettings());FrameLayout.LayoutParams settingsP=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.RIGHT);settingsP.topMargin=dp(16);settingsP.rightMargin=dp(20);home.addView(settings,settingsP);setPage(home);
+    }
+    private void showSettings(){
+        android.content.SharedPreferences prefs=getSharedPreferences("appearance",0);
+        String[] modes={"Кульки та зв’язки", "Літери та зв’язки"};int selected=prefs.getBoolean("molecule_balls",true)?0:1;
+        new android.app.AlertDialog.Builder(this).setTitle("Вигляд молекул").setSingleChoiceItems(modes,selected,(dialog,which)->{prefs.edit().putBoolean("molecule_balls",which==0).apply();dialog.dismiss();}).setNegativeButton("Закрити",null).show();
     }
     private LinearLayout subjectCard(Curriculum.Subject s,boolean sandbox){
         LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(shape(sandbox?tint(s):glass(tint(s)),20,sandbox?0:Color.argb(180,255,255,255)));card.setContentDescription(s.title);
