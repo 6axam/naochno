@@ -264,7 +264,7 @@
           "database": "NIST CCCBDB",
           "url": "https://cccbdb.nist.gov/listangleexp3x.asp?bi=32&descript=aHOH&mi=3",
           "bond_angle_degrees": 104.5,
-          "note": "Replaces the PubChem depiction coordinates with an oxygen-up, unit-bond-length drawing based on the experimental H\u2013O\u2013H angle."
+          "note": "Replaces the PubChem depiction coordinates with an oxygen-up, unit-bond-length drawing based on the experimental H–O–H angle."
         }
       },
       "atoms": [
@@ -11247,6 +11247,1401 @@
           "a": 1,
           "b": 2,
           "order": 1
+        }
+      ]
+    },
+    "C4H8": {
+      "source": {
+        "database": "PubChem",
+        "cid": 7844,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7844",
+        "name": "1-butene",
+        "inchi_key": "VXNZUUAINFGPBY-UHFFFAOYSA-N",
+        "molecular_formula": "C4H8",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": -0.25
+        },
+        {
+          "element": "H",
+          "x": 2.4675,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.2646,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 2.31,
+          "y": 0.7869
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": 0.56
+        },
+        {
+          "element": "H",
+          "x": 1.69,
+          "y": -0.2869
+        },
+        {
+          "element": "H",
+          "x": 3.7321,
+          "y": 0.87
+        },
+        {
+          "element": "H",
+          "x": 4.5981,
+          "y": -0.87
+        },
+        {
+          "element": "H",
+          "x": 5.135,
+          "y": 0.06
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "order": 2
+        },
+        {
+          "a": 2,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 11,
+          "order": 1
+        }
+      ]
+    },
+    "C5H10": {
+      "source": {
+        "database": "PubChem",
+        "cid": 8004,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8004",
+        "name": "1-pentene",
+        "inchi_key": "YWAKXRMUMFPDSH-UHFFFAOYSA-N",
+        "molecular_formula": "C5H10",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 5.4641,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": -0.25
+        },
+        {
+          "element": "H",
+          "x": 4.9966,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.1996,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.3335,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.1306,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 5.1541,
+          "y": -0.7869
+        },
+        {
+          "element": "H",
+          "x": 6.001,
+          "y": -0.56
+        },
+        {
+          "element": "H",
+          "x": 5.7741,
+          "y": 0.2869
+        },
+        {
+          "element": "H",
+          "x": 2.866,
+          "y": 0.87
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": 0.06
+        },
+        {
+          "element": "H",
+          "x": 2,
+          "y": -0.87
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "order": 2
+        },
+        {
+          "a": 3,
+          "b": 12,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 13,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 14,
+          "order": 1
+        }
+      ]
+    },
+    "C6H12": {
+      "source": {
+        "database": "PubChem",
+        "cid": 11597,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11597",
+        "name": "1-hexene",
+        "inchi_key": "LIKMAJRDDDTEIG-UHFFFAOYSA-N",
+        "molecular_formula": "C6H12",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 5.4641,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 6.3301,
+          "y": 0.25
+        },
+        {
+          "element": "H",
+          "x": 3.3335,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.1306,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.2646,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 2.4675,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.9966,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.1996,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 1.69,
+          "y": 0.2869
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": -0.56
+        },
+        {
+          "element": "H",
+          "x": 2.31,
+          "y": -0.7869
+        },
+        {
+          "element": "H",
+          "x": 5.4641,
+          "y": -0.87
+        },
+        {
+          "element": "H",
+          "x": 6.8671,
+          "y": -0.06
+        },
+        {
+          "element": "H",
+          "x": 6.3301,
+          "y": 0.87
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 12,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 13,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 14,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 5,
+          "order": 2
+        },
+        {
+          "a": 4,
+          "b": 15,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 16,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 17,
+          "order": 1
+        }
+      ]
+    },
+    "C4H6": {
+      "source": {
+        "database": "PubChem",
+        "cid": 7846,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7846",
+        "name": "1-butyne",
+        "inchi_key": "KDKYADYSIPSCCQ-UHFFFAOYSA-N",
+        "molecular_formula": "C4H6",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": -0.655
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": -0.155
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": -0.155
+        },
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": 0.345
+        },
+        {
+          "element": "H",
+          "x": 2.4675,
+          "y": -1.13
+        },
+        {
+          "element": "H",
+          "x": 3.2646,
+          "y": -1.13
+        },
+        {
+          "element": "H",
+          "x": 2.31,
+          "y": 0.3819
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": 0.155
+        },
+        {
+          "element": "H",
+          "x": 1.69,
+          "y": -0.6919
+        },
+        {
+          "element": "H",
+          "x": 5.135,
+          "y": 0.655
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "order": 3
+        },
+        {
+          "a": 3,
+          "b": 9,
+          "order": 1
+        }
+      ]
+    },
+    "C5H8": {
+      "source": {
+        "database": "PubChem",
+        "cid": 12309,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/12309",
+        "name": "1-pentyne",
+        "inchi_key": "IBXNCJKFFQIKKY-UHFFFAOYSA-N",
+        "molecular_formula": "C5H8",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 5.135,
+          "y": -0.155
+        },
+        {
+          "element": "C",
+          "x": 4.269,
+          "y": -0.655
+        },
+        {
+          "element": "C",
+          "x": 6.001,
+          "y": -0.655
+        },
+        {
+          "element": "C",
+          "x": 3.403,
+          "y": -0.155
+        },
+        {
+          "element": "C",
+          "x": 2.5369,
+          "y": 0.345
+        },
+        {
+          "element": "H",
+          "x": 5.5335,
+          "y": 0.3199
+        },
+        {
+          "element": "H",
+          "x": 4.7365,
+          "y": 0.3199
+        },
+        {
+          "element": "H",
+          "x": 3.8705,
+          "y": -1.13
+        },
+        {
+          "element": "H",
+          "x": 4.6675,
+          "y": -1.13
+        },
+        {
+          "element": "H",
+          "x": 5.691,
+          "y": -1.1919
+        },
+        {
+          "element": "H",
+          "x": 6.538,
+          "y": -0.965
+        },
+        {
+          "element": "H",
+          "x": 6.311,
+          "y": -0.1181
+        },
+        {
+          "element": "H",
+          "x": 2,
+          "y": 0.655
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "order": 3
+        },
+        {
+          "a": 4,
+          "b": 12,
+          "order": 1
+        }
+      ]
+    },
+    "C8H10": {
+      "source": {
+        "database": "PubChem",
+        "cid": 7237,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7237",
+        "name": "o-xylene",
+        "inchi_key": "CTQNGGLPUBDAKN-UHFFFAOYSA-N",
+        "molecular_formula": "C8H10",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": 0.5
+        },
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": 0
+        },
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": 0
+        },
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": -1
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": 1.5
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": 0.5
+        },
+        {
+          "element": "C",
+          "x": 4.5981,
+          "y": -1
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": -1.5
+        },
+        {
+          "element": "H",
+          "x": 5.135,
+          "y": 0.31
+        },
+        {
+          "element": "H",
+          "x": 2.3291,
+          "y": -1.31
+        },
+        {
+          "element": "H",
+          "x": 4.3521,
+          "y": 1.5
+        },
+        {
+          "element": "H",
+          "x": 3.7321,
+          "y": 2.12
+        },
+        {
+          "element": "H",
+          "x": 3.1121,
+          "y": 1.5
+        },
+        {
+          "element": "H",
+          "x": 2.31,
+          "y": 1.0369
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": 0.81
+        },
+        {
+          "element": "H",
+          "x": 1.69,
+          "y": -0.0369
+        },
+        {
+          "element": "H",
+          "x": 5.135,
+          "y": -1.31
+        },
+        {
+          "element": "H",
+          "x": 3.7321,
+          "y": -2.12
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1,
+          "aromatic": true
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 2,
+          "aromatic": true
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "order": 2,
+          "aromatic": true
+        },
+        {
+          "a": 1,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 6,
+          "order": 1,
+          "aromatic": true
+        },
+        {
+          "a": 2,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 7,
+          "order": 1,
+          "aromatic": true
+        },
+        {
+          "a": 3,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 12,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 13,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 14,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 15,
+          "order": 1
+        },
+        {
+          "a": 6,
+          "b": 7,
+          "order": 2,
+          "aromatic": true
+        },
+        {
+          "a": 6,
+          "b": 16,
+          "order": 1
+        },
+        {
+          "a": 7,
+          "b": 17,
+          "order": 1
+        }
+      ]
+    },
+    "C3H7OH": {
+      "source": {
+        "database": "PubChem",
+        "cid": 1031,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1031",
+        "name": "1-propanol",
+        "inchi_key": "BDERNNFJNOPAEC-UHFFFAOYSA-N",
+        "molecular_formula": "C3H8O",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 2.866,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 3.7321,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 2,
+          "y": 0.25
+        },
+        {
+          "element": "H",
+          "x": 2.4675,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.2646,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.1306,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.3335,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 2.31,
+          "y": 0.7869
+        },
+        {
+          "element": "H",
+          "x": 1.4631,
+          "y": 0.56
+        },
+        {
+          "element": "H",
+          "x": 1.69,
+          "y": -0.2869
+        },
+        {
+          "element": "O",
+          "x": 4.5981,
+          "y": -0.25
+        },
+        {
+          "element": "H",
+          "x": 5.135,
+          "y": 0.06
+        }
+      ],
+      "bonds": [
+        {
+          "a": 10,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 10,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 3,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 9,
+          "order": 1
+        }
+      ]
+    },
+    "C4H9OH": {
+      "source": {
+        "database": "PubChem",
+        "cid": 263,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/263",
+        "name": "1-butanol",
+        "inchi_key": "LRHPLDYGYMQRHN-UHFFFAOYSA-N",
+        "molecular_formula": "C4H10O",
+        "form": "One possible isomer"
+      },
+      "atoms": [
+        {
+          "element": "C",
+          "x": 4.269,
+          "y": -0.25
+        },
+        {
+          "element": "C",
+          "x": 5.135,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 3.403,
+          "y": 0.25
+        },
+        {
+          "element": "C",
+          "x": 6.001,
+          "y": -0.25
+        },
+        {
+          "element": "H",
+          "x": 3.8705,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.6675,
+          "y": -0.7249
+        },
+        {
+          "element": "H",
+          "x": 5.5335,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 4.7365,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.8015,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 3.0044,
+          "y": 0.7249
+        },
+        {
+          "element": "H",
+          "x": 5.691,
+          "y": -0.7869
+        },
+        {
+          "element": "H",
+          "x": 6.538,
+          "y": -0.56
+        },
+        {
+          "element": "H",
+          "x": 6.311,
+          "y": 0.2869
+        },
+        {
+          "element": "O",
+          "x": 2.5369,
+          "y": -0.25
+        },
+        {
+          "element": "H",
+          "x": 2,
+          "y": 0.06
+        }
+      ],
+      "bonds": [
+        {
+          "a": 13,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 13,
+          "b": 14,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 6,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 8,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 9,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 10,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 11,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 12,
+          "order": 1
+        }
+      ]
+    },
+    "N2O5": {
+      "source": {
+        "database": "PubChem",
+        "cid": 66242,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/66242",
+        "name": "dinitrogen pentoxide",
+        "inchi_key": "ZWWCURLKEXEFQT-UHFFFAOYSA-N",
+        "molecular_formula": "N2O5",
+        "form": "Molecular gas phase"
+      },
+      "atoms": [
+        {
+          "element": "N",
+          "x": 2.866,
+          "y": 0.25,
+          "charge": 1
+        },
+        {
+          "element": "N",
+          "x": 4.5981,
+          "y": 0.25,
+          "charge": 1
+        },
+        {
+          "element": "O",
+          "x": 3.7321,
+          "y": 0.75
+        },
+        {
+          "element": "O",
+          "x": 2,
+          "y": 0.75,
+          "charge": -1
+        },
+        {
+          "element": "O",
+          "x": 5.4641,
+          "y": 0.75,
+          "charge": -1
+        },
+        {
+          "element": "O",
+          "x": 2.866,
+          "y": -0.75
+        },
+        {
+          "element": "O",
+          "x": 4.5981,
+          "y": -0.75
+        }
+      ],
+      "bonds": [
+        {
+          "a": 2,
+          "b": 0,
+          "order": 1
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 3,
+          "b": 0,
+          "order": 1
+        },
+        {
+          "a": 4,
+          "b": 1,
+          "order": 1
+        },
+        {
+          "a": 5,
+          "b": 0,
+          "order": 2
+        },
+        {
+          "a": 6,
+          "b": 1,
+          "order": 2
+        }
+      ]
+    },
+    "Cl2O6": {
+      "source": {
+        "database": "PubChem",
+        "cid": 101946322,
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/101946322",
+        "name": "chloryl perchlorate",
+        "inchi_key": "BMVIIZAOKBSWDS-UHFFFAOYSA-N",
+        "molecular_formula": "Cl2O6",
+        "form": "Molecular gas phase"
+      },
+      "atoms": [
+        {
+          "element": "Cl",
+          "x": 2.866,
+          "y": 0.067
+        },
+        {
+          "element": "Cl",
+          "x": 4.5981,
+          "y": 0.067
+        },
+        {
+          "element": "O",
+          "x": 3.732,
+          "y": 0.567
+        },
+        {
+          "element": "O",
+          "x": 2,
+          "y": -0.433
+        },
+        {
+          "element": "O",
+          "x": 2.366,
+          "y": 0.933
+        },
+        {
+          "element": "O",
+          "x": 3.366,
+          "y": -0.799
+        },
+        {
+          "element": "O",
+          "x": 5.4641,
+          "y": 0.567
+        },
+        {
+          "element": "O",
+          "x": 4.5981,
+          "y": -0.933
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 0,
+          "b": 3,
+          "order": 2
+        },
+        {
+          "a": 0,
+          "b": 4,
+          "order": 2
+        },
+        {
+          "a": 0,
+          "b": 5,
+          "order": 2
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "order": 1
+        },
+        {
+          "a": 1,
+          "b": 6,
+          "order": 2
+        },
+        {
+          "a": 1,
+          "b": 7,
+          "order": 2
         }
       ]
     }

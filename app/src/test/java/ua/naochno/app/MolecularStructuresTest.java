@@ -3,7 +3,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 public class MolecularStructuresTest {
     @Test public void structuresAreLinkedToExactSubstanceIdentities(){
-        assertEquals(101,MolecularStructures.all().size());
+        assertEquals(111,MolecularStructures.all().size());
         for(MolecularStructures.Structure s:MolecularStructures.all().values()){
             ChemistryDatabase.Substance substance=ChemistryDatabase.get().substance(s.id);assertNotNull(substance);assertEquals(substance.atomCount,s.atoms.size());assertTrue(s.source.startsWith("https://"));
             for(MolecularStructures.Bond b:s.bonds){assertTrue(b.a>=0&&b.a<s.atoms.size());assertTrue(b.b>=0&&b.b<s.atoms.size());assertTrue(b.order>=1&&b.order<=4);}

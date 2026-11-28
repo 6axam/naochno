@@ -9,3 +9,7 @@ local.properties
 /typeglow/
 /typeglow.zip
 /ОТЛОЖЕННОЕ.md
+
+# Python tooling
+__pycache__/
+*.pyc

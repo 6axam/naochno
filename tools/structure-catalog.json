@@ -1,0 +1,3402 @@
+{
+  "total": 260,
+  "molecules": 111,
+  "crystals": 93,
+  "ionic_schemes": 46,
+  "missing": 10,
+  "substances": [
+    {
+      "id": "H2",
+      "formula": "H2",
+      "name_uk": "Водень",
+      "atoms": {
+        "H": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/783",
+      "ion_sources": []
+    },
+    {
+      "id": "O2",
+      "formula": "O2",
+      "name_uk": "Кисень",
+      "atoms": {
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/977",
+      "ion_sources": []
+    },
+    {
+      "id": "O3",
+      "formula": "O3",
+      "name_uk": "Озон",
+      "atoms": {
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24823",
+      "ion_sources": []
+    },
+    {
+      "id": "N2",
+      "formula": "N2",
+      "name_uk": "Азот",
+      "atoms": {
+        "N": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/947",
+      "ion_sources": []
+    },
+    {
+      "id": "Cl2",
+      "formula": "Cl2",
+      "name_uk": "Хлор",
+      "atoms": {
+        "Cl": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24526",
+      "ion_sources": []
+    },
+    {
+      "id": "C",
+      "formula": "C",
+      "name_uk": "Вуглець",
+      "atoms": {
+        "C": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000065.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "S8",
+      "formula": "S8",
+      "name_uk": "Сірка",
+      "atoms": {
+        "S": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/66348",
+      "ion_sources": []
+    },
+    {
+      "id": "Na",
+      "formula": "Na",
+      "name_uk": "Натрій",
+      "atoms": {
+        "Na": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008545.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg",
+      "formula": "Mg",
+      "name_uk": "Магній",
+      "atoms": {
+        "Mg": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008506.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Al",
+      "formula": "Al",
+      "name_uk": "Алюміній",
+      "atoms": {
+        "Al": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008460.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Fe",
+      "formula": "Fe",
+      "name_uk": "Залізо",
+      "atoms": {
+        "Fe": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/5000217.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cu",
+      "formula": "Cu",
+      "name_uk": "Мідь",
+      "atoms": {
+        "Cu": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/5000216.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca",
+      "formula": "Ca",
+      "name_uk": "Кальцій",
+      "atoms": {
+        "Ca": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008464.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Zn",
+      "formula": "Zn",
+      "name_uk": "Цинк",
+      "atoms": {
+        "Zn": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008522.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ag",
+      "formula": "Ag",
+      "name_uk": "Срібло",
+      "atoms": {
+        "Ag": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1100136.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "H2O",
+      "formula": "H2O",
+      "name_uk": "Вода",
+      "atoms": {
+        "H": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+      "ion_sources": []
+    },
+    {
+      "id": "H2O2",
+      "formula": "H2O2",
+      "name_uk": "Пероксид водню",
+      "atoms": {
+        "H": 2,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/784",
+      "ion_sources": []
+    },
+    {
+      "id": "CO",
+      "formula": "CO",
+      "name_uk": "Чадний газ",
+      "atoms": {
+        "C": 1,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/281",
+      "ion_sources": []
+    },
+    {
+      "id": "CO2",
+      "formula": "CO2",
+      "name_uk": "Вуглекислий газ",
+      "atoms": {
+        "C": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/280",
+      "ion_sources": []
+    },
+    {
+      "id": "N2O",
+      "formula": "N2O",
+      "name_uk": "Оксид азоту(I)",
+      "atoms": {
+        "N": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/948",
+      "ion_sources": []
+    },
+    {
+      "id": "NO",
+      "formula": "NO",
+      "name_uk": "Оксид азоту(II)",
+      "atoms": {
+        "N": 1,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/145068",
+      "ion_sources": []
+    },
+    {
+      "id": "N2O3",
+      "formula": "N2O3",
+      "name_uk": "Оксид азоту(III)",
+      "atoms": {
+        "N": 2,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/61526",
+      "ion_sources": []
+    },
+    {
+      "id": "NO2",
+      "formula": "NO2",
+      "name_uk": "Оксид азоту(IV)",
+      "atoms": {
+        "N": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3032552",
+      "ion_sources": []
+    },
+    {
+      "id": "N2O4",
+      "formula": "N2O4",
+      "name_uk": "Тетраоксид діазоту",
+      "atoms": {
+        "N": 2,
+        "O": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/25352",
+      "ion_sources": []
+    },
+    {
+      "id": "N2O5",
+      "formula": "N2O5",
+      "name_uk": "Оксид азоту(V)",
+      "atoms": {
+        "N": 2,
+        "O": 5
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/66242",
+      "ion_sources": []
+    },
+    {
+      "id": "SO2",
+      "formula": "SO2",
+      "name_uk": "Діоксид сірки",
+      "atoms": {
+        "S": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1119",
+      "ion_sources": []
+    },
+    {
+      "id": "SO3",
+      "formula": "SO3",
+      "name_uk": "Триоксид сірки",
+      "atoms": {
+        "S": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24682",
+      "ion_sources": []
+    },
+    {
+      "id": "Na2O",
+      "formula": "Na2O",
+      "name_uk": "Оксид натрію",
+      "atoms": {
+        "Na": 2,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010876.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Na2O2",
+      "formula": "Na2O2",
+      "name_uk": "Пероксид натрію",
+      "atoms": {
+        "Na": 2,
+        "O": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4124685.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaO2",
+      "formula": "NaO2",
+      "name_uk": "Супероксид натрію",
+      "atoms": {
+        "Na": 1,
+        "O": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4124631.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgO",
+      "formula": "MgO",
+      "name_uk": "Оксид магнію",
+      "atoms": {
+        "Mg": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000053.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgO2",
+      "formula": "MgO2",
+      "name_uk": "Пероксид магнію",
+      "atoms": {
+        "Mg": 1,
+        "O": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/14774"
+      ]
+    },
+    {
+      "id": "Al2O3",
+      "formula": "Al2O3",
+      "name_uk": "Оксид алюмінію",
+      "atoms": {
+        "Al": 2,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000017.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeO",
+      "formula": "FeO",
+      "name_uk": "Оксид заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011169.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Fe2O3",
+      "formula": "Fe2O3",
+      "name_uk": "Оксид заліза(III)",
+      "atoms": {
+        "Fe": 2,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2101167.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Fe3O4",
+      "formula": "Fe3O4",
+      "name_uk": "Магнетит",
+      "atoms": {
+        "Fe": 3,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011032.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cu2O",
+      "formula": "Cu2O",
+      "name_uk": "Оксид міді(I)",
+      "atoms": {
+        "Cu": 2,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000063.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CuO",
+      "formula": "CuO",
+      "name_uk": "Оксид міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011148.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaO",
+      "formula": "CaO",
+      "name_uk": "Оксид кальцію",
+      "atoms": {
+        "Ca": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000044.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaO2",
+      "formula": "CaO2",
+      "name_uk": "Пероксид кальцію",
+      "atoms": {
+        "Ca": 1,
+        "O": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1530292.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnO",
+      "formula": "ZnO",
+      "name_uk": "Оксид цинку",
+      "atoms": {
+        "Zn": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011258.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnO2",
+      "formula": "ZnO2",
+      "name_uk": "Пероксид цинку",
+      "atoms": {
+        "Zn": 1,
+        "O": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/14774"
+      ]
+    },
+    {
+      "id": "Ag2O",
+      "formula": "Ag2O",
+      "name_uk": "Оксид срібла(I)",
+      "atoms": {
+        "Ag": 2,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010486.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "AgO",
+      "formula": "AgO",
+      "name_uk": "Оксид срібла(I,III)",
+      "atoms": {
+        "Ag": 1,
+        "O": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1509488.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cl2O",
+      "formula": "Cl2O",
+      "name_uk": "Оксид хлору(I)",
+      "atoms": {
+        "Cl": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24646",
+      "ion_sources": []
+    },
+    {
+      "id": "ClO2",
+      "formula": "ClO2",
+      "name_uk": "Діоксид хлору",
+      "atoms": {
+        "Cl": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24870",
+      "ion_sources": []
+    },
+    {
+      "id": "Cl2O6",
+      "formula": "Cl2O6",
+      "name_uk": "Гексаоксид дихлору",
+      "atoms": {
+        "Cl": 2,
+        "O": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/101946322",
+      "ion_sources": []
+    },
+    {
+      "id": "Cl2O7",
+      "formula": "Cl2O7",
+      "name_uk": "Оксид хлору(VII)",
+      "atoms": {
+        "Cl": 2,
+        "O": 7
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/123272",
+      "ion_sources": []
+    },
+    {
+      "id": "HCl",
+      "formula": "HCl",
+      "name_uk": "Хлороводень",
+      "atoms": {
+        "H": 1,
+        "Cl": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/313",
+      "ion_sources": []
+    },
+    {
+      "id": "H2S",
+      "formula": "H2S",
+      "name_uk": "Сірководень",
+      "atoms": {
+        "H": 2,
+        "S": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/402",
+      "ion_sources": []
+    },
+    {
+      "id": "H2SO3",
+      "formula": "H2SO3",
+      "name_uk": "Сірчиста кислота",
+      "atoms": {
+        "H": 2,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1100",
+      "ion_sources": []
+    },
+    {
+      "id": "H2SO4",
+      "formula": "H2SO4",
+      "name_uk": "Сірчана кислота",
+      "atoms": {
+        "H": 2,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1118",
+      "ion_sources": []
+    },
+    {
+      "id": "H2CO3",
+      "formula": "H2CO3",
+      "name_uk": "Вугільна кислота",
+      "atoms": {
+        "H": 2,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/767",
+      "ion_sources": []
+    },
+    {
+      "id": "HNO2",
+      "formula": "HNO2",
+      "name_uk": "Нітритна кислота",
+      "atoms": {
+        "H": 1,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24529",
+      "ion_sources": []
+    },
+    {
+      "id": "HNO3",
+      "formula": "HNO3",
+      "name_uk": "Нітратна кислота",
+      "atoms": {
+        "H": 1,
+        "N": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/944",
+      "ion_sources": []
+    },
+    {
+      "id": "HClO",
+      "formula": "HClO",
+      "name_uk": "Гіпохлоритна кислота",
+      "atoms": {
+        "H": 1,
+        "Cl": 1,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24341",
+      "ion_sources": []
+    },
+    {
+      "id": "HClO2",
+      "formula": "HClO2",
+      "name_uk": "Хлориста кислота",
+      "atoms": {
+        "H": 1,
+        "Cl": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24453",
+      "ion_sources": []
+    },
+    {
+      "id": "HClO3",
+      "formula": "HClO3",
+      "name_uk": "Хлоратна кислота",
+      "atoms": {
+        "H": 1,
+        "Cl": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/19654",
+      "ion_sources": []
+    },
+    {
+      "id": "HClO4",
+      "formula": "HClO4",
+      "name_uk": "Перхлоратна кислота",
+      "atoms": {
+        "H": 1,
+        "Cl": 1,
+        "O": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24247",
+      "ion_sources": []
+    },
+    {
+      "id": "HCN",
+      "formula": "HCN",
+      "name_uk": "Ціановодень",
+      "atoms": {
+        "H": 1,
+        "C": 1,
+        "N": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/768",
+      "ion_sources": []
+    },
+    {
+      "id": "HSCN",
+      "formula": "HSCN",
+      "name_uk": "Тіоціанатна кислота",
+      "atoms": {
+        "H": 1,
+        "S": 1,
+        "C": 1,
+        "N": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/781",
+      "ion_sources": []
+    },
+    {
+      "id": "HN3",
+      "formula": "HN3",
+      "name_uk": "Азидоводень",
+      "atoms": {
+        "H": 1,
+        "N": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24530",
+      "ion_sources": []
+    },
+    {
+      "id": "H2S2O7",
+      "formula": "H2S2O7",
+      "name_uk": "Піросірчана кислота",
+      "atoms": {
+        "H": 2,
+        "S": 2,
+        "O": 7
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/62682",
+      "ion_sources": []
+    },
+    {
+      "id": "H2S2O8",
+      "formula": "H2S2O8",
+      "name_uk": "Пероксодисірчана кислота",
+      "atoms": {
+        "H": 2,
+        "S": 2,
+        "O": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24413",
+      "ion_sources": []
+    },
+    {
+      "id": "NaOH",
+      "formula": "NaOH",
+      "name_uk": "Гідроксид натрію",
+      "atoms": {
+        "Na": 1,
+        "O": 1,
+        "H": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2310820.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg(OH)2",
+      "formula": "Mg(OH)2",
+      "name_uk": "Гідроксид магнію",
+      "atoms": {
+        "Mg": 1,
+        "O": 2,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000054.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Al(OH)3",
+      "formula": "Al(OH)3",
+      "name_uk": "Гідроксид алюмінію",
+      "atoms": {
+        "Al": 1,
+        "O": 3,
+        "H": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000061.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Fe(OH)2",
+      "formula": "Fe(OH)2",
+      "name_uk": "Гідроксид заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "O": 2,
+        "H": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+      ]
+    },
+    {
+      "id": "Fe(OH)3",
+      "formula": "Fe(OH)3",
+      "name_uk": "Гідроксид заліза(III)",
+      "atoms": {
+        "Fe": 1,
+        "O": 3,
+        "H": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/961"
+      ]
+    },
+    {
+      "id": "Cu(OH)2",
+      "formula": "Cu(OH)2",
+      "name_uk": "Гідроксид міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "O": 2,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9007849.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(OH)2",
+      "formula": "Ca(OH)2",
+      "name_uk": "Гідроксид кальцію",
+      "atoms": {
+        "Ca": 1,
+        "O": 2,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000045.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Zn(OH)2",
+      "formula": "Zn(OH)2",
+      "name_uk": "Гідроксид цинку",
+      "atoms": {
+        "Zn": 1,
+        "O": 2,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9015545.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaCl",
+      "formula": "NaCl",
+      "name_uk": "Хлорид натрію",
+      "atoms": {
+        "Na": 1,
+        "Cl": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000041.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgCl2",
+      "formula": "MgCl2",
+      "name_uk": "Хлорид магнію",
+      "atoms": {
+        "Mg": 1,
+        "Cl": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1534338.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "AlCl3",
+      "formula": "AlCl3",
+      "name_uk": "Хлорид алюмінію",
+      "atoms": {
+        "Al": 1,
+        "Cl": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010563.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeCl2",
+      "formula": "FeCl2",
+      "name_uk": "Хлорид заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "Cl": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9009128.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeCl3",
+      "formula": "FeCl3",
+      "name_uk": "Хлорид заліза(III)",
+      "atoms": {
+        "Fe": 1,
+        "Cl": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1535681.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CuCl",
+      "formula": "CuCl",
+      "name_uk": "Хлорид міді(I)",
+      "atoms": {
+        "Cu": 1,
+        "Cl": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010991.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CuCl2",
+      "formula": "CuCl2",
+      "name_uk": "Хлорид міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "Cl": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1539945.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaCl2",
+      "formula": "CaCl2",
+      "name_uk": "Хлорид кальцію",
+      "atoms": {
+        "Ca": 1,
+        "Cl": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011280.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnCl2",
+      "formula": "ZnCl2",
+      "name_uk": "Хлорид цинку",
+      "atoms": {
+        "Zn": 1,
+        "Cl": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1528212.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "AgCl",
+      "formula": "AgCl",
+      "name_uk": "Хлорид срібла",
+      "atoms": {
+        "Ag": 1,
+        "Cl": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008597.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NH4Cl",
+      "formula": "NH4Cl",
+      "name_uk": "Хлорид амонію",
+      "atoms": {
+        "N": 1,
+        "H": 4,
+        "Cl": 1
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/312"
+      ]
+    },
+    {
+      "id": "SCl2",
+      "formula": "SCl2",
+      "name_uk": "Дихлорид сірки",
+      "atoms": {
+        "S": 1,
+        "Cl": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/25353",
+      "ion_sources": []
+    },
+    {
+      "id": "S2Cl2",
+      "formula": "S2Cl2",
+      "name_uk": "Дихлорид дисірки",
+      "atoms": {
+        "S": 2,
+        "Cl": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24807",
+      "ion_sources": []
+    },
+    {
+      "id": "CCl4",
+      "formula": "CCl4",
+      "name_uk": "Тетрахлорометан",
+      "atoms": {
+        "C": 1,
+        "Cl": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5943",
+      "ion_sources": []
+    },
+    {
+      "id": "NCl3",
+      "formula": "NCl3",
+      "name_uk": "Трихлорид азоту",
+      "atoms": {
+        "N": 1,
+        "Cl": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/61437",
+      "ion_sources": []
+    },
+    {
+      "id": "Na2S",
+      "formula": "Na2S",
+      "name_uk": "Сульфід натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011374.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgS",
+      "formula": "MgS",
+      "name_uk": "Сульфід магнію",
+      "atoms": {
+        "Mg": 1,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008672.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Al2S3",
+      "formula": "Al2S3",
+      "name_uk": "Сульфід алюмінію",
+      "atoms": {
+        "Al": 2,
+        "S": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/29109"
+      ]
+    },
+    {
+      "id": "FeS",
+      "formula": "FeS",
+      "name_uk": "Сульфід заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1009043.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeS2",
+      "formula": "FeS2",
+      "name_uk": "Пірит",
+      "atoms": {
+        "Fe": 1,
+        "S": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/5000115.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cu2S",
+      "formula": "Cu2S",
+      "name_uk": "Сульфід міді(I)",
+      "atoms": {
+        "Cu": 2,
+        "S": 1
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/29109"
+      ]
+    },
+    {
+      "id": "CuS",
+      "formula": "CuS",
+      "name_uk": "Сульфід міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010920.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaS",
+      "formula": "CaS",
+      "name_uk": "Сульфід кальцію",
+      "atoms": {
+        "Ca": 1,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011236.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnS",
+      "formula": "ZnS",
+      "name_uk": "Сульфід цинку",
+      "atoms": {
+        "Zn": 1,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1100043.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ag2S",
+      "formula": "Ag2S",
+      "name_uk": "Сульфід срібла",
+      "atoms": {
+        "Ag": 2,
+        "S": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1544685.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "(NH4)2S",
+      "formula": "(NH4)2S",
+      "name_uk": "Сульфід амонію",
+      "atoms": {
+        "N": 2,
+        "H": 8,
+        "S": 1
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/29109"
+      ]
+    },
+    {
+      "id": "CS2",
+      "formula": "CS2",
+      "name_uk": "Сірковуглець",
+      "atoms": {
+        "C": 1,
+        "S": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6348",
+      "ion_sources": []
+    },
+    {
+      "id": "Na2SO4",
+      "formula": "Na2SO4",
+      "name_uk": "Сульфат натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010522.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgSO4",
+      "formula": "MgSO4",
+      "name_uk": "Сульфат магнію",
+      "atoms": {
+        "Mg": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1000027.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Al2(SO4)3",
+      "formula": "Al2(SO4)3",
+      "name_uk": "Сульфат алюмінію",
+      "atoms": {
+        "Al": 2,
+        "S": 3,
+        "O": 12
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117"
+      ]
+    },
+    {
+      "id": "FeSO4",
+      "formula": "FeSO4",
+      "name_uk": "Сульфат заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2216658.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Fe2(SO4)3",
+      "formula": "Fe2(SO4)3",
+      "name_uk": "Сульфат заліза(III)",
+      "atoms": {
+        "Fe": 2,
+        "S": 3,
+        "O": 12
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4343674.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CuSO4",
+      "formula": "CuSO4",
+      "name_uk": "Сульфат міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2310620.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaSO4",
+      "formula": "CaSO4",
+      "name_uk": "Сульфат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1537315.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnSO4",
+      "formula": "ZnSO4",
+      "name_uk": "Сульфат цинку",
+      "atoms": {
+        "Zn": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1539120.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ag2SO4",
+      "formula": "Ag2SO4",
+      "name_uk": "Сульфат срібла",
+      "atoms": {
+        "Ag": 2,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1509700.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "(NH4)2SO4",
+      "formula": "(NH4)2SO4",
+      "name_uk": "Сульфат амонію",
+      "atoms": {
+        "N": 2,
+        "H": 8,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1528159.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaHSO4",
+      "formula": "NaHSO4",
+      "name_uk": "Гідросульфат натрію",
+      "atoms": {
+        "Na": 1,
+        "H": 1,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/61778"
+      ]
+    },
+    {
+      "id": "NH4HSO4",
+      "formula": "NH4HSO4",
+      "name_uk": "Гідросульфат амонію",
+      "atoms": {
+        "N": 1,
+        "H": 5,
+        "S": 1,
+        "O": 4
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/61778"
+      ]
+    },
+    {
+      "id": "Na2SO3",
+      "formula": "Na2SO3",
+      "name_uk": "Сульфіт натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010523.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgSO3",
+      "formula": "MgSO3",
+      "name_uk": "Сульфіт магнію",
+      "atoms": {
+        "Mg": 1,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1099"
+      ]
+    },
+    {
+      "id": "CaSO3",
+      "formula": "CaSO3",
+      "name_uk": "Сульфіт кальцію",
+      "atoms": {
+        "Ca": 1,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1099"
+      ]
+    },
+    {
+      "id": "ZnSO3",
+      "formula": "ZnSO3",
+      "name_uk": "Сульфіт цинку",
+      "atoms": {
+        "Zn": 1,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1099"
+      ]
+    },
+    {
+      "id": "Ag2SO3",
+      "formula": "Ag2SO3",
+      "name_uk": "Сульфіт срібла",
+      "atoms": {
+        "Ag": 2,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1509693.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "(NH4)2SO3",
+      "formula": "(NH4)2SO3",
+      "name_uk": "Сульфіт амонію",
+      "atoms": {
+        "N": 2,
+        "H": 8,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1099",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223"
+      ]
+    },
+    {
+      "id": "NaHSO3",
+      "formula": "NaHSO3",
+      "name_uk": "Гідросульфіт натрію",
+      "atoms": {
+        "Na": 1,
+        "H": 1,
+        "S": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/104748"
+      ]
+    },
+    {
+      "id": "Na2S2O5",
+      "formula": "Na2S2O5",
+      "name_uk": "Метабісульфіт натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 2,
+        "O": 5
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/159940"
+      ]
+    },
+    {
+      "id": "Na2S2O3",
+      "formula": "Na2S2O3",
+      "name_uk": "Тіосульфат натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 2,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2310480.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "(NH4)2S2O3",
+      "formula": "(NH4)2S2O3",
+      "name_uk": "Тіосульфат амонію",
+      "atoms": {
+        "N": 2,
+        "H": 8,
+        "S": 2,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1084",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223"
+      ]
+    },
+    {
+      "id": "CaS2O3",
+      "formula": "CaS2O3",
+      "name_uk": "Тіосульфат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "S": 2,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1084"
+      ]
+    },
+    {
+      "id": "Na2CO3",
+      "formula": "Na2CO3",
+      "name_uk": "Карбонат натрію",
+      "atoms": {
+        "Na": 2,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1527606.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaHCO3",
+      "formula": "NaHCO3",
+      "name_uk": "Гідрокарбонат натрію",
+      "atoms": {
+        "Na": 1,
+        "H": 1,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011016.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "MgCO3",
+      "formula": "MgCO3",
+      "name_uk": "Карбонат магнію",
+      "atoms": {
+        "Mg": 1,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9000096.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg(HCO3)2",
+      "formula": "Mg(HCO3)2",
+      "name_uk": "Гідрокарбонат магнію",
+      "atoms": {
+        "Mg": 1,
+        "H": 2,
+        "C": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/769"
+      ]
+    },
+    {
+      "id": "FeCO3",
+      "formula": "FeCO3",
+      "name_uk": "Карбонат заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1548824.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaCO3",
+      "formula": "CaCO3",
+      "name_uk": "Карбонат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010928.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(HCO3)2",
+      "formula": "Ca(HCO3)2",
+      "name_uk": "Гідрокарбонат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "H": 2,
+        "C": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/769"
+      ]
+    },
+    {
+      "id": "ZnCO3",
+      "formula": "ZnCO3",
+      "name_uk": "Карбонат цинку",
+      "atoms": {
+        "Zn": 1,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9000099.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ag2CO3",
+      "formula": "Ag2CO3",
+      "name_uk": "Карбонат срібла",
+      "atoms": {
+        "Ag": 2,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/19660"
+      ]
+    },
+    {
+      "id": "(NH4)2CO3",
+      "formula": "(NH4)2CO3",
+      "name_uk": "Карбонат амонію",
+      "atoms": {
+        "N": 2,
+        "H": 8,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/19660",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223"
+      ]
+    },
+    {
+      "id": "NH4HCO3",
+      "formula": "NH4HCO3",
+      "name_uk": "Гідрокарбонат амонію",
+      "atoms": {
+        "N": 1,
+        "H": 5,
+        "C": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9009605.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cu2(OH)2CO3",
+      "formula": "Cu2(OH)2CO3",
+      "name_uk": "Малахіт",
+      "atoms": {
+        "Cu": 2,
+        "O": 5,
+        "H": 2,
+        "C": 1
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "Cu3(OH)2(CO3)2",
+      "formula": "Cu3(OH)2(CO3)2",
+      "name_uk": "Азурит",
+      "atoms": {
+        "Cu": 3,
+        "O": 8,
+        "H": 2,
+        "C": 2
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "CaMg(CO3)2",
+      "formula": "CaMg(CO3)2",
+      "name_uk": "Доломіт",
+      "atoms": {
+        "Ca": 1,
+        "Mg": 1,
+        "C": 2,
+        "O": 6
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1200014.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaNO3",
+      "formula": "NaNO3",
+      "name_uk": "Нітрат натрію",
+      "atoms": {
+        "Na": 1,
+        "N": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1011029.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg(NO3)2",
+      "formula": "Mg(NO3)2",
+      "name_uk": "Нітрат магнію",
+      "atoms": {
+        "Mg": 1,
+        "N": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/943"
+      ]
+    },
+    {
+      "id": "Al(NO3)3",
+      "formula": "Al(NO3)3",
+      "name_uk": "Нітрат алюмінію",
+      "atoms": {
+        "Al": 1,
+        "N": 3,
+        "O": 9
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/943"
+      ]
+    },
+    {
+      "id": "Fe(NO3)2",
+      "formula": "Fe(NO3)2",
+      "name_uk": "Нітрат заліза(II)",
+      "atoms": {
+        "Fe": 1,
+        "N": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/943"
+      ]
+    },
+    {
+      "id": "Fe(NO3)3",
+      "formula": "Fe(NO3)3",
+      "name_uk": "Нітрат заліза(III)",
+      "atoms": {
+        "Fe": 1,
+        "N": 3,
+        "O": 9
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/943"
+      ]
+    },
+    {
+      "id": "Cu(NO3)2",
+      "formula": "Cu(NO3)2",
+      "name_uk": "Нітрат міді(II)",
+      "atoms": {
+        "Cu": 1,
+        "N": 2,
+        "O": 6
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1542184.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(NO3)2",
+      "formula": "Ca(NO3)2",
+      "name_uk": "Нітрат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "N": 2,
+        "O": 6
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/5910045.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Zn(NO3)2",
+      "formula": "Zn(NO3)2",
+      "name_uk": "Нітрат цинку",
+      "atoms": {
+        "Zn": 1,
+        "N": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/943"
+      ]
+    },
+    {
+      "id": "AgNO3",
+      "formula": "AgNO3",
+      "name_uk": "Нітрат срібла",
+      "atoms": {
+        "Ag": 1,
+        "N": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1509468.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NH4NO3",
+      "formula": "NH4NO3",
+      "name_uk": "Нітрат амонію",
+      "atoms": {
+        "N": 2,
+        "H": 4,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9008080.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NaNO2",
+      "formula": "NaNO2",
+      "name_uk": "Нітрит натрію",
+      "atoms": {
+        "Na": 1,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010525.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(NO2)2",
+      "formula": "Ca(NO2)2",
+      "name_uk": "Нітрит кальцію",
+      "atoms": {
+        "Ca": 1,
+        "N": 2,
+        "O": 4
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/946"
+      ]
+    },
+    {
+      "id": "Mg(NO2)2",
+      "formula": "Mg(NO2)2",
+      "name_uk": "Нітрит магнію",
+      "atoms": {
+        "Mg": 1,
+        "N": 2,
+        "O": 4
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/946"
+      ]
+    },
+    {
+      "id": "AgNO2",
+      "formula": "AgNO2",
+      "name_uk": "Нітрит срібла",
+      "atoms": {
+        "Ag": 1,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010262.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NH4NO2",
+      "formula": "NH4NO2",
+      "name_uk": "Нітрит амонію",
+      "atoms": {
+        "N": 2,
+        "H": 4,
+        "O": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/223",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/946"
+      ]
+    },
+    {
+      "id": "NaH",
+      "formula": "NaH",
+      "name_uk": "Гідрид натрію",
+      "atoms": {
+        "Na": 1,
+        "H": 1
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "MgH2",
+      "formula": "MgH2",
+      "name_uk": "Гідрид магнію",
+      "atoms": {
+        "Mg": 1,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4124639.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "AlH3",
+      "formula": "AlH3",
+      "name_uk": "Гідрид алюмінію",
+      "atoms": {
+        "Al": 1,
+        "H": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4307206.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaH2",
+      "formula": "CaH2",
+      "name_uk": "Гідрид кальцію",
+      "atoms": {
+        "Ca": 1,
+        "H": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/4103660.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "ZnH2",
+      "formula": "ZnH2",
+      "name_uk": "Гідрид цинку",
+      "atoms": {
+        "Zn": 1,
+        "H": 2
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "NaAlH4",
+      "formula": "NaAlH4",
+      "name_uk": "Аланат натрію",
+      "atoms": {
+        "Na": 1,
+        "Al": 1,
+        "H": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1533929.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NH3",
+      "formula": "NH3",
+      "name_uk": "Аміак",
+      "atoms": {
+        "N": 1,
+        "H": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/222",
+      "ion_sources": []
+    },
+    {
+      "id": "N2H4",
+      "formula": "N2H4",
+      "name_uk": "Гідразин",
+      "atoms": {
+        "N": 2,
+        "H": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9321",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg3N2",
+      "formula": "Mg3N2",
+      "name_uk": "Нітрид магнію",
+      "atoms": {
+        "Mg": 3,
+        "N": 2
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "AlN",
+      "formula": "AlN",
+      "name_uk": "Нітрид алюмінію",
+      "atoms": {
+        "Al": 1,
+        "N": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010514.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca3N2",
+      "formula": "Ca3N2",
+      "name_uk": "Нітрид кальцію",
+      "atoms": {
+        "Ca": 3,
+        "N": 2
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "Fe4N",
+      "formula": "Fe4N",
+      "name_uk": "Нітрид заліза",
+      "atoms": {
+        "Fe": 4,
+        "N": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9004225.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Cu3N",
+      "formula": "Cu3N",
+      "name_uk": "Нітрид міді",
+      "atoms": {
+        "Cu": 3,
+        "N": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010167.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Zn3N2",
+      "formula": "Zn3N2",
+      "name_uk": "Нітрид цинку",
+      "atoms": {
+        "Zn": 3,
+        "N": 2
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "CaC2",
+      "formula": "CaC2",
+      "name_uk": "Карбід кальцію",
+      "atoms": {
+        "Ca": 1,
+        "C": 2
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1540818.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Al4C3",
+      "formula": "Al4C3",
+      "name_uk": "Карбід алюмінію",
+      "atoms": {
+        "Al": 4,
+        "C": 3
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "Fe3C",
+      "formula": "Fe3C",
+      "name_uk": "Цементит",
+      "atoms": {
+        "Fe": 3,
+        "C": 1
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1008725.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg2C3",
+      "formula": "Mg2C3",
+      "name_uk": "Карбід магнію",
+      "atoms": {
+        "Mg": 2,
+        "C": 3
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "C3N4",
+      "formula": "C3N4",
+      "name_uk": "Нітрид вуглецю",
+      "atoms": {
+        "C": 3,
+        "N": 4
+      },
+      "structure": "missing",
+      "source": null,
+      "ion_sources": []
+    },
+    {
+      "id": "NaClO",
+      "formula": "NaClO",
+      "name_uk": "Гіпохлорит натрію",
+      "atoms": {
+        "Na": 1,
+        "Cl": 1,
+        "O": 1
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/61739"
+      ]
+    },
+    {
+      "id": "Ca(ClO)2",
+      "formula": "Ca(ClO)2",
+      "name_uk": "Гіпохлорит кальцію",
+      "atoms": {
+        "Ca": 1,
+        "Cl": 2,
+        "O": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/61739"
+      ]
+    },
+    {
+      "id": "NaClO2",
+      "formula": "NaClO2",
+      "name_uk": "Хлорит натрію",
+      "atoms": {
+        "Na": 1,
+        "Cl": 1,
+        "O": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/197148"
+      ]
+    },
+    {
+      "id": "NaClO3",
+      "formula": "NaClO3",
+      "name_uk": "Хлорат натрію",
+      "atoms": {
+        "Na": 1,
+        "Cl": 1,
+        "O": 3
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010057.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(ClO3)2",
+      "formula": "Ca(ClO3)2",
+      "name_uk": "Хлорат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "Cl": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/104770"
+      ]
+    },
+    {
+      "id": "Mg(ClO3)2",
+      "formula": "Mg(ClO3)2",
+      "name_uk": "Хлорат магнію",
+      "atoms": {
+        "Mg": 1,
+        "Cl": 2,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/104770"
+      ]
+    },
+    {
+      "id": "NaClO4",
+      "formula": "NaClO4",
+      "name_uk": "Перхлорат натрію",
+      "atoms": {
+        "Na": 1,
+        "Cl": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010214.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Mg(ClO4)2",
+      "formula": "Mg(ClO4)2",
+      "name_uk": "Перхлорат магнію",
+      "atoms": {
+        "Mg": 1,
+        "Cl": 2,
+        "O": 8
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/2018117.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "Ca(ClO4)2",
+      "formula": "Ca(ClO4)2",
+      "name_uk": "Перхлорат кальцію",
+      "atoms": {
+        "Ca": 1,
+        "Cl": 2,
+        "O": 8
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/123351"
+      ]
+    },
+    {
+      "id": "AgClO4",
+      "formula": "AgClO4",
+      "name_uk": "Перхлорат срібла",
+      "atoms": {
+        "Ag": 1,
+        "Cl": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1010574.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "NH4ClO4",
+      "formula": "NH4ClO4",
+      "name_uk": "Перхлорат амонію",
+      "atoms": {
+        "N": 1,
+        "H": 4,
+        "Cl": 1,
+        "O": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1533304.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CH4",
+      "formula": "CH4",
+      "name_uk": "Метан",
+      "atoms": {
+        "C": 1,
+        "H": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/297",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H6",
+      "formula": "C2H6",
+      "name_uk": "Етан",
+      "atoms": {
+        "C": 2,
+        "H": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6324",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H8",
+      "formula": "C3H8",
+      "name_uk": "Пропан",
+      "atoms": {
+        "C": 3,
+        "H": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6334",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H10",
+      "formula": "C4H10",
+      "name_uk": "Бутан",
+      "atoms": {
+        "C": 4,
+        "H": 10
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/7843",
+      "ion_sources": []
+    },
+    {
+      "id": "C5H12",
+      "formula": "C5H12",
+      "name_uk": "Пентан",
+      "atoms": {
+        "C": 5,
+        "H": 12
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8003",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H14",
+      "formula": "C6H14",
+      "name_uk": "Гексан",
+      "atoms": {
+        "C": 6,
+        "H": 14
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8058",
+      "ion_sources": []
+    },
+    {
+      "id": "C7H16",
+      "formula": "C7H16",
+      "name_uk": "Гептан",
+      "atoms": {
+        "C": 7,
+        "H": 16
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8900",
+      "ion_sources": []
+    },
+    {
+      "id": "C8H18",
+      "formula": "C8H18",
+      "name_uk": "Октан",
+      "atoms": {
+        "C": 8,
+        "H": 18
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/356",
+      "ion_sources": []
+    },
+    {
+      "id": "C9H20",
+      "formula": "C9H20",
+      "name_uk": "Нонан",
+      "atoms": {
+        "C": 9,
+        "H": 20
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8141",
+      "ion_sources": []
+    },
+    {
+      "id": "C10H22",
+      "formula": "C10H22",
+      "name_uk": "Декан",
+      "atoms": {
+        "C": 10,
+        "H": 22
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/15600",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H4",
+      "formula": "C2H4",
+      "name_uk": "Етен",
+      "atoms": {
+        "C": 2,
+        "H": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6325",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H6",
+      "formula": "C3H6",
+      "name_uk": "Пропен",
+      "atoms": {
+        "C": 3,
+        "H": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8252",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H8",
+      "formula": "C4H8",
+      "name_uk": "Бутен",
+      "atoms": {
+        "C": 4,
+        "H": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/7844",
+      "ion_sources": []
+    },
+    {
+      "id": "C5H10",
+      "formula": "C5H10",
+      "name_uk": "Пентен",
+      "atoms": {
+        "C": 5,
+        "H": 10
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8004",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H12",
+      "formula": "C6H12",
+      "name_uk": "Гексен",
+      "atoms": {
+        "C": 6,
+        "H": 12
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11597",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H2",
+      "formula": "C2H2",
+      "name_uk": "Етин",
+      "atoms": {
+        "C": 2,
+        "H": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6326",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H4",
+      "formula": "C3H4",
+      "name_uk": "Пропін",
+      "atoms": {
+        "C": 3,
+        "H": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6335",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H6",
+      "formula": "C4H6",
+      "name_uk": "Бутин",
+      "atoms": {
+        "C": 4,
+        "H": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/7846",
+      "ion_sources": []
+    },
+    {
+      "id": "C5H8",
+      "formula": "C5H8",
+      "name_uk": "Пентин",
+      "atoms": {
+        "C": 5,
+        "H": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/12309",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H6",
+      "formula": "C6H6",
+      "name_uk": "Бензен",
+      "atoms": {
+        "C": 6,
+        "H": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/241",
+      "ion_sources": []
+    },
+    {
+      "id": "C7H8",
+      "formula": "C7H8",
+      "name_uk": "Толуен",
+      "atoms": {
+        "C": 7,
+        "H": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1140",
+      "ion_sources": []
+    },
+    {
+      "id": "C8H10",
+      "formula": "C8H10",
+      "name_uk": "Ксилен",
+      "atoms": {
+        "C": 8,
+        "H": 10
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/7237",
+      "ion_sources": []
+    },
+    {
+      "id": "C10H8",
+      "formula": "C10H8",
+      "name_uk": "Нафтален",
+      "atoms": {
+        "C": 10,
+        "H": 8
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/931",
+      "ion_sources": []
+    },
+    {
+      "id": "C14H10",
+      "formula": "C14H10",
+      "name_uk": "Антрацен",
+      "atoms": {
+        "C": 14,
+        "H": 10
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8418",
+      "ion_sources": []
+    },
+    {
+      "id": "CH3OH",
+      "formula": "CH3OH",
+      "name_uk": "Метанол",
+      "atoms": {
+        "C": 1,
+        "H": 4,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/887",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H5OH",
+      "formula": "C2H5OH",
+      "name_uk": "Етанол",
+      "atoms": {
+        "C": 2,
+        "H": 6,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/702",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H7OH",
+      "formula": "C3H7OH",
+      "name_uk": "Пропанол",
+      "atoms": {
+        "C": 3,
+        "H": 8,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1031",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H9OH",
+      "formula": "C4H9OH",
+      "name_uk": "Бутанол",
+      "atoms": {
+        "C": 4,
+        "H": 10,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/263",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H6O2",
+      "formula": "C2H6O2",
+      "name_uk": "Етиленгліколь",
+      "atoms": {
+        "C": 2,
+        "H": 6,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/174",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H8O3",
+      "formula": "C3H8O3",
+      "name_uk": "Гліцерин",
+      "atoms": {
+        "C": 3,
+        "H": 8,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/753",
+      "ion_sources": []
+    },
+    {
+      "id": "CH2O",
+      "formula": "CH2O",
+      "name_uk": "Формальдегід",
+      "atoms": {
+        "C": 1,
+        "H": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/712",
+      "ion_sources": []
+    },
+    {
+      "id": "CH3CHO",
+      "formula": "CH3CHO",
+      "name_uk": "Ацетальдегід",
+      "atoms": {
+        "C": 2,
+        "H": 4,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/177",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H6O",
+      "formula": "C3H6O",
+      "name_uk": "Ацетон",
+      "atoms": {
+        "C": 3,
+        "H": 6,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/180",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H5OH",
+      "formula": "C6H5OH",
+      "name_uk": "Фенол",
+      "atoms": {
+        "C": 6,
+        "H": 6,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/996",
+      "ion_sources": []
+    },
+    {
+      "id": "HCOOH",
+      "formula": "HCOOH",
+      "name_uk": "Мурашина кислота",
+      "atoms": {
+        "H": 2,
+        "C": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
+      "ion_sources": []
+    },
+    {
+      "id": "CH3COOH",
+      "formula": "CH3COOH",
+      "name_uk": "Оцтова кислота",
+      "atoms": {
+        "C": 2,
+        "H": 4,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H6O2",
+      "formula": "C3H6O2",
+      "name_uk": "Пропіонова кислота",
+      "atoms": {
+        "C": 3,
+        "H": 6,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1032",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H8O2",
+      "formula": "C4H8O2",
+      "name_uk": "Масляна кислота",
+      "atoms": {
+        "C": 4,
+        "H": 8,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/264",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H2O4",
+      "formula": "C2H2O4",
+      "name_uk": "Щавлева кислота",
+      "atoms": {
+        "C": 2,
+        "H": 2,
+        "O": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/971",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H6O3",
+      "formula": "C3H6O3",
+      "name_uk": "Молочна кислота",
+      "atoms": {
+        "C": 3,
+        "H": 6,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/612",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H8O7",
+      "formula": "C6H8O7",
+      "name_uk": "Лимонна кислота",
+      "atoms": {
+        "C": 6,
+        "H": 8,
+        "O": 7
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
+      "ion_sources": []
+    },
+    {
+      "id": "C4H6O6",
+      "formula": "C4H6O6",
+      "name_uk": "Винна кислота",
+      "atoms": {
+        "C": 4,
+        "H": 6,
+        "O": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/875",
+      "ion_sources": []
+    },
+    {
+      "id": "C7H6O2",
+      "formula": "C7H6O2",
+      "name_uk": "Бензойна кислота",
+      "atoms": {
+        "C": 7,
+        "H": 6,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/243",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H12O6",
+      "formula": "C6H12O6",
+      "name_uk": "Глюкоза",
+      "atoms": {
+        "C": 6,
+        "H": 12,
+        "O": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5793",
+      "ion_sources": []
+    },
+    {
+      "id": "C12H22O11",
+      "formula": "C12H22O11",
+      "name_uk": "Сахароза",
+      "atoms": {
+        "C": 12,
+        "H": 22,
+        "O": 11
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5988",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H8O6",
+      "formula": "C6H8O6",
+      "name_uk": "Аскорбінова кислота",
+      "atoms": {
+        "C": 6,
+        "H": 8,
+        "O": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54670067",
+      "ion_sources": []
+    },
+    {
+      "id": "CH4N2O",
+      "formula": "CH4N2O",
+      "name_uk": "Сечовина",
+      "atoms": {
+        "C": 1,
+        "H": 4,
+        "N": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1176",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H5NO2",
+      "formula": "C2H5NO2",
+      "name_uk": "Гліцин",
+      "atoms": {
+        "C": 2,
+        "H": 5,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/750",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H7NO2",
+      "formula": "C3H7NO2",
+      "name_uk": "Аланін",
+      "atoms": {
+        "C": 3,
+        "H": 7,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/602",
+      "ion_sources": []
+    },
+    {
+      "id": "C3H7NO2S",
+      "formula": "C3H7NO2S",
+      "name_uk": "Цистеїн",
+      "atoms": {
+        "C": 3,
+        "H": 7,
+        "N": 1,
+        "O": 2,
+        "S": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/594",
+      "ion_sources": []
+    },
+    {
+      "id": "C5H11NO2S",
+      "formula": "C5H11NO2S",
+      "name_uk": "Метіонін",
+      "atoms": {
+        "C": 5,
+        "H": 11,
+        "N": 1,
+        "O": 2,
+        "S": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/876",
+      "ion_sources": []
+    },
+    {
+      "id": "C8H10N4O2",
+      "formula": "C8H10N4O2",
+      "name_uk": "Кофеїн",
+      "atoms": {
+        "C": 8,
+        "H": 10,
+        "N": 4,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2519",
+      "ion_sources": []
+    },
+    {
+      "id": "C9H8O4",
+      "formula": "C9H8O4",
+      "name_uk": "Аспірин",
+      "atoms": {
+        "C": 9,
+        "H": 8,
+        "O": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "ion_sources": []
+    },
+    {
+      "id": "C9H13NO3",
+      "formula": "C9H13NO3",
+      "name_uk": "Адреналін",
+      "atoms": {
+        "C": 9,
+        "H": 13,
+        "N": 1,
+        "O": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/838",
+      "ion_sources": []
+    },
+    {
+      "id": "C8H11NO2",
+      "formula": "C8H11NO2",
+      "name_uk": "Дофамін",
+      "atoms": {
+        "C": 8,
+        "H": 11,
+        "N": 1,
+        "O": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/681",
+      "ion_sources": []
+    },
+    {
+      "id": "C10H12N2O",
+      "formula": "C10H12N2O",
+      "name_uk": "Серотонін",
+      "atoms": {
+        "C": 10,
+        "H": 12,
+        "N": 2,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5202",
+      "ion_sources": []
+    },
+    {
+      "id": "CH3OCH3",
+      "formula": "CH3OCH3",
+      "name_uk": "Диметиловий етер",
+      "atoms": {
+        "C": 2,
+        "H": 6,
+        "O": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/8254",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H12O6_239",
+      "formula": "C6H12O6",
+      "name_uk": "Фруктоза",
+      "atoms": {
+        "C": 6,
+        "H": 12,
+        "O": 6
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2723872",
+      "ion_sources": []
+    },
+    {
+      "id": "CH3COONa",
+      "formula": "CH3COONa",
+      "name_uk": "Ацетат натрію",
+      "atoms": {
+        "C": 2,
+        "H": 3,
+        "O": 2,
+        "Na": 1
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/175"
+      ]
+    },
+    {
+      "id": "CH3Cl",
+      "formula": "CH3Cl",
+      "name_uk": "Хлорометан",
+      "atoms": {
+        "C": 1,
+        "H": 3,
+        "Cl": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6327",
+      "ion_sources": []
+    },
+    {
+      "id": "CH2Cl2",
+      "formula": "CH2Cl2",
+      "name_uk": "Дихлорометан",
+      "atoms": {
+        "C": 1,
+        "H": 2,
+        "Cl": 2
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6344",
+      "ion_sources": []
+    },
+    {
+      "id": "CHCl3",
+      "formula": "CHCl3",
+      "name_uk": "Хлороформ",
+      "atoms": {
+        "C": 1,
+        "H": 1,
+        "Cl": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6212",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H5Cl",
+      "formula": "C2H5Cl",
+      "name_uk": "Хлороетан",
+      "atoms": {
+        "C": 2,
+        "H": 5,
+        "Cl": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6337",
+      "ion_sources": []
+    },
+    {
+      "id": "C2H3Cl",
+      "formula": "C2H3Cl",
+      "name_uk": "Вінілхлорид",
+      "atoms": {
+        "C": 2,
+        "H": 3,
+        "Cl": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6338",
+      "ion_sources": []
+    },
+    {
+      "id": "C6H5Cl",
+      "formula": "C6H5Cl",
+      "name_uk": "Хлоробензен",
+      "atoms": {
+        "C": 6,
+        "H": 5,
+        "Cl": 1
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/7964",
+      "ion_sources": []
+    },
+    {
+      "id": "C2Cl4",
+      "formula": "C2Cl4",
+      "name_uk": "Тетрахлороетен",
+      "atoms": {
+        "C": 2,
+        "Cl": 4
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/31373",
+      "ion_sources": []
+    },
+    {
+      "id": "C2HCl3",
+      "formula": "C2HCl3",
+      "name_uk": "Трихлороетен",
+      "atoms": {
+        "C": 2,
+        "H": 1,
+        "Cl": 3
+      },
+      "structure": "molecule",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6575",
+      "ion_sources": []
+    },
+    {
+      "id": "CuSO4·5H2O",
+      "formula": "CuSO4·5H2O",
+      "name_uk": "Мідний купорос",
+      "atoms": {
+        "Cu": 1,
+        "S": 1,
+        "O": 9,
+        "H": 10
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1565849.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeSO4·7H2O",
+      "formula": "FeSO4·7H2O",
+      "name_uk": "Залізний купорос",
+      "atoms": {
+        "Fe": 1,
+        "S": 1,
+        "O": 11,
+        "H": 14
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "ZnSO4·7H2O",
+      "formula": "ZnSO4·7H2O",
+      "name_uk": "Цинковий купорос",
+      "atoms": {
+        "Zn": 1,
+        "S": 1,
+        "O": 11,
+        "H": 14
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "MgSO4·7H2O",
+      "formula": "MgSO4·7H2O",
+      "name_uk": "Англійська сіль",
+      "atoms": {
+        "Mg": 1,
+        "S": 1,
+        "O": 11,
+        "H": 14
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "CaSO4·2H2O",
+      "formula": "CaSO4·2H2O",
+      "name_uk": "Гіпс",
+      "atoms": {
+        "Ca": 1,
+        "S": 1,
+        "O": 6,
+        "H": 4
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/8103630.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "2CaSO4·H2O",
+      "formula": "2CaSO4·H2O",
+      "name_uk": "Напівгідрат сульфату кальцію",
+      "atoms": {
+        "Ca": 2,
+        "S": 2,
+        "O": 9,
+        "H": 2
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "Na2CO3·10H2O",
+      "formula": "Na2CO3·10H2O",
+      "name_uk": "Кристалічна сода",
+      "atoms": {
+        "Na": 2,
+        "C": 1,
+        "O": 13,
+        "H": 20
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/19660",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "Na2SO4·10H2O",
+      "formula": "Na2SO4·10H2O",
+      "name_uk": "Глауберова сіль",
+      "atoms": {
+        "Na": 2,
+        "S": 1,
+        "O": 14,
+        "H": 20
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1117",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "Na2S2O3·5H2O",
+      "formula": "Na2S2O3·5H2O",
+      "name_uk": "Пентагідрат тіосульфату натрію",
+      "atoms": {
+        "Na": 2,
+        "S": 2,
+        "O": 8,
+        "H": 10
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/1084",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    },
+    {
+      "id": "MgCl2·6H2O",
+      "formula": "MgCl2·6H2O",
+      "name_uk": "Бішофіт",
+      "atoms": {
+        "Mg": 1,
+        "Cl": 2,
+        "H": 12,
+        "O": 6
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/9011352.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "CaCl2·6H2O",
+      "formula": "CaCl2·6H2O",
+      "name_uk": "Гексагідрат хлориду кальцію",
+      "atoms": {
+        "Ca": 1,
+        "Cl": 2,
+        "H": 12,
+        "O": 6
+      },
+      "structure": "crystal",
+      "source": "https://www.crystallography.net/cod/1001770.cif",
+      "ion_sources": []
+    },
+    {
+      "id": "FeCl3·6H2O",
+      "formula": "FeCl3·6H2O",
+      "name_uk": "Гексагідрат хлориду заліза(III)",
+      "atoms": {
+        "Fe": 1,
+        "Cl": 3,
+        "H": 12,
+        "O": 6
+      },
+      "structure": "ionic_scheme",
+      "source": null,
+      "ion_sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/312",
+        "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+      ]
+    }
+  ]
+}

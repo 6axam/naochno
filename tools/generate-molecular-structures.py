@@ -3,8 +3,9 @@
 
 The reviewed map pins PubChem identities by CID and InChIKey. Formula-only
 matches cannot distinguish isomers. The map covers discrete molecular entries.
-It omits solids represented by formula units and names that leave connectivity
-unspecified, such as butene and xylene. N2O5 and Cl2O6 can have ionic solids.
+It omits solids represented by formula units. Ambiguous names such as butene
+and xylene are represented by one explicitly labelled example isomer. N2O5 and
+Cl2O6 can have ionic solids.
 
 https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest
 https://pubchem.ncbi.nlm.nih.gov/docs/data-specification
@@ -31,6 +32,16 @@ FORMULA_TOKEN = re.compile(r'([A-Z][a-z]?)([1-9][0-9]*)?')
 
 # Catalog ID, PubChem CID, InChIKey, identity name, and optional form note.
 IDENTITIES = [
+    ('C4H8', 7844, 'VXNZUUAINFGPBY-UHFFFAOYSA-N', '1-butene', 'One possible isomer'),
+    ('C5H10', 8004, 'YWAKXRMUMFPDSH-UHFFFAOYSA-N', '1-pentene', 'One possible isomer'),
+    ('C6H12', 11597, 'LIKMAJRDDDTEIG-UHFFFAOYSA-N', '1-hexene', 'One possible isomer'),
+    ('C4H6', 7846, 'KDKYADYSIPSCCQ-UHFFFAOYSA-N', '1-butyne', 'One possible isomer'),
+    ('C5H8', 12309, 'IBXNCJKFFQIKKY-UHFFFAOYSA-N', '1-pentyne', 'One possible isomer'),
+    ('C8H10', 7237, 'CTQNGGLPUBDAKN-UHFFFAOYSA-N', 'o-xylene', 'One possible isomer'),
+    ('C3H7OH', 1031, 'BDERNNFJNOPAEC-UHFFFAOYSA-N', '1-propanol', 'One possible isomer'),
+    ('C4H9OH', 263, 'LRHPLDYGYMQRHN-UHFFFAOYSA-N', '1-butanol', 'One possible isomer'),
+    ('N2O5', 66242, 'ZWWCURLKEXEFQT-UHFFFAOYSA-N', 'dinitrogen pentoxide', 'Molecular gas phase'),
+    ('Cl2O6', 101946322, 'BMVIIZAOKBSWDS-UHFFFAOYSA-N', 'chloryl perchlorate', 'Molecular gas phase'),
     ('H2', 783, 'UFHFLCQGNIYNRP-UHFFFAOYSA-N', 'molecular hydrogen'),
     ('O2', 977, 'MYMOFIZGZYHOMD-UHFFFAOYSA-N', 'molecular oxygen'),
     ('O3', 24823, 'CBENFWSGALASAD-UHFFFAOYSA-N', 'ozone'),
