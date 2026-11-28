@@ -6,7 +6,7 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 ## Current status
 
-This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles and a small curated set of reaction and atomic assembly models. Each reaction displays its assumed conditions. The list is incomplete and does not predict arbitrary chemical reactions. The other subject sandboxes and remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
+This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles, virtual assembly and educational reaction models. It does not predict arbitrary reactions. The other subject sandboxes and remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
 Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 
@@ -34,7 +34,11 @@ The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. You can also ope
 
 ## Chemistry sandbox catalog
 
-The app ships the [reaction catalog](app/src/main/resources/ua/naochno/app/reactions.json) as an offline resource. Each entry has two reactant terms, one or more products, positive integer coefficients and a Ukrainian condition label. For reactions, add references to the catalog’s `sources` map. The `atomic_model` kind is used for schematic assembly from atoms. Keep reactant formulas free of phase symbols and use `↑` or `↓` on products to mark evolved gas or a precipitate. Run `./gradlew testDebugUnitTest` to check atom balance and detect duplicate reactant pairs.
+The offline [chemistry dataset](app/src/main/resources/ua/naochno/app/naochno_chemistry.json) supplied for this project contains 260 substances and 116 educational equations. The sandbox matches complete reactant multisets by substance ID and exact coefficients, so isomers with identical formulas remain distinct. Eighteen compatible equations from the earlier sourced catalog are kept separately in [supplemental_reactions.json](app/src/main/resources/ua/naochno/app/supplemental_reactions.json).
+
+Virtual assembly is a model-building action, not a chemical synthesis. The dataset supplies compositions but no molecular bond topology, and its equations do not specify full reaction conditions; atomic rearrangements are schematic, not validated microscopic mechanisms. Only catalogued equations are matched. The app does not infer a reaction from atom balance.
+
+Run `./gradlew testDebugUnitTest` to check the import, identity, stoichiometry and atom balance.
 
 ## Curriculum sources
 

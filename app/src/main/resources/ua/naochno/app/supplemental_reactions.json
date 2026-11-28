@@ -1,0 +1,518 @@
+{
+  "reactions": [
+    {
+      "id": "L012",
+      "equation": "H2 + Cl2 -> 2 HCl",
+      "reactants": [
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Cl2",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "HCl",
+          "coefficient": 2
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "На світлі; спрощене сумарне рівняння",
+      "sources": [
+        "https://openstax.org/books/chemistry/pages/18-5-occurrence-preparation-and-compounds-of-hydrogen"
+      ]
+    },
+    {
+      "id": "L022",
+      "equation": "Zn + H2SO4 -> ZnSO4 + H2",
+      "reactants": [
+        {
+          "substance_id": "Zn",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2SO4",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "ZnSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Розбавлена сульфатна кислота",
+      "sources": [
+        "https://edu.rsc.org/experiments/microscale-reactions-of-metals-with-acids/509.article"
+      ]
+    },
+    {
+      "id": "L023",
+      "equation": "Mg + H2SO4 -> MgSO4 + H2",
+      "reactants": [
+        {
+          "substance_id": "Mg",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2SO4",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "MgSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Розбавлена сульфатна кислота",
+      "sources": [
+        "https://edu.rsc.org/experiments/microscale-reactions-of-metals-with-acids/509.article"
+      ]
+    },
+    {
+      "id": "L025",
+      "equation": "Zn + CuSO4 -> ZnSO4 + Cu",
+      "reactants": [
+        {
+          "substance_id": "Zn",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "CuSO4",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "ZnSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Cu",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водний розчин купрум(II) сульфату",
+      "sources": [
+        "https://edu.rsc.org/experiments/exothermic-metal-displacement-reactions/1730.article"
+      ]
+    },
+    {
+      "id": "L027",
+      "equation": "CuSO4 + 2 NaOH -> Cu(OH)2 + Na2SO4",
+      "reactants": [
+        {
+          "substance_id": "CuSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "NaOH",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "Cu(OH)2",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Na2SO4",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водні розчини; Cu(OH)₂ випадає в осад",
+      "sources": [
+        "https://www2.chem.wisc.edu/deptfiles/genchem/lab/ccaold/main/cuso/page1.htm"
+      ]
+    },
+    {
+      "id": "L031",
+      "equation": "2 Na + 2 H2O -> 2 NaOH + H2",
+      "reactants": [
+        {
+          "substance_id": "Na",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "H2O",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "NaOH",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Реакція з водою, виділяється водень",
+      "sources": [
+        "https://science.psu.edu/chem/undergrad/about-our-program/demonstrations"
+      ]
+    },
+    {
+      "id": "L032",
+      "equation": "Ca + 2 H2O -> Ca(OH)2 + H2",
+      "reactants": [
+        {
+          "substance_id": "Ca",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2O",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "Ca(OH)2",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Реакція з водою, виділяється водень",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+      ]
+    },
+    {
+      "id": "L033",
+      "equation": "2 Na + Cl2 -> 2 NaCl",
+      "reactants": [
+        {
+          "substance_id": "Na",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "Cl2",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "NaCl",
+          "coefficient": 2
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Пряма взаємодія натрію з хлором",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding"
+      ]
+    },
+    {
+      "id": "L034",
+      "equation": "Ca + Cl2 -> CaCl2",
+      "reactants": [
+        {
+          "substance_id": "Ca",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Cl2",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "CaCl2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Пряма взаємодія кальцію з хлором",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding"
+      ]
+    },
+    {
+      "id": "L036",
+      "equation": "CuO + H2 -> Cu + H2O",
+      "reactants": [
+        {
+          "substance_id": "CuO",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "Cu",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2O",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Відновлення нагрітого оксиду воднем",
+      "sources": [
+        "https://chemed.chem.purdue.edu/demos/demosheets/9.9.html"
+      ]
+    },
+    {
+      "id": "L039",
+      "equation": "2 Mg + CO2 -> 2 MgO + C",
+      "reactants": [
+        {
+          "substance_id": "Mg",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "CO2",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "MgO",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "C",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Горіння магнію в атмосфері CO₂",
+      "sources": [
+        "https://chemed.chem.purdue.edu/demos/demosheets/9.8.html"
+      ]
+    },
+    {
+      "id": "L040",
+      "equation": "Mg + CuSO4 -> MgSO4 + Cu",
+      "reactants": [
+        {
+          "substance_id": "Mg",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "CuSO4",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "MgSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Cu",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водний розчин, магній витісняє мідь",
+      "sources": [
+        "https://edu.rsc.org/experiments/exothermic-metal-displacement-reactions/1730.article"
+      ]
+    },
+    {
+      "id": "L041",
+      "equation": "Fe + H2SO4 -> FeSO4 + H2",
+      "reactants": [
+        {
+          "substance_id": "Fe",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2SO4",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "FeSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Розбавлена сульфатна кислота",
+      "sources": [
+        "https://edu.rsc.org/experiments/microscale-reactions-of-metals-with-acids/509.article"
+      ]
+    },
+    {
+      "id": "L042",
+      "equation": "2 Al + 6 HCl -> 2 AlCl3 + 3 H2",
+      "reactants": [
+        {
+          "substance_id": "Al",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "HCl",
+          "coefficient": 6
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "AlCl3",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "H2",
+          "coefficient": 3
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водна кислота, після руйнування оксидної плівки",
+      "sources": [
+        "https://www.chem.uiuc.edu/rogers/Text8/Tx82/tx82.html"
+      ]
+    },
+    {
+      "id": "L045",
+      "equation": "Na2CO3 + 2 HCl -> 2 NaCl + H2O + CO2",
+      "reactants": [
+        {
+          "substance_id": "Na2CO3",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "HCl",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "NaCl",
+          "coefficient": 2
+        },
+        {
+          "substance_id": "H2O",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "CO2",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водні розчини, достатньо кислоти",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/18-6-occurrence-preparation-and-properties-of-carbonates"
+      ]
+    },
+    {
+      "id": "L048",
+      "equation": "MgSO4 + 2 NaOH -> Mg(OH)2 + Na2SO4",
+      "reactants": [
+        {
+          "substance_id": "MgSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "NaOH",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "Mg(OH)2",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Na2SO4",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водні розчини, випадає осад",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/18-9-occurrence-preparation-and-compounds-of-oxygen"
+      ]
+    },
+    {
+      "id": "L049",
+      "equation": "ZnSO4 + 2 NaOH -> Zn(OH)2 + Na2SO4",
+      "reactants": [
+        {
+          "substance_id": "ZnSO4",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "NaOH",
+          "coefficient": 2
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "Zn(OH)2",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "Na2SO4",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Водні розчини, без надлишку лугу",
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/18-9-occurrence-preparation-and-compounds-of-oxygen"
+      ]
+    },
+    {
+      "id": "L050",
+      "equation": "HCl + AgNO3 -> AgCl + HNO3",
+      "reactants": [
+        {
+          "substance_id": "HCl",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "AgNO3",
+          "coefficient": 1
+        }
+      ],
+      "products": [
+        {
+          "substance_id": "AgCl",
+          "coefficient": 1
+        },
+        {
+          "substance_id": "HNO3",
+          "coefficient": 1
+        }
+      ],
+      "type": "legacy",
+      "note_uk": "Розбавлені розчини, випадає осад AgCl",
+      "sources": [
+        "https://chemistry.mtsu.edu/wp-content/uploads/sites/57/2024/07/GravimetricChloride.pdf"
+      ]
+    }
+  ]
+}
