@@ -61,9 +61,9 @@ final class AppUpdater {
     private void download(String version,String url,String expectedHash,long expectedSize){
         if(busy)return;busy=true;Toast.makeText(activity,"Завантажуємо оновлення…",Toast.LENGTH_LONG).show();
         new Thread(()->{
-            File tmp=new File(activity.getCacheDir(),"update.tmp"),apk=new File(activity.getCacheDir(),"update.apk");HttpURLConnection conn=null;
+            File tmp=new File(activity.getCacheDir(),"update-download.apk"),apk=new File(activity.getCacheDir(),"update.apk");HttpURLConnection conn=null;
             try{
-                conn=(HttpURLConnection)new URL(url).openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);conn.setRequestProperty("User-Agent","Naochno-Android");
+                conn=(HttpURLConnection)new URL(url).openConnection();if(Build.VERSION.SDK_INT<24)((javax.net.ssl.HttpsURLConnection)conn).setSSLSocketFactory(legacyTls());conn.setConnectTimeout(15000);conn.setReadTimeout(30000);conn.setRequestProperty("User-Agent","Naochno-Android");
                 if(conn.getResponseCode()!=200||!"https".equals(conn.getURL().getProtocol()))throw new Exception("download failed");
                 MessageDigest digest=MessageDigest.getInstance("SHA-256");long total=0;
                 try(InputStream in=conn.getInputStream();FileOutputStream out=new FileOutputStream(tmp)){byte[] buf=new byte[16384];int n;while((n=in.read(buf))!=-1){total+=n;if(total>expectedSize||total>MAX_SIZE)throw new Exception("size");digest.update(buf,0,n);out.write(buf,0,n);}}
@@ -73,18 +73,43 @@ final class AppUpdater {
                 if(info==null||!activity.getPackageName().equals(info.packageName)||!version.equals(info.versionName))throw new Exception("package");
                 if(apk.exists()&&!apk.delete())throw new Exception("old apk");if(!tmp.renameTo(apk))throw new Exception("rename");
                 activity.runOnUiThread(()->{busy=false;readyVersion=version;if(active())new AlertDialog.Builder(activity).setTitle("Оновлення завантажено").setMessage("Встановити версію "+version+"?").setNegativeButton("Пізніше",null).setPositiveButton("Встановити",(d,w)->install()).show();});
-            }catch(Exception e){tmp.delete();activity.runOnUiThread(()->{busy=false;message("Не вдалося завантажити оновлення","Перевірте інтернет-з’єднання та спробуйте ще раз.");});}
+            }catch(Exception e){android.util.Log.e("NaochnoUpdate","Download failed",e);tmp.delete();activity.runOnUiThread(()->{busy=false;message("Не вдалося завантажити оновлення","Перевірте інтернет-з’єднання та спробуйте ще раз.");});}
             finally{if(conn!=null)conn.disconnect();}
         },"naochno-update-download").start();
+    }
+    /** Android 6 predates ISRG Root X1, which signs GitHub release downloads. */
+    private javax.net.ssl.SSLSocketFactory legacyTls() throws Exception {
+        javax.net.ssl.TrustManagerFactory system=javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());system.init((java.security.KeyStore)null);
+        javax.net.ssl.X509TrustManager defaultTrust=(javax.net.ssl.X509TrustManager)system.getTrustManagers()[0];
+        java.security.KeyStore extra=java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());extra.load(null,null);
+        try(InputStream cert=activity.getResources().openRawResource(R.raw.isrg_root_x1)){extra.setCertificateEntry("isrg-root-x1",java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(cert));}
+        javax.net.ssl.TrustManagerFactory factory=javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());factory.init(extra);
+        javax.net.ssl.X509TrustManager additional=(javax.net.ssl.X509TrustManager)factory.getTrustManagers()[0];
+        javax.net.ssl.X509TrustManager combined=new javax.net.ssl.X509TrustManager(){
+            @Override public void checkClientTrusted(java.security.cert.X509Certificate[] chain,String auth) throws java.security.cert.CertificateException {defaultTrust.checkClientTrusted(chain,auth);}
+            @Override public void checkServerTrusted(java.security.cert.X509Certificate[] chain,String auth) throws java.security.cert.CertificateException {try{defaultTrust.checkServerTrusted(chain,auth);}catch(java.security.cert.CertificateException e){additional.checkServerTrusted(chain,auth);}}
+            @Override public java.security.cert.X509Certificate[] getAcceptedIssuers(){return defaultTrust.getAcceptedIssuers();}
+        };
+        javax.net.ssl.SSLContext ssl=javax.net.ssl.SSLContext.getInstance("TLS");ssl.init(null,new javax.net.ssl.TrustManager[]{combined},null);return ssl.getSocketFactory();
     }
     private void install(){
         if(Build.VERSION.SDK_INT>=26&&!activity.getPackageManager().canRequestPackageInstalls()){
             awaitingSettings=true;
             new AlertDialog.Builder(activity).setTitle("Дозвіл на встановлення").setMessage("Дозвольте «Наочно» встановлювати оновлення, потім поверніться до застосунку.").setNegativeButton("Скасувати",(d,w)->awaitingSettings=false).setPositiveButton("Відкрити налаштування",(d,w)->activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.getPackageName())))).show();return;
         }
-        Uri uri=Uri.parse("content://"+activity.getPackageName()+".updates/update.apk");
-        Intent intent=new Intent(Intent.ACTION_INSTALL_PACKAGE);intent.setDataAndType(uri,"application/vnd.android.package-archive");intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);intent.setClipData(android.content.ClipData.newRawUri("update",uri));
-        try{activity.startActivity(intent);}catch(Exception e){message("Не вдалося відкрити інсталятор","Спробуйте ще раз перевірити оновлення.");}
+        Intent intent;
+        if(Build.VERSION.SDK_INT<24){
+            try{
+                File directory=activity.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);if(directory==null)throw new Exception("storage");
+                File target=new File(directory,"naochno-update.apk");
+                try(InputStream input=new java.io.FileInputStream(new File(activity.getCacheDir(),"update.apk"));FileOutputStream output=new FileOutputStream(target)){byte[] buffer=new byte[16384];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);}
+                intent=new Intent(Intent.ACTION_VIEW);intent.setDataAndType(Uri.fromFile(target),"application/vnd.android.package-archive");
+            }catch(Exception e){message("Не вдалося відкрити інсталятор","Перевірте доступне місце та спробуйте ще раз.");return;}
+        }else{
+            Uri uri=Uri.parse("content://"+activity.getPackageName()+".updates/update.apk");
+            intent=new Intent(Intent.ACTION_INSTALL_PACKAGE);intent.setDataAndType(uri,"application/vnd.android.package-archive");intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);intent.setClipData(android.content.ClipData.newRawUri("update",uri));
+        }
+        try{activity.startActivity(intent);}catch(Exception e){android.util.Log.e("NaochnoUpdate","Installer failed",e);message("Не вдалося відкрити інсталятор","Спробуйте ще раз перевірити оновлення.");}
     }
     void onResume(){if(awaitingSettings){awaitingSettings=false;if(Build.VERSION.SDK_INT>=26&&activity.getPackageManager().canRequestPackageInstalls()&&readyVersion!=null)install();}}
 }
