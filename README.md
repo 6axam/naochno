@@ -6,7 +6,7 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 ## Current status
 
-This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles and two simplified reaction models: hydrogen and oxygen forming water after ignition, and silver chloride precipitating from solutions of sodium chloride and silver nitrate. Other reactions, the other subject sandboxes and the remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
+This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles and a small curated set of reaction and atomic assembly models. Each reaction displays its assumed conditions. The list is incomplete and does not predict arbitrary chemical reactions. The other subject sandboxes and remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
 Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 
