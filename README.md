@@ -6,7 +6,7 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 ## Current status
 
-This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The sandbox and the remaining lessons are placeholders. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
+This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox now has an expandable library of elements, molecules and compounds. Reaction simulation, the other subject sandboxes and the remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
 Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 

@@ -1,0 +1,74 @@
+package ua.naochno.app;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/** First sandbox interface: an expandable library, without reaction simulation. */
+final class ChemistrySandbox extends FrameLayout {
+    private static final int BG=Color.rgb(249,249,247), INK=Color.rgb(39,43,57), MUTED=Color.rgb(119,125,143), ROSE=Color.rgb(250,235,231), ACCENT=Color.rgb(162,102,94);
+    private final FrameLayout drawer;
+    private final LinearLayout tabs, items;
+    private final View toggle;
+    private final TextView selection;
+    private boolean open;
+    private int selectedTab;
+    private final String[] categories={"Елементи","Молекули","Сполуки"};
+    private final String[][][] entries={
+        {{"H","Гідроген"},{"O","Оксиген"},{"C","Карбон"},{"N","Нітроген"},{"S","Сульфур"},{"Na","Натрій"},{"Mg","Магній"},{"Al","Алюміній"},{"Fe","Ферум"},{"Cu","Купрум"},{"Cl","Хлор"},{"Ca","Кальцій"},{"Zn","Цинк"}},
+        {{"H₂","Водень"},{"O₂","Кисень"},{"N₂","Азот"},{"Cl₂","Хлор"},{"O₃","Озон"}},
+        {{"H₂O","Вода"},{"CO₂","Карбон(IV) оксид"},{"CO","Карбон(II) оксид"},{"NaCl","Натрій хлорид"},{"HCl","Гідроген хлорид"},{"H₂SO₄","Сульфатна кислота"},{"NaOH","Натрій гідроксид"},{"CaCO₃","Кальцій карбонат"},{"CuSO₄","Купрум(II) сульфат"},{"Fe₂O₃","Ферум(III) оксид"}}
+    };
+    ChemistrySandbox(Context context,Runnable exit){super(context);setBackgroundColor(BG);
+        LinearLayout base=new LinearLayout(context);base.setOrientation(LinearLayout.VERTICAL);base.setPadding(dp(20),dp(14),dp(20),dp(14));addView(base,new LayoutParams(-1,-1));
+        LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);base.addView(header,new LinearLayout.LayoutParams(-1,dp(48)));
+        toggle=new SearchButton(context);toggle.setBackground(shape(ROSE,14));toggle.setContentDescription("Відкрити список речовин");toggle.setOnClickListener(v->toggle());header.addView(toggle,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView back=button("‹",30,Color.WHITE);back.setContentDescription("Назад до вибору предмета");back.setOnClickListener(v->exit.run());LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(48),dp(48));bp.leftMargin=dp(8);header.addView(back,bp);
+        TextView title=text("Хімічна пісочниця",20,INK,true);LinearLayout.LayoutParams titleP=new LinearLayout.LayoutParams(0,-2,1);titleP.leftMargin=dp(14);header.addView(title,titleP);
+        FrameLayout field=new FrameLayout(context);LinearLayout.LayoutParams fieldP=new LinearLayout.LayoutParams(-1,0,1);fieldP.topMargin=dp(14);field.setBackground(shape(Color.WHITE,20));base.addView(field,fieldP);
+        selection=text("Оберіть речовину у списку ліворуч",16,MUTED,false);selection.setGravity(Gravity.CENTER);selection.setPadding(dp(16),dp(16),dp(16),dp(16));field.addView(selection,new FrameLayout.LayoutParams(-1,-1));
+        drawer=new FrameLayout(context);drawer.setVisibility(View.INVISIBLE);drawer.setBackground(shape(Color.rgb(246,242,240),20));drawer.setElevation(dp(8));
+        int width=Math.min(dp(380),(int)(getResources().getDisplayMetrics().widthPixels*.55f));LayoutParams dpn=new LayoutParams(width,-1,Gravity.LEFT|Gravity.TOP);dpn.topMargin=dp(76);dpn.leftMargin=dp(20);dpn.bottomMargin=dp(14);addView(drawer,dpn);
+        LinearLayout panel=new LinearLayout(context);panel.setPadding(dp(12),dp(12),dp(12),dp(12));panel.setOrientation(LinearLayout.VERTICAL);drawer.addView(panel,new LayoutParams(-1,-1));
+        tabs=new LinearLayout(context);tabs.setGravity(Gravity.CENTER_VERTICAL);panel.addView(tabs,new LinearLayout.LayoutParams(-1,dp(42)));
+        ScrollView scroll=new ScrollView(context);scroll.setFillViewport(false);scroll.setClipToPadding(false);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,0,1);sp.topMargin=dp(8);panel.addView(scroll,sp);
+        items=new LinearLayout(context);items.setOrientation(LinearLayout.VERTICAL);scroll.addView(items,new ScrollView.LayoutParams(-1,-2));showTab(0);
+    }
+    private static final class SearchButton extends View {
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        SearchButton(Context context){super(context);setClickable(true);setFocusable(true);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);float scale=Math.min(getWidth(),getHeight())/48f;float cx=getWidth()/2f-2*scale,cy=getHeight()/2f-2*scale;paint.setColor(INK);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2.4f*scale);paint.setStrokeCap(Paint.Cap.ROUND);c.drawCircle(cx,cy,7*scale,paint);c.drawLine(cx+5*scale,cy+5*scale,cx+11*scale,cy+11*scale,paint);}
+    }
+    private int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
+    private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    private TextView text(String value,float size,int color,boolean bold){TextView t=new TextView(getContext());t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(false);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
+    private TextView button(String value,float size,int color){TextView t=text(value,size,INK,true);t.setGravity(Gravity.CENTER);t.setBackground(shape(color,14));t.setClickable(true);t.setFocusable(true);return t;}
+    private void toggle(){
+        open=!open;drawer.animate().cancel();toggle.setContentDescription(open?"Закрити список речовин":"Відкрити список речовин");
+        if(open){drawer.setVisibility(View.VISIBLE);drawer.setTranslationX(drawer.getWidth()>0?-drawer.getWidth():-dp(300));drawer.animate().translationX(0).setDuration(220).start();}
+        else{drawer.animate().translationX(-drawer.getWidth()).setDuration(180).setListener(new AnimatorListenerAdapter(){@Override public void onAnimationEnd(Animator a){if(!open)drawer.setVisibility(View.INVISIBLE);drawer.animate().setListener(null);}}).start();}
+    }
+    boolean closePanel(){if(open){toggle();return true;}return false;}
+    private void showTab(int tab){
+        selectedTab=tab;tabs.removeAllViews();items.removeAllViews();
+        for(int i=0;i<categories.length;i++){final int index=i;TextView chip=button(categories[i],12,i==selectedTab?Color.WHITE:Color.TRANSPARENT);chip.setTextColor(i==selectedTab?ACCENT:MUTED);chip.setContentDescription(categories[i]+(i==selectedTab?", обрано":""));chip.setOnClickListener(v->showTab(index));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(40),1);if(i>0)p.leftMargin=dp(3);tabs.addView(chip,p);}
+        for(String[] item:entries[tab]){
+            LinearLayout itemRow=new LinearLayout(getContext());itemRow.setGravity(Gravity.CENTER_VERTICAL);itemRow.setPadding(dp(12),dp(8),dp(12),dp(8));itemRow.setBackground(shape(Color.WHITE,13));itemRow.setClickable(true);itemRow.setFocusable(true);itemRow.setContentDescription(item[1]+", "+item[0]);
+            TextView formula=text(item[0],18,ACCENT,true);formula.setGravity(Gravity.CENTER);itemRow.addView(formula,new LinearLayout.LayoutParams(dp(70),dp(42)));
+            TextView name=text(item[1],14,INK,true);LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,-2,1);np.leftMargin=dp(8);itemRow.addView(name,np);
+            itemRow.setOnClickListener(v->{selection.setText(item[0]+"\n"+item[1]);selection.setTextColor(INK);selection.setTextSize(24);toggle();});
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(58));p.bottomMargin=dp(7);items.addView(itemRow,p);
+        }
+    }
+}

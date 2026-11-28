@@ -43,12 +43,13 @@ public final class MainActivity extends Activity {
     private static final int GREEN=Color.rgb(234,243,231), GREEN_DARK=Color.rgb(108,151,105);
     private static final int SAND=Color.rgb(250,243,224), SAND_DARK=Color.rgb(174,145,83);
     private static final int[] GRADES={7,8,9,10,11};
-    private enum Screen { HOME, GRADES, TOPICS, SANDBOX, LESSON }
+    private enum Screen { HOME, GRADES, TOPICS, SANDBOX, CHEMISTRY_SANDBOX, LESSON }
     private Screen screen=Screen.HOME;
     private Curriculum.Subject subject=Curriculum.Subject.CHEMISTRY;
     private int grade=7;
     private RectF transitionOrigin;
     private AppUpdater updater;
+    private ChemistrySandbox chemistrySandbox;
     private boolean compact(){return getResources().getConfiguration().screenHeightDp < 500;}
     private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
 
@@ -62,8 +63,8 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();if(updater!=null)updater.onResume();}
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("screen",screen.name());out.putString("subject",subject.name());out.putInt("grade",grade);}
-    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
-    private void render(){switch(screen){case GRADES:showGrades();break;case TOPICS:showTopics();break;case SANDBOX:showSandbox();break;case LESSON:showLesson();break;default:showHome();}}
+    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.CHEMISTRY_SANDBOX){if(chemistrySandbox!=null&&chemistrySandbox.closePanel())return;screen=Screen.SANDBOX;render();}else if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
+    private void render(){switch(screen){case GRADES:showGrades();break;case TOPICS:showTopics();break;case SANDBOX:showSandbox();break;case CHEMISTRY_SANDBOX:showChemistrySandbox();break;case LESSON:showLesson();break;default:showHome();}}
     private GradientDrawable shape(int color,int radius,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
     private TextView text(String value,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(sp);t.setFontFeatureSettings("kern");t.setTypeface(bold?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);return t;}
     private TextView label(String value,float sp,int color){TextView t=text(value,sp,color,true);t.setLetterSpacing(.06f);return t;}
@@ -153,7 +154,7 @@ public final class MainActivity extends Activity {
         LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(shape(sandbox?tint(s):glass(tint(s)),20,sandbox?0:Color.argb(180,255,255,255)));card.setContentDescription(s.title);
         IconView iconView=new IconView(icon(s),accent(s));card.addView(iconView,new LinearLayout.LayoutParams(dp(compact()?42:62),dp(compact()?42:62)));
         card.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));card.addView(text(s.title,compact()?19:23,INK,true));
-        touch(card,()->{subject=s;if(sandbox){Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
+        touch(card,()->{subject=s;if(sandbox){if(s==Curriculum.Subject.CHEMISTRY){screen=Screen.CHEMISTRY_SANDBOX;render();}else Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
     }
     private void showGrades(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,subject.title,()->{screen=Screen.HOME;render();}));
@@ -184,6 +185,7 @@ public final class MainActivity extends Activity {
         setPage(root);
     }
     private void showLesson(){setPage(new ChemistryLesson(this,()->{screen=Screen.TOPICS;render();}));}
+    private void showChemistrySandbox(){chemistrySandbox=new ChemistrySandbox(this,()->{screen=Screen.SANDBOX;render();});setPage(chemistrySandbox);}
     private void showSandbox(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,"Пісочниця",()->{screen=Screen.HOME;render();}));c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
         LinearLayout cards=row();cards.setBaselineAligned(false);Curriculum.Subject[] subjects=Curriculum.Subject.values();for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(compact()?125:190),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);setPage(root);
