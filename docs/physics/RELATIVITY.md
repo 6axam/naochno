@@ -1,0 +1,7 @@
+# Спеціальна теорія відносності
+
+Controlled inertial train/platform setups with beta 0…0.99, proper length, light-clock mirror separation and explicit ns/display-second time scale. Lorentz transformations drive event coordinates and clock times; L=L0/gamma and dt=gamma*dTau. Platform time is the stored physical time, and tau=t/gamma is train-origin proper time. Light propagation between moving mirrors has laboratory velocity components v and c/gamma, hence speed c. Frame changes use Lorentz simultaneity rather than Galilean subtraction. Train/platform observers, ruler, light-clock mirrors/photon and flash events are native vectors. A flash is a full event (x,t), not a simultaneous position in a current-time snapshot.
+
+One train defines the reference pair; extra trains are rejected. Light-clock x positions are rest-system apparatus offsets relative to the train origin. Platform and ruler positions are platform apparatus positions. Apparatus movement is layout editing. General arbitrary world-lines, acceleration, gravitation, twin-paradox trajectories and a Minkowski diagram are not provided. Three editable presets cover clock dilation, length contraction and relativity of simultaneity.
+
+Tests cover gamma(0)=1, gamma(.6)=1.25, inverse transforms, interval and c invariance, photon speed between bounces, invalid beta, editing, time stepping/reset. Integration: `new RelativityLab()`, `new RelativityUi()`, id `relativity`.
