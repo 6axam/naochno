@@ -34,12 +34,14 @@ public final class OpticsSolver {
   }
   public static final class Image {
     public final String objectId;
-    public final double x, y;
+    public final double x, y, baseX, baseY;
     public final boolean virtual;
-    Image(String id, double x, double y, boolean virtual) {
+    Image(String id, double x, double y, double baseX, double baseY, boolean virtual) {
       objectId = id;
       this.x = x;
       this.y = y;
+      this.baseX = baseX;
+      this.baseY = baseY;
       this.virtual = virtual;
     }
   }
@@ -100,7 +102,7 @@ public final class OpticsSolver {
         continue;
       if (OpticsLab.isSource(type) && !(Boolean) source.properties.get("enabled"))
         continue;
-      int count = type.equals("arrow") ? 3 : (int) source.number("rays");
+      int count = type.equals("arrow") ? 6 : (int) source.number("rays");
       double brightness = type.equals("arrow") ? 1 : source.number("brightness"),
              wavelength = type.equals("arrow") ? 550e-9 : source.number("wavelength");
       for (int i = 0; i < count && result.rays < MAX_RAYS; i++) {
@@ -116,8 +118,10 @@ public final class OpticsSolver {
           sx -= Math.sin(angle) * offset;
           sy += Math.cos(angle) * offset;
         } else if (type.equals("arrow")) {
-          sx += source.number("height") * Math.sin(source.angle);
-          sy -= source.number("height") * Math.cos(source.angle);
+          if (i < 3) {
+            sx += source.number("height") * Math.sin(source.angle);
+            sy -= source.number("height") * Math.cos(source.angle);
+          }
           SceneObject lens = null;
           double dist = Double.POSITIVE_INFINITY;
           for (SceneObject candidate : scene.objects)
@@ -131,42 +135,49 @@ public final class OpticsSolver {
             }
           if (lens == null)
             continue;
-          double offset = (i - 1) * lens.number("aperture") * .2,
+          double offset = (i % 3 - 1) * lens.number("aperture") * .2,
                  targetX = lens.x - offset * Math.sin(lens.angle),
                  targetY = lens.y + offset * Math.cos(lens.angle);
           angle = Math.atan2(targetY - sy, targetX - sx);
         }
         result.rays++;
-        Segment last = traceRay(scene, result, source.id, sx, sy, Math.cos(angle), Math.sin(angle),
+        String raySource = type.equals("arrow") && i >= 3 ? source.id + ":base" : source.id;
+        Segment last = traceRay(scene, result, raySource, sx, sy, Math.cos(angle), Math.sin(angle),
             wavelength, brightness);
         if (type.equals("arrow") && last != null) {
-          if (!terminal.containsKey(source.id))
-            terminal.put(source.id, new ArrayList<>());
-          terminal.get(source.id).add(last);
+          if (!terminal.containsKey(raySource))
+            terminal.put(raySource, new ArrayList<>());
+          terminal.get(raySource).add(last);
         }
       }
     }
     for (Map.Entry<String, List<Segment>> e : terminal.entrySet()) {
-      List<Segment> rays = e.getValue();
-      if (rays.size() < 2)
+      if (e.getKey().endsWith(":base"))
         continue;
-      Segment a = rays.get(0), b = rays.get(1);
-      if (a.lastOptic == null || !a.lastOptic.equals(b.lastOptic))
-        continue;
-      double adx = a.x2 - a.x1, ady = a.y2 - a.y1, bdx = b.x2 - b.x1, bdy = b.y2 - b.y1,
-             cross = adx * bdy - ady * bdx;
-      if (Math.abs(cross) < 1e-12)
-        continue;
-      double px = b.x1 - a.x1, py = b.y1 - a.y1, t = (px * bdy - py * bdx) / cross,
-             u = (px * ady - py * adx) / cross;
-      boolean virtual = t < 0 && u < 0;
-      if (!virtual && (t < 0 || u < 0 || t > 1 || u > 1))
-        continue;
-      double x = a.x1 + t * adx, y = a.y1 + t * ady;
-      if (Numbers.finite(x) && Numbers.finite(y))
-        result.images.add(new Image(e.getKey(), x, y, virtual));
+      double[] tip = intersectionOfBundle(e.getValue()),
+               base = intersectionOfBundle(terminal.get(e.getKey() + ":base"));
+      if (tip != null && base != null && tip[2] == base[2])
+        result.images.add(new Image(e.getKey(), tip[0], tip[1], base[0], base[1], tip[2] > 0));
     }
     return result;
+  }
+  private static double[] intersectionOfBundle(List<Segment> rays) {
+    if (rays == null || rays.size() < 2)
+      return null;
+    Segment a = rays.get(0), b = rays.get(1);
+    if (a.lastOptic == null || !a.lastOptic.equals(b.lastOptic))
+      return null;
+    double adx = a.x2 - a.x1, ady = a.y2 - a.y1, bdx = b.x2 - b.x1, bdy = b.y2 - b.y1,
+           cross = adx * bdy - ady * bdx;
+    if (Math.abs(cross) < 1e-12)
+      return null;
+    double px = b.x1 - a.x1, py = b.y1 - a.y1, t = (px * bdy - py * bdx) / cross,
+           u = (px * ady - py * adx) / cross;
+    boolean virtual = t < 0 && u < 0;
+    if (!virtual && (t < 0 || u < 0 || t > 1.000001 || u > 1.000001))
+      return null;
+    double x = a.x1 + t * adx, y = a.y1 + t * ady;
+    return Numbers.finite(x) && Numbers.finite(y) ? new double[] {x, y, virtual ? 1 : 0} : null;
   }
   private Segment traceRay(Scene scene, Result result, String source, double x, double y, double dx,
       double dy, double wavelength, double intensity) {
