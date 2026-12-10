@@ -1,6 +1,7 @@
 package ua.naochno.app.physics.optics;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class OpticsTest {
   @Test
@@ -29,6 +30,8 @@ public class OpticsTest {
     assertEquals(1, r.images.size());
     assertEquals(2.5, r.images.get(0).x, 1e-6);
     assertEquals(.92, r.images.get(0).y, 1e-6);
+    assertEquals(.8, r.images.get(0).baseY, 1e-6);
+    assertEquals(-1, (r.images.get(0).y - r.images.get(0).baseY) / (-.12), 1e-6);
   }
   @Test
   public void screenStopsPhysicalRaysAndRotationRetraces() {

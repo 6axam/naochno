@@ -104,7 +104,7 @@ public final class OpticsLab implements PhysicsLab {
   }
   public List<Preset> presets() {
     Scene lens = Scene.empty()
-                     .add(object("lamp", "bulb", .4, .85))
+                     .add(object("lamp", "bulb", .25, 1.1))
                      .add(object("object", "arrow", .5, .85))
                      .add(object("lens", "converging", 1.5, .85).property("focal", .5))
                      .add(object("screen", "screen", 2.5, .85));

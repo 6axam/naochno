@@ -160,6 +160,7 @@ public final class OpticsUi implements LabUi {
             }
             if (focus) {
               float f = (float) o.number("focal") * p.pixelsPerMetre();
+              paint.setStyle(Paint.Style.FILL);
               paint.setTextSize(p.dp(12));
               paint.setColor(0xff777d8f);
               for (int sign = -1; sign <= 1; sign += 2) {
@@ -241,7 +242,8 @@ public final class OpticsUi implements LabUi {
           paint.setStyle(Paint.Style.FILL);
           paint.setColor(0xff272b39);
           paint.setTextSize(p.dp(14));
-          c.drawText(labels.get(o.id), x + p.dp(10), y - p.dp(38), paint);
+          c.drawText(labels.get(o.id), x + p.dp(10),
+              y + (OpticsLab.isSource(o.typeId) ? p.dp(48) : -p.dp(38)), paint);
         }
       }
       paint.setStyle(Paint.Style.FILL);
@@ -254,7 +256,18 @@ public final class OpticsUi implements LabUi {
         OpticsSolver.Image image = result.images.get(i);
         paint.setColor(image.virtual ? 0xff777d8f : 0xff5a7eb5);
         paint.setTextSize(p.dp(14));
-        c.drawCircle(p.x(image.x), p.y(image.y), p.dp(5), paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(p.dp(2));
+        paint.setPathEffect(image.virtual ? dashed : null);
+        float ax = p.x(image.baseX), ay = p.y(image.baseY), tx = p.x(image.x), ty = p.y(image.y);
+        c.drawLine(ax, ay, tx, ty, paint);
+        double angle = Math.atan2(ty - ay, tx - ax);
+        c.drawLine(tx, ty, tx - p.dp(8) * (float) Math.cos(angle - .5),
+            ty - p.dp(8) * (float) Math.sin(angle - .5), paint);
+        c.drawLine(tx, ty, tx - p.dp(8) * (float) Math.cos(angle + .5),
+            ty - p.dp(8) * (float) Math.sin(angle + .5), paint);
+        paint.setPathEffect(null);
+        paint.setStyle(Paint.Style.FILL);
         c.drawText(image.virtual ? "Уявне зображення" : "Реальне зображення",
             p.x(image.x) + p.dp(8), p.y(image.y) - p.dp(10), paint);
       }
