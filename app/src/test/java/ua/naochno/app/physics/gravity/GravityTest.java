@@ -1,9 +1,17 @@
 package ua.naochno.app.physics.gravity;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
 import java.util.*;
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class GravityTest {
+  @Test
+  public void fastBodyCannotCrossThroughCollisionRadius() {
+    List<NBodySolver.Body> bodies =
+        Arrays.asList(new NBodySolver.Body("earth", 5.9722e24, 6.371e6, 0, 0, 0, 0, true),
+            new NBodySolver.Body("fast", 1000, 1, 1e8, 0, -1e7, 0, false));
+    assertEquals(NBodySolver.Result.COLLISION, NBodySolver.step(bodies, 20));
+  }
   @Test
   public void inverseSquareAndCircularBenchmarks() {
     assertEquals(4, NBodySolver.force(1, 1, 1) / NBodySolver.force(1, 1, 2), 1e-12);

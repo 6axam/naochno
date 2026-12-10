@@ -16,7 +16,8 @@ public final class GravityLab implements PhysicsLab {
             p("vx", "Швидкість vx", "м/с", -1e8, 1e8, 0, 100),
             p("vy", "Швидкість vy (вниз +)", "м/с", -1e8, 1e8, 0, 100),
             new PropertySpec("fixed", "Закріпити до світу (наближення)", false)),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   public static final List<ObjectSpec> CATALOG = Collections.unmodifiableList(Arrays.asList(
       body("star", "Зоря", 1.98847e30, 6.957e8), body("planet", "Планета", 5.9722e24, 6.371e6),
@@ -29,9 +30,11 @@ public final class GravityLab implements PhysicsLab {
     return !o.typeId.equals("clock");
   }
   public static ObjectSpec spec(String id) {
-    for (ObjectSpec s : CATALOG)
+    for (int catalogIndex = 0; catalogIndex < CATALOG.size(); catalogIndex++) {
+      ObjectSpec s = CATALOG.get(catalogIndex);
       if (s.typeId.equals(id))
         return s;
+    }
     throw new IllegalArgumentException("Тип небесного тіла");
   }
   public static SceneObject object(String type, String id, double x, double y, Object... props) {
@@ -62,7 +65,9 @@ public final class GravityLab implements PhysicsLab {
         + "1000 м/с. Редагуйте прискорення часу через прилад «Масштаб часу» (типово 86400 с/с). "
         + "Під час контакту фізичних радіусів модель зупиняється; перемістіть тіла або скиньте "
         + "сцену. За надмірного кроку зменшіть масштаб часу. Закріплена маса — навчальне "
-        + "наближення, імпульс такої системи не зберігається. Без релятивістських ефектів, "
+        + "наближення, імпульс такої системи не зберігається. Вектор g показує напрям із "
+        + "нормованою довжиною; модуль наведено в інспекторі, довгі v скорочено. Без "
+        + "релятивістських ефектів, "
         + "припливів та затмень.";
   }
   private Preset preset(String id, String title, String goal, String expected, Scene scene) {
