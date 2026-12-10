@@ -195,14 +195,36 @@ public final class FluidsUi implements LabUi {
           paint.setStrokeWidth(p.dp(2));
           c.drawRect(x - half, y - half, x + half, y + half, paint);
           if (forces) {
-            paint.setColor(0xffae9153);
-            c.drawLine(x, y, x, y + p.dp(35), paint);
-            c.drawLine(x, y + p.dp(35), x - p.dp(5), y + p.dp(27), paint);
-            paint.setColor(0xff5a7eb5);
-            c.drawLine(x + p.dp(10), y, x + p.dp(10), y - p.dp(35), paint);
-            c.drawLine(x + p.dp(10), y - p.dp(35), x + p.dp(5), y - p.dp(27), paint);
-            text(c, p, "mg", x - p.dp(25), y + p.dp(40), 0xffae9153);
-            text(c, p, "FА", x + p.dp(15), y - p.dp(35), 0xff5a7eb5);
+            SceneObject tank = FluidsLab.containingTank(scene, o);
+            double g = tank == null ? 9.81 : tank.number("g"), weight = o.number("mass") * g,
+                   buoyant = 0;
+            if (tank != null) {
+              double level = FluidsLab.level(scene, tank),
+                     immersed = Math.max(0,
+                         Math.min(o.y + Math.cbrt(o.number("volume")) / 2,
+                             tank.y + tank.number("height"))
+                             - Math.max(o.y - Math.cbrt(o.number("volume")) / 2, level));
+              buoyant = tank.number("rho") * g * o.number("volume")
+                  * Math.min(1, immersed / Math.cbrt(o.number("volume")));
+            }
+            double maximum = Math.max(weight, buoyant);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(p.dp(2));
+            if (weight > 1e-12) {
+              float len = (float) (weight / maximum) * p.dp(40);
+              paint.setColor(0xffae9153);
+              c.drawLine(x, y, x, y + len, paint);
+              c.drawLine(x, y + len, x - p.dp(5), y + len - p.dp(7), paint);
+              text(c, p, "mg", x - p.dp(25), y + len + p.dp(8), 0xffae9153);
+            }
+            if (buoyant > 1e-12) {
+              float len = (float) (buoyant / maximum) * p.dp(40);
+              paint.setColor(0xff5a7eb5);
+              paint.setStyle(Paint.Style.STROKE);
+              c.drawLine(x + p.dp(10), y, x + p.dp(10), y - len, paint);
+              c.drawLine(x + p.dp(10), y - len, x + p.dp(5), y - len + p.dp(7), paint);
+              text(c, p, "FА", x + p.dp(15), y - len, 0xff5a7eb5);
+            }
           }
         } else if (o.typeId.equals("probe")) {
           paint.setColor(0xff777d8f);

@@ -19,7 +19,8 @@ public final class FluidsLab implements PhysicsLab {
             p("g", "Прискорення g", "м/с²", 0, 20, 9.81, .1, 1),
             p("p0", "Зовнішній тиск", "Па", 0, 200000, 101325, 1000, 1),
             new PropertySpec("open", "Кран відкрито", true)),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   private static ObjectSpec body(String id, String label, double mass) {
     return new ObjectSpec(id, label, "Тіла", "m", "Занурюване кубічне тіло",
@@ -27,7 +28,8 @@ public final class FluidsLab implements PhysicsLab {
         Arrays.asList(p("mass", "Маса", "кг", .001, 100, mass, .1, 1),
             p("volume", "Об’єм тіла", "л", .000001, .02, .001, .0001, 1000),
             new PropertySpec("released", "Відпустити до рівноваги", false)),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   public static final List<ObjectSpec> CATALOG = Collections.unmodifiableList(Arrays.asList(
       tank("tank", "Резервуар", "Посудини", 1000), tank("water", "Вода в посудині", "Рідини", 1000),
@@ -44,11 +46,14 @@ public final class FluidsLab implements PhysicsLab {
               p("a2", "Площа A2", "см²", .0001, .1, .01, .0001, 10000),
               p("f1", "Сила F1", "Н", 0, 10000, 10, 1, 1),
               p("stroke", "Хід поршня 1", "см", 0, .2, .05, .01, 100)),
-          EnumSet.allOf(ObjectSpec.Capability.class))));
+          EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+              ObjectSpec.Capability.LOCK))));
   public static ObjectSpec spec(String id) {
-    for (ObjectSpec s : CATALOG)
+    for (int catalogIndex = 0; catalogIndex < CATALOG.size(); catalogIndex++) {
+      ObjectSpec s = CATALOG.get(catalogIndex);
       if (s.typeId.equals(id))
         return s;
+    }
     throw new IllegalArgumentException("Невідомий тип");
   }
   public static boolean isTank(SceneObject o) {
@@ -98,10 +103,12 @@ public final class FluidsLab implements PhysicsLab {
     return (lo + hi) / 2;
   }
   public static SceneObject containingTank(Scene scene, SceneObject object) {
-    for (SceneObject t : scene.objects)
+    for (int tankIndex = 0; tankIndex < scene.objects.size(); tankIndex++) {
+      SceneObject t = scene.objects.get(tankIndex);
       if (isTank(t) && object.x >= t.x && object.x <= t.x + t.number("width")
           && object.y <= t.y + t.number("height") + .1 && object.y >= t.y - .5)
         return t;
+    }
     return null;
   }
   public String id() {
@@ -239,7 +246,7 @@ public final class FluidsLab implements PhysicsLab {
       for (SceneObject o : connected.objects)
         if (isBody(o) && (Boolean) o.properties.get("released") && !o.locked) {
           SceneObject t = containingTank(connected, o);
-          if (t == null)
+          if (t == null || t.number("g") == 0)
             continue;
           Hydrostatics.Body b = body(o);
           double surface = level(connected, t),
