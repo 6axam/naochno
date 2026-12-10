@@ -1,6 +1,6 @@
 package ua.naochno.app;
 
-final class SandboxViewport {
+public final class SandboxViewport {
     private static final float MIN_SCALE = 0.5f;
     private static final float MAX_SCALE = 3f;
 
@@ -8,41 +8,44 @@ final class SandboxViewport {
     private float panX;
     private float panY;
 
-    float getScale() {
+    private static boolean finite(float value) { return !Float.isNaN(value) && !Float.isInfinite(value); }
+
+    public float getScale() {
         return scale;
     }
 
-    float getPanX() {
+    public float getPanX() {
         return panX;
     }
 
-    float getPanY() {
+    public float getPanY() {
         return panY;
     }
 
-    float screenToWorldX(float x) {
+    public float screenToWorldX(float x) {
         return (x - panX) / scale;
     }
 
-    float screenToWorldY(float y) {
+    public float screenToWorldY(float y) {
         return (y - panY) / scale;
     }
 
-    float worldToScreenX(float x) {
+    public float worldToScreenX(float x) {
         return x * scale + panX;
     }
 
-    float worldToScreenY(float y) {
+    public float worldToScreenY(float y) {
         return y * scale + panY;
     }
 
-    void panBy(float dx, float dy) {
+    public void panBy(float dx, float dy) {
+        if (!finite(dx) || !finite(dy)) return;
         panX += dx;
         panY += dy;
     }
 
-    void zoomAround(float factor, float focusX, float focusY) {
-        if (!(factor > 0f)) {
+    public void zoomAround(float factor, float focusX, float focusY) {
+        if (!(factor > 0f) || !finite(factor) || !finite(focusX) || !finite(focusY)) {
             return;
         }
         float newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * factor));
@@ -56,7 +59,7 @@ final class SandboxViewport {
         panY = focusY - worldY * scale;
     }
 
-    void reset() {
+    public void reset() {
         scale = 1f;
         panX = 0f;
         panY = 0f;

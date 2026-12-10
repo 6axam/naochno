@@ -1,0 +1,284 @@
+package ua.naochno.app.physics.core.ui;
+
+import android.content.Context;
+import android.graphics.*;
+import android.view.*;
+import ua.naochno.app.SandboxViewport;
+import ua.naochno.app.physics.core.*;
+
+/** Touch preview is transient; a drag commits exactly one command on UP, none on CANCEL/pinch. */
+final class PhysicsField extends View implements LabRenderer.Projection {
+  interface Listener {
+    void selected(String id);
+    void changed();
+    void error(String message);
+    boolean movable(SceneObject object);
+  }
+  private final LabSession session;
+  private final LabRenderer renderer;
+  private final Listener listener;
+  private final java.util.List<LabTool> moduleTools;
+  private LabTool gestureTool;
+  private String handleId;
+  private final SandboxViewport viewport = new SandboxViewport();
+  private final ScaleGestureDetector zoom;
+  private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+  private final float density;
+  private Scene preview;
+  private SceneObject moving;
+  String selectedId;
+  LabTool tool = LabTool.SELECT;
+  boolean grid = true, values = true;
+  private boolean multiple, moved;
+  private float downX, downY, lastX, lastY;
+  private float panStartX, panStartY;
+  private String scaleLabel = "";
+  PhysicsField(Context context, LabSession session, LabRenderer renderer,
+      java.util.List<LabTool> moduleTools, Listener listener) {
+    super(context);
+    this.session = session;
+    this.renderer = renderer;
+    this.moduleTools = moduleTools;
+    this.listener = listener;
+    density = getResources().getDisplayMetrics().density;
+    setContentDescription(
+        "Поле фізичного досліду. Два пальці — масштаб. Об’єкт — вибір і перетягування.");
+    setFocusable(true);
+    zoom =
+        new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+          public boolean onScaleBegin(ScaleGestureDetector detector) {
+            cancelTool();
+            cancelPreview();
+            multiple = true;
+            return true;
+          }
+          public boolean onScale(ScaleGestureDetector detector) {
+            viewport.zoomAround(
+                detector.getScaleFactor(), detector.getFocusX(), detector.getFocusY());
+            updateScale();
+            invalidate();
+            return true;
+          }
+        });
+    updateScale();
+  }
+  public float dp(float n) {
+    return density * n;
+  }
+  public float pixelsPerMetre() {
+    return dp(220) * viewport.getScale();
+  }
+  public float x(double m) {
+    return viewport.worldToScreenX((float) m * dp(220));
+  }
+  public float y(double m) {
+    return viewport.worldToScreenY((float) m * dp(220));
+  }
+  public double worldX(float x) {
+    return viewport.screenToWorldX(x) / dp(220);
+  }
+  public double worldY(float y) {
+    return viewport.screenToWorldY(y) / dp(220);
+  }
+  /** Prefer a vacant visible position near the centre instead of stacking catalogue additions. */
+  double[] insertionPoint() {
+    float cx = getWidth() * .35f, cy = getHeight() * .5f;
+    for (int radius = 0; radius < 8; radius++) {
+      for (int row = -radius; row <= radius; row++) {
+        for (int col = -radius; col <= radius; col++) {
+          if (radius != 0 && Math.abs(row) != radius && Math.abs(col) != radius)
+            continue;
+          float sx = cx + col * dp(90), sy = cy + row * dp(72);
+          if (sx < dp(32) || sx > getWidth() - dp(80) || sy < dp(80) || sy > getHeight() - dp(72))
+            continue;
+          if (renderer.hitTest(session.scene(), this, sx, sy) == null
+              && renderer.hitTest(session.scene(), this, sx + dp(60), sy) == null)
+            return new double[] {worldX(sx), worldY(sy)};
+        }
+      }
+    }
+    return null;
+  }
+  void resetCamera() {
+    viewport.reset();
+    updateScale();
+    invalidate();
+  }
+  private void updateScale() {
+    scaleLabel = String.format(java.util.Locale.ROOT, "20 см · ×%.1f", viewport.getScale());
+  }
+  void changed() {
+    cancelTool();
+    if (selectedId != null) {
+      boolean found = false;
+      for (SceneObject o : session.scene().objects)
+        if (o.id.equals(selectedId))
+          found = true;
+      if (!found)
+        selectedId = null;
+    }
+    cancelPreview();
+    invalidate();
+  }
+  private void cancelPreview() {
+    preview = null;
+    moving = null;
+  }
+  private void cancelTool() {
+    if (gestureTool != null)
+      gestureTool.cancel();
+    gestureTool = null;
+    handleId = null;
+  }
+  private LabTool.Input input(LabTool.Input.Action action, float x, float y) {
+    return new LabTool.Input(action, worldX(x), worldY(y), handleId);
+  }
+  private boolean overTrash(float x, float y) {
+    return x > getWidth() - dp(90) && y > getHeight() - dp(70);
+  }
+  @Override
+  protected void onDraw(Canvas c) {
+    super.onDraw(c);
+    paint.setStyle(Paint.Style.STROKE);
+    paint.setStrokeWidth(dp(1));
+    paint.setColor(0xffe8eaec);
+    if (grid) {
+      float step = pixelsPerMetre() * .1f;
+      for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
+        c.drawLine(x, 0, x, getHeight(), paint);
+      for (float y = viewport.getPanY() % step; y < getHeight(); y += step)
+        c.drawLine(0, y, getWidth(), y, paint);
+    }
+    renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
+    paint.setColor(0xff272b39);
+    paint.setStrokeWidth(dp(2));
+    c.drawLine(
+        dp(16), getHeight() - dp(40), dp(16) + pixelsPerMetre() * .2f, getHeight() - dp(40), paint);
+    paint.setStyle(Paint.Style.FILL);
+    paint.setTextSize(dp(14));
+    c.drawText(scaleLabel, dp(16), getHeight() - dp(16), paint);
+    if (session.scene().objects.isEmpty())
+      c.drawText("Відкрийте каталог і додайте об’єкт", dp(16), dp(82), paint);
+    float tx = getWidth() - dp(42), ty = getHeight() - dp(42);
+    paint.setColor(moving != null ? 0xff5a7eb5 : 0xff777d8f);
+    paint.setStyle(Paint.Style.STROKE);
+    c.drawRoundRect(tx - dp(10), ty - dp(8), tx + dp(10), ty + dp(12), dp(2), dp(2), paint);
+    c.drawLine(tx - dp(14), ty - dp(12), tx + dp(14), ty - dp(12), paint);
+    c.drawLine(tx - dp(4), ty - dp(16), tx + dp(4), ty - dp(16), paint);
+    paint.setStyle(Paint.Style.FILL);
+    paint.setTextSize(dp(12));
+    c.drawText("Видалити", tx - dp(28), ty + dp(32), paint);
+  }
+  @Override
+  public boolean onTouchEvent(MotionEvent e) {
+    zoom.onTouchEvent(e);
+    float x = e.getX(), y = e.getY();
+    switch (e.getActionMasked()) {
+      case MotionEvent.ACTION_DOWN:
+        multiple = false;
+        moved = false;
+        downX = lastX = x;
+        downY = lastY = y;
+        panStartX = viewport.getPanX();
+        panStartY = viewport.getPanY();
+        LabRenderer.Handle handle = renderer.hitHandle(session.scene(), this, x, y);
+        LabTool candidate = tool;
+        handleId = handle == null ? null : handle.handleId;
+        if (handle != null)
+          for (LabTool t : moduleTools)
+            if (t.id().equals(handle.toolId)) {
+              candidate = t;
+              break;
+            }
+        if (candidate.input(input(LabTool.Input.Action.DOWN, x, y), session)) {
+          gestureTool = candidate;
+          return true;
+        }
+        String hit = tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
+        selectedId = hit;
+        moving = hit == null ? null : session.scene().object(hit);
+        invalidate();
+        return true;
+      case MotionEvent.ACTION_POINTER_DOWN:
+        cancelTool();
+        cancelPreview();
+        multiple = true;
+        invalidate();
+        return true;
+      case MotionEvent.ACTION_MOVE:
+        if (multiple || e.getPointerCount() != 1)
+          return true;
+        if (gestureTool != null) {
+          gestureTool.input(input(LabTool.Input.Action.MOVE, x, y), session);
+          invalidate();
+          return true;
+        }
+        if (Math.hypot(x - downX, y - downY) > dp(7))
+          moved = true;
+        if (moved) {
+          if (moving != null) {
+            if (!moving.locked && listener.movable(moving)) {
+              try {
+                preview = session.scene().replace(
+                    moving.transform(moving.x + (x - downX) / pixelsPerMetre(),
+                        moving.y + (y - downY) / pixelsPerMetre(), moving.angle));
+              } catch (IllegalArgumentException ignored) {
+                cancelPreview();
+                multiple = true;
+              }
+            }
+          } else
+            viewport.panBy(x - lastX, y - lastY);
+          invalidate();
+        }
+        lastX = x;
+        lastY = y;
+        return true;
+      case MotionEvent.ACTION_UP:
+        if (gestureTool != null) {
+          gestureTool.input(input(LabTool.Input.Action.UP, x, y), session);
+          gestureTool = null;
+          handleId = null;
+          listener.changed();
+          invalidate();
+          return true;
+        }
+        if (!multiple) {
+          if (moving != null && moved && !moving.locked && listener.movable(moving)) {
+            try {
+              if (overTrash(x, y))
+                session.apply(Commands.remove(moving.id));
+              else if (preview != null) {
+                SceneObject o = preview.object(moving.id);
+                session.apply(Commands.move(o.id, o.x, o.y, o.angle));
+              }
+            } catch (IllegalArgumentException ex) {
+              listener.error(ex.getMessage());
+            }
+            listener.changed();
+          } else if (!moved) {
+            performClick();
+            listener.selected(selectedId);
+          }
+        }
+        cancelPreview();
+        invalidate();
+        return true;
+      case MotionEvent.ACTION_CANCEL:
+        if (!multiple)
+          viewport.panBy(panStartX - viewport.getPanX(), panStartY - viewport.getPanY());
+        cancelTool();
+        cancelPreview();
+        multiple = false;
+        invalidate();
+        return true;
+      default:
+        return true;
+    }
+  }
+  @Override
+  public boolean performClick() {
+    super.performClick();
+    return true;
+  }
+}

@@ -6,7 +6,7 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 ## Current status
 
-This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles, a movable and zoomable workspace, a trash target, virtual assembly and educational reaction models. It does not predict arbitrary reactions. The other subject sandboxes and remaining lessons are not implemented yet. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
+This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles, a movable and zoomable workspace, a trash target, virtual assembly and educational reaction models. It does not predict arbitrary reactions. The physics sandbox now has a shared native workspace and a static **«Пружина та сила»** reference laboratory with three editable Hooke-law experiments, SI-aware properties, undo/redo and local scene storage. Specialist physics engines and the biology sandbox are not implemented yet; remaining lessons are unavailable. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
 Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 
@@ -31,6 +31,10 @@ Install JDK 17 and Android SDK Platform 35 with Build Tools 35.0.0, then run:
 ```
 
 The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. You can also open the project in Android Studio. The interface is in Ukrainian.
+
+## Physics workspace
+
+Open **Пісочниця → Фізика → Пружина та сила**. Add a spring from the searchable catalog or choose **Досліди**. Edit stiffness and extension to read the calculated force. This ideal static spring is a reference for the shared host, not a general mechanics solver. Implementation boundaries, extension interfaces, limitations and test commands are documented in [PHYSICS_API.md](docs/PHYSICS_API.md).
 
 ## Chemistry sandbox catalog
 
