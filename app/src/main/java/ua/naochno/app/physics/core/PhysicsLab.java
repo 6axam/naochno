@@ -9,4 +9,8 @@ public interface PhysicsLab {
   List<ObjectSpec> catalog();
   List<Preset> presets();
   LabSession createSession();
+  /** Physical metres represented by one 220dp camera unit; model transforms stay SI. */
+  default double metresPerWorldUnit() {
+    return 1;
+  }
 }

@@ -24,6 +24,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private final ScaleGestureDetector zoom;
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final float density;
+  private double metresPerUnit = 1;
   private Scene preview;
   private SceneObject moving;
   String selectedId;
@@ -66,19 +67,19 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     return density * n;
   }
   public float pixelsPerMetre() {
-    return dp(220) * viewport.getScale();
+    return (float) (dp(220) * viewport.getScale() / metresPerUnit);
   }
   public float x(double m) {
-    return viewport.worldToScreenX((float) m * dp(220));
+    return viewport.worldToScreenX((float) (m / metresPerUnit) * dp(220));
   }
   public float y(double m) {
-    return viewport.worldToScreenY((float) m * dp(220));
+    return viewport.worldToScreenY((float) (m / metresPerUnit) * dp(220));
   }
   public double worldX(float x) {
-    return viewport.screenToWorldX(x) / dp(220);
+    return viewport.screenToWorldX(x) / dp(220) * metresPerUnit;
   }
   public double worldY(float y) {
-    return viewport.screenToWorldY(y) / dp(220);
+    return viewport.screenToWorldY(y) / dp(220) * metresPerUnit;
   }
   /** Prefer a vacant visible position near the centre instead of stacking catalogue additions. */
   double[] insertionPoint() {
@@ -99,13 +100,20 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     }
     return null;
   }
+  void setMetresPerUnit(double value) {
+    if (!Numbers.finite(value) || value < 1e-18 || value > 1e20)
+      throw new IllegalArgumentException("Invalid physical scale");
+    metresPerUnit = value;
+    updateScale();
+  }
   void resetCamera() {
     viewport.reset();
     updateScale();
     invalidate();
   }
   private void updateScale() {
-    scaleLabel = String.format(java.util.Locale.ROOT, "20 см · ×%.1f", viewport.getScale());
+    scaleLabel = String.format(
+        java.util.Locale.ROOT, "%s · ×%.1f", Units.length(.2 * metresPerUnit), viewport.getScale());
   }
   void changed() {
     cancelTool();
@@ -143,7 +151,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStrokeWidth(dp(1));
     paint.setColor(0xffe8eaec);
     if (grid) {
-      float step = pixelsPerMetre() * .1f;
+      float step = dp(22) * viewport.getScale();
       for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
         c.drawLine(x, 0, x, getHeight(), paint);
       for (float y = viewport.getPanY() % step; y < getHeight(); y += step)
@@ -152,8 +160,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
     paint.setColor(0xff272b39);
     paint.setStrokeWidth(dp(2));
-    c.drawLine(
-        dp(16), getHeight() - dp(40), dp(16) + pixelsPerMetre() * .2f, getHeight() - dp(40), paint);
+    c.drawLine(dp(16), getHeight() - dp(40), dp(16) + dp(44) * viewport.getScale(),
+        getHeight() - dp(40), paint);
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(14));
     c.drawText(scaleLabel, dp(16), getHeight() - dp(16), paint);
@@ -168,6 +176,17 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(12));
     c.drawText("Видалити", tx - dp(28), ty + dp(32), paint);
+  }
+  @Override
+  public boolean onGenericMotionEvent(MotionEvent event) {
+    if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+      viewport.zoomAround((float) Math.pow(1.12, event.getAxisValue(MotionEvent.AXIS_VSCROLL)),
+          event.getX(), event.getY());
+      updateScale();
+      invalidate();
+      return true;
+    }
+    return super.onGenericMotionEvent(event);
   }
   @Override
   public boolean onTouchEvent(MotionEvent e) {
@@ -275,6 +294,12 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       default:
         return true;
     }
+  }
+  @Override
+  protected void onDetachedFromWindow() {
+    cancelTool();
+    cancelPreview();
+    super.onDetachedFromWindow();
   }
   @Override
   public boolean performClick() {

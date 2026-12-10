@@ -29,10 +29,13 @@ public final class Commands {
     return scene -> scene.replace(scene.object(id).lock(locked));
   }
   public static SceneCommand duplicate(String id, String newId) {
+    return duplicate(id, newId, .15);
+  }
+  public static SceneCommand duplicate(String id, String newId, double offset) {
     return scene -> {
       SceneObject o = editable(scene, id);
-      return scene.add(
-          new SceneObject(newId, o.typeId, o.x + .15, o.y + .15, o.angle, false, o.properties));
+      return scene.add(new SceneObject(
+          newId, o.typeId, o.x + offset, o.y + offset, o.angle, false, o.properties));
     };
   }
   public static SceneCommand clear() {

@@ -8,6 +8,21 @@ import ua.naochno.app.physics.core.*;
 /** A fresh UI adapter is created for each workspace; solvers remain Android-independent. */
 public interface LabUi {
   LabRenderer renderer();
+  default List<DisplayOption> displayOptions() {
+    return Collections.emptyList();
+  }
+  default void setDisplayOption(String id, boolean enabled) {}
+  default List<PlotSpec> plots() {
+    return Collections.emptyList();
+  }
+  /** Return NaN when no meaningful scalar can be sampled (host leaves a gap). */
+  default double plotValue(LabSession session, String plotId, String objectId) {
+    return Double.NaN;
+  }
+  default double rotationStepRadians() {
+    return Math.PI / 12;
+  }
+
   default List<LabTool> tools() {
     return Collections.emptyList();
   }
