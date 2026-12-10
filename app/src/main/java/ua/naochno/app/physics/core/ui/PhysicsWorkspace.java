@@ -507,6 +507,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     inspectorBody.addView(heading);
     inspectorBody.addView(text(spec.labelUk, 16, true));
     for (PropertySpec p : spec.properties) {
+      if (!ui.showProperty(o, p))
+        continue;
       if (p.valueType == PropertySpec.ValueType.BOOLEAN) {
         Switch toggle = new Switch(getContext());
         toggle.setText(p.labelUk);
