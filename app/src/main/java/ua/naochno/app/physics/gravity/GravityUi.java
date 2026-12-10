@@ -35,6 +35,10 @@ public final class GravityUi implements LabUi {
         new PlotSpec("speed", "Швидкість", "t, с", "v, м/с", "м/с"),
         new PlotSpec("energy", "Енергія системи", "t, с", "E, Дж", "Дж"));
   }
+  public double plotXValue(LabSession session, String plotId, String objectId, double timeSeconds) {
+    Double time = session.scene().state.get("time");
+    return time == null ? 0 : time;
+  }
   public double plotValue(LabSession session, String id, String objectId) {
     if (objectId == null)
       return Double.NaN;
@@ -218,7 +222,8 @@ public final class GravityUi implements LabUi {
             vx *= p.dp(100) / vlen;
             vy *= p.dp(100) / vlen;
           }
-          arrow(c, p, x, y, vx, vy, 0xff5a7eb5, "v");
+          if (vlen > 1e-5)
+            arrow(c, p, x, y, vx, vy, 0xff5a7eb5, "v");
           double gx = 0, gy = 0;
           for (int j = 0; j < scene.objects.size(); j++) {
             SceneObject other = scene.objects.get(j);

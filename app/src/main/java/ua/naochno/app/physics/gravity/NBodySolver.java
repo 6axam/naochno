@@ -52,21 +52,29 @@ public final class NBodySolver {
     if (steps > 256)
       return Result.STEP_TOO_LARGE;
     double h = dt / steps;
-    double[] acceleration = new double[bodies.size() * 2], next = new double[bodies.size() * 2];
+    double[] acceleration = new double[bodies.size() * 2], next = new double[bodies.size() * 2],
+             before = new double[bodies.size() * 2];
     accelerations(bodies, acceleration);
     for (int sub = 0; sub < steps; sub++) {
       for (int i = 0; i < bodies.size(); i++) {
         Body b = bodies.get(i);
+        before[i * 2] = b.x;
+        before[i * 2 + 1] = b.y;
         if (!b.fixed) {
           b.x += b.vx * h + .5 * acceleration[i * 2] * h * h;
           b.y += b.vy * h + .5 * acceleration[i * 2 + 1] * h * h;
         }
       }
       for (int i = 0; i < bodies.size(); i++)
-        for (int j = i + 1; j < bodies.size(); j++)
-          if (Math.hypot(bodies.get(i).x - bodies.get(j).x, bodies.get(i).y - bodies.get(j).y)
-              <= bodies.get(i).radius + bodies.get(j).radius)
+        for (int j = i + 1; j < bodies.size(); j++) {
+          double ox = before[j * 2] - before[i * 2], oy = before[j * 2 + 1] - before[i * 2 + 1];
+          double dx = (bodies.get(j).x - bodies.get(i).x) - ox,
+                 dy = (bodies.get(j).y - bodies.get(i).y) - oy;
+          double length2 = dx * dx + dy * dy,
+                 u = length2 > 0 ? Math.max(0, Math.min(1, -(ox * dx + oy * dy) / length2)) : 0;
+          if (Math.hypot(ox + u * dx, oy + u * dy) <= bodies.get(i).radius + bodies.get(j).radius)
             return Result.COLLISION;
+        }
       accelerations(bodies, next);
       for (int i = 0; i < bodies.size(); i++) {
         Body b = bodies.get(i);
