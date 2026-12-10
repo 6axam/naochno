@@ -1,9 +1,20 @@
 package ua.naochno.app.physics.mechanics;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
 import java.util.*;
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class MechanicsTest {
+  @Test
+  public void fastBodyCannotTunnelThroughThinFloor() {
+    MechanicsSolver.Body b = new MechanicsSolver.Body("fast", .5, 0, 1, .05);
+    b.vy = 1e6;
+    MechanicsSolver.step(Collections.singletonList(b),
+        Collections.singletonList(new MechanicsSolver.Plane(0, 1, 2, 0, 0)),
+        Collections.emptyList(), 1.0 / 120);
+    assertTrue(b.y <= .9500001);
+    assertEquals(0, b.vy, 1e-8);
+  }
   @Test
   public void fallingBodyAndConstantVelocity() {
     MechanicsSolver.Body b = new MechanicsSolver.Body("b", 0, 0, 1, .1);
