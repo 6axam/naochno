@@ -27,7 +27,8 @@ public final class Units {
   public static List<Unit> choices(PropertySpec spec) {
     List<Unit> result = new ArrayList<>();
     result.add(u(spec.unit, spec.displayFactor));
-    Unit[][] families = {{u("м", 1), u("см", 100), u("мм", 1000), u("км", .001), u("нм", 1e9)},
+    Unit[][] families = {{u("м³", 1), u("л", 1000), u("мл", 1e6), u("см³", 1e6)},
+        {u("м", 1), u("см", 100), u("мм", 1000), u("км", .001), u("нм", 1e9)},
         {u("кг", 1), u("г", 1000)}, {u("с", 1), u("мс", 1000), u("хв", 1.0 / 60)},
         {u("м/с", 1), u("км/год", 3.6)}, {u("В", 1), u("мВ", 1000), u("кВ", .001)},
         {u("А", 1), u("мА", 1000), u("мкА", 1e6)}, {u("Ом", 1), u("кОм", .001), u("МОм", 1e-6)},

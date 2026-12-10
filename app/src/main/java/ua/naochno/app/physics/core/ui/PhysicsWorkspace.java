@@ -340,6 +340,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     row.addView(b, p);
   }
   private void toggleDrawer() {
+    if (graphPanel != null)
+      graphPanel.setVisibility(GONE);
     inspector.setVisibility(GONE);
     drawer.setVisibility(drawer.getVisibility() == VISIBLE ? GONE : VISIBLE);
   }
@@ -454,6 +456,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     field.changed();
     undo.setEnabled(session.canUndo());
     redo.setEnabled(session.canRedo());
+    if (graphPanel != null) {
+      lastPlotTime = -1;
+      recordPlots();
+    }
     if (inspector.getVisibility() == VISIBLE) {
       if (field.selectedId == null)
         inspector.setVisibility(GONE);
@@ -818,7 +824,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       } catch (RuntimeException ignored) {
         value = Double.NaN;
       }
-      plotBuffers.get(plot.id).append(simulationTime, value);
+      double x;
+      try {
+        x = ui.plotXValue(session, plot.id, object, simulationTime);
+      } catch (RuntimeException ignored) {
+        x = Double.NaN;
+      }
+      plotBuffers.get(plot.id).append(x, value);
     }
     if (plotView != null && graphPanel.getVisibility() == VISIBLE)
       plotView.update();

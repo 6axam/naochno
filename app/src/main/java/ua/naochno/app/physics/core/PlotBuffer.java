@@ -41,10 +41,22 @@ public final class PlotBuffer {
     bounds();
   }
   private void bounds() {
-    minX = count == 0 ? 0 : x(0);
-    maxX = count == 0 ? 1 : x(count - 1);
-    if (maxX <= minX)
-      maxX = minX + 1;
+    minX = Double.POSITIVE_INFINITY;
+    maxX = Double.NEGATIVE_INFINITY;
+    for (int i = 0; i < count; i++)
+      if (valid(i)) {
+        minX = Math.min(minX, x(i));
+        maxX = Math.max(maxX, x(i));
+      }
+    if (!Numbers.finite(minX)) {
+      minX = 0;
+      maxX = 1;
+    }
+    if (maxX <= minX) {
+      double pad = maxX == 0 ? 1 : Math.abs(maxX) * .1;
+      minX -= pad;
+      maxX += pad;
+    }
     minY = Double.POSITIVE_INFINITY;
     maxY = Double.NEGATIVE_INFINITY;
     for (int i = 0; i < count; i++)

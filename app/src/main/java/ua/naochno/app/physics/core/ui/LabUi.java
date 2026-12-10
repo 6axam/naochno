@@ -19,6 +19,10 @@ public interface LabUi {
     return Collections.emptyList();
   }
   /** Return NaN when no meaningful scalar can be sampled (host leaves a gap). */
+  default double plotXValue(
+      LabSession session, String plotId, String objectId, double timeSeconds) {
+    return timeSeconds;
+  }
   default double plotValue(LabSession session, String plotId, String objectId) {
     return Double.NaN;
   }
