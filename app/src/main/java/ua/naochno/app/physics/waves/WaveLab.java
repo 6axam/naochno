@@ -22,8 +22,13 @@ public final class WaveLab implements PhysicsLab {
       source("water-source", "Вібратор у воді", "Джерела", "Кругові фронти; лінійна суперпозиція");
   public static final ObjectSpec AIR =
       source("speaker", "Динамік у повітрі", "Джерела", "Поздовжні стиснення й розрідження");
-  public static final ObjectSpec PULSE =
-      source("pulse", "Імпульс", "Джерела", "Гаусів пакет у недисперсійному середовищі");
+  public static final ObjectSpec PULSE = new ObjectSpec("pulse", "Імпульс", "Джерела", "∿",
+      "Гаусів пакет; без єдиної частоти", "хвиля пакет",
+      Arrays.asList(p("amplitude", "Амплітуда", "м", .001, .2, .04, .01),
+          p("speed", "Швидкість", "м/с", .1, 20, 2, .1),
+          p("width", "Просторова ширина σ", "м", .02, .5, .12, .01)),
+      EnumSet.of(
+          ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE, ObjectSpec.Capability.LOCK));
   public static final ObjectSpec STRING = new ObjectSpec("string", "Струна", "Середовище", "∿",
       "Закріплені кінці, власні моди", "стояча вузол струна",
       Arrays.asList(p("amplitude", "Амплітуда", "м", .001, .2, .08, .01),
@@ -114,7 +119,8 @@ public final class WaveLab implements PhysicsLab {
       double distance =
           o.typeId.equals("speaker") ? Math.abs(x - o.x) : Math.hypot(x - o.x, y - o.y);
       if (o.typeId.equals("pulse"))
-        sum += WaveModel.pulse(o.number("amplitude"), o.number("speed"), distance, time, .12);
+        sum += WaveModel.pulse(
+            o.number("amplitude"), o.number("speed"), distance, time, o.number("width"));
       else
         sum += WaveModel.travelling(o.number("amplitude"), o.number("frequency"), o.number("speed"),
             distance, time, o.number("phase"));
@@ -123,6 +129,23 @@ public final class WaveLab implements PhysicsLab {
   }
   public static final class Session extends BaseLabSession {
     protected void validate(Scene s) {
+      String medium = null;
+      int strings = 0;
+      for (SceneObject o : s.objects) {
+        if (o.typeId.equals("detector"))
+          continue;
+        String current = o.typeId.equals("speaker") ? "air"
+            : o.typeId.equals("string")             ? "string"
+                                                    : "water";
+        if (medium != null && !medium.equals(current))
+          throw new IllegalArgumentException(
+              "Один режим середовища на сцену: вода, струна або повітря. Очистіть поле для зміни.");
+        medium = current;
+        if (o.typeId.equals("string"))
+          strings++;
+      }
+      if (strings > 1)
+        throw new IllegalArgumentException("У режимі струни підтримується одна струна");
       if (s.objects.size() > 16)
         throw new IllegalArgumentException("Не більш як 16 хвильових об’єктів");
       if (!s.connections.isEmpty())
@@ -157,6 +180,11 @@ public final class WaveLab implements PhysicsLab {
       m.add(new Measurement("Час", time(scene()), "с"));
       if (o.typeId.equals("detector")) {
         m.add(new Measurement("Зміщення/сигнал", signal(scene(), o.x, o.y, time(scene())), "м"));
+        return m;
+      }
+      if (o.typeId.equals("pulse")) {
+        m.add(new Measurement("Просторова ширина σ", o.number("width"), "м"));
+        m.add(new Measurement("Відстань максимуму", o.number("speed") * time(scene()), "м"));
         return m;
       }
       double frequency = o.typeId.equals("string")

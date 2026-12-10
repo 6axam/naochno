@@ -13,6 +13,43 @@ public final class WaveUi implements LabUi {
   public LabRenderer renderer() {
     return renderer;
   }
+  public List<DisplayOption> displayOptions() {
+    return Arrays.asList(new DisplayOption("fronts", "Фронти хвиль", true),
+        new DisplayOption("map", "Карта знака зміщення", true),
+        new DisplayOption("air", "Поздовжні точки повітря", true));
+  }
+  public void setDisplayOption(String id, boolean enabled) {
+    if (id.equals("fronts"))
+      renderer.fronts = enabled;
+    if (id.equals("map"))
+      renderer.map = enabled;
+    if (id.equals("air"))
+      renderer.air = enabled;
+  }
+  public List<PlotSpec> plots() {
+    return Collections.singletonList(new PlotSpec("signal", "Сигнал датчика", "t, с", "y", "м"));
+  }
+  public double plotValue(LabSession s, String id, String selected) {
+    SceneObject detector = null;
+    if (selected != null)
+      try {
+        SceneObject o = s.scene().object(selected);
+        if (o.typeId.equals("detector"))
+          detector = o;
+      } catch (IllegalArgumentException ignored) {
+      }
+    if (detector == null)
+      for (int i = 0; i < s.scene().objects.size(); i++) {
+        SceneObject o = s.scene().objects.get(i);
+        if (o.typeId.equals("detector")) {
+          detector = o;
+          break;
+        }
+      }
+    return detector == null
+        ? Double.NaN
+        : WaveLab.signal(s.scene(), detector.x, detector.y, WaveLab.time(s.scene()));
+  }
   public View inspectorSection(
       Context c, LabSession session, SceneObject selected, Runnable changed) {
     LinearLayout box = new LinearLayout(c);
@@ -21,73 +58,14 @@ public final class WaveUi implements LabUi {
     formula.setText("λ = v/f · y₁₂ = y₁ + y₂\nСтруна: fₙ = nv/(2L)");
     formula.setTextSize(14);
     box.addView(formula);
-    if (selected.typeId.equals("detector")) {
-      SignalGraph graph = new SignalGraph(c, session, selected.id);
-      box.addView(graph,
-          new LinearLayout.LayoutParams(
-              -1, (int) (160 * c.getResources().getDisplayMetrics().density)));
-    }
+    TextView hint = new TextView(c);
+    hint.setTextSize(14);
+    hint.setText("Оберіть датчик і відкрийте «Ще → Графіки»: сигнал y(t), метри та секунди.");
+    box.addView(hint);
     return box;
   }
-  private static final class SignalGraph extends View {
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path trace = new Path();
-    private final LabSession session;
-    private final String id;
-    SignalGraph(Context c, LabSession s, String id) {
-      super(c);
-      session = s;
-      this.id = id;
-      setContentDescription("Сигнал датчика: час у секундах, зміщення в метрах");
-    }
-    protected void onDraw(Canvas c) {
-      super.onDraw(c);
-      float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight();
-      SceneObject selected;
-      try {
-        selected = session.scene().object(id);
-      } catch (IllegalArgumentException ex) {
-        return;
-      }
-      double max = .001;
-      for (int i = 0; i < session.scene().objects.size(); i++) {
-        SceneObject o = session.scene().objects.get(i);
-        if (o.properties.containsKey("amplitude"))
-          max += o.number("amplitude");
-      }
-      paint.setColor(0xff777d8f);
-      paint.setStrokeWidth(d);
-      c.drawLine(40 * d, 20 * d, 40 * d, h - 30 * d, paint);
-      c.drawLine(40 * d, (h - 10 * d) / 2, w - 8 * d, (h - 10 * d) / 2, paint);
-      paint.setTextSize(12 * d);
-      paint.setStyle(Paint.Style.FILL);
-      c.drawText("+A", 2 * d, 28 * d, paint);
-      c.drawText("−A", 2 * d, h - 34 * d, paint);
-      c.drawText("0", 28 * d, (h - 10 * d) / 2, paint);
-      c.drawText("t−2 с", 40 * d, h - 8 * d, paint);
-      c.drawText("t, с", w - 36 * d, h - 8 * d, paint);
-      c.drawText("y, м · A=ΣAᵢ", 40 * d, 14 * d, paint);
-      trace.reset();
-      double now = WaveLab.time(session.scene());
-      for (int i = 0; i <= 160; i++) {
-        double time = now - 2 + 2.0 * i / 160;
-        double value = WaveLab.signal(session.scene(), selected.x, selected.y, time);
-        float x = 40 * d + (w - 48 * d) * i / 160,
-              y = (h - 10 * d) / 2 - (float) (value / max) * (h - 60 * d) / 2;
-        if (i == 0)
-          trace.moveTo(x, y);
-        else
-          trace.lineTo(x, y);
-      }
-      paint.setColor(0xff5a7eb5);
-      paint.setStrokeWidth(2 * d);
-      paint.setStyle(Paint.Style.STROKE);
-      c.drawPath(trace, paint);
-      paint.setStyle(Paint.Style.FILL);
-      postInvalidateDelayed(100);
-    }
-  }
   private static final class Renderer implements LabRenderer {
+    boolean fronts = true, map = true, air = true;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     public void draw(Canvas c, Scene scene, Projection p, String selected, boolean values) {
@@ -101,7 +79,7 @@ public final class WaveUi implements LabUi {
           total += o.number("amplitude");
         }
       }
-      if (water) {
+      if (water && map) {
         for (int row = 0; row < 20; row++)
           for (int col = 0; col < 36; col++) {
             double value = WaveLab.signal(scene, col * .09, row * .09, t) / Math.max(.001, total);
@@ -142,7 +120,7 @@ public final class WaveUi implements LabUi {
               ? o.number("speed") * t
               : (o.number("speed") * t + o.number("phase") * lambda / (2 * Math.PI)) % lambda;
           paint.setColor(0xff9bb5da);
-          for (int j = 0; j < (o.typeId.equals("pulse") ? 1 : 20); j++) {
+          for (int j = 0; fronts && j < (o.typeId.equals("pulse") ? 1 : 20); j++) {
             double radius = offset + j * lambda;
             if (radius > 0 && radius < 4)
               c.drawCircle(x, y, (float) radius * p.pixelsPerMetre(), paint);
@@ -161,7 +139,7 @@ public final class WaveUi implements LabUi {
           path.close();
           c.drawPath(path, paint);
           paint.setStyle(Paint.Style.FILL);
-          for (int row = -2; row <= 2; row++)
+          for (int row = -2; air && row <= 2; row++)
             for (int col = 1; col < 35; col++) {
               double q = .1 + col * .07,
                      dx = WaveModel.travelling(o.number("amplitude"), o.number("frequency"),
