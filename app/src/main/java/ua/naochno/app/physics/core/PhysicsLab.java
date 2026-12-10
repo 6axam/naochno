@@ -9,6 +9,9 @@ public interface PhysicsLab {
   List<ObjectSpec> catalog();
   List<Preset> presets();
   LabSession createSession();
+  default SceneObject createObject(ObjectSpec type, String id, double x, double y) {
+    return new SceneObject(id, type.typeId, x, y, 0, false, type.defaults());
+  }
   /** Physical metres represented by one 220dp camera unit; model transforms stay SI. */
   default double metresPerWorldUnit() {
     return 1;

@@ -13,6 +13,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     void changed();
     void error(String message);
     boolean movable(SceneObject object);
+    void editing();
   }
   private final LabSession session;
   private final LabRenderer renderer;
@@ -25,6 +26,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final float density;
   private double metresPerUnit = 1;
+  private double snap;
   private Scene preview;
   private SceneObject moving;
   String selectedId;
@@ -99,6 +101,12 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       }
     }
     return null;
+  }
+  void setSnap(double step) {
+    snap = step;
+  }
+  double snap(double value) {
+    return snap > 0 ? Math.rint(value / snap) * snap : value;
   }
   void setMetresPerUnit(double value) {
     if (!Numbers.finite(value) || value < 1e-18 || value > 1e20)
@@ -213,11 +221,15 @@ final class PhysicsField extends View implements LabRenderer.Projection {
               candidate = t;
               break;
             }
+        if (candidate != LabTool.SELECT && candidate != LabTool.PAN)
+          listener.editing();
         if (candidate.input(input(LabTool.Input.Action.DOWN, x, y), session)) {
           gestureTool = candidate;
           return true;
         }
         String hit = tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
+        if (hit != null)
+          listener.editing();
         moving = hit == null ? null : session.scene().object(hit);
         String wire = hit == null && tool == LabTool.SELECT
             ? renderer.hitConnection(session.scene(), this, x, y)
@@ -246,8 +258,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
             if (!moving.locked && listener.movable(moving)) {
               try {
                 preview = session.scene().replace(
-                    moving.transform(moving.x + (x - downX) / pixelsPerMetre(),
-                        moving.y + (y - downY) / pixelsPerMetre(), moving.angle));
+                    moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre()),
+                        snap(moving.y + (y - downY) / pixelsPerMetre()), moving.angle));
               } catch (IllegalArgumentException ignored) {
                 cancelPreview();
                 multiple = true;

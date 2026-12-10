@@ -19,6 +19,9 @@ public interface LabUi {
   default double plotValue(LabSession session, String plotId, String objectId) {
     return Double.NaN;
   }
+  default double snapMetres() {
+    return 0;
+  }
   default double rotationStepRadians() {
     return Math.PI / 12;
   }
