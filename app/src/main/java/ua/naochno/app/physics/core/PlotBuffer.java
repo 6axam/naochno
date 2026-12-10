@@ -57,7 +57,7 @@ public final class PlotBuffer {
       maxY = 1;
     }
     if (maxY - minY < Math.max(1e-20, Math.abs(maxY) * 1e-8)) {
-      double pad = Math.max(1e-12, Math.abs(maxY) * .1);
+      double pad = maxY == 0 ? 1 : Math.max(Math.ulp(maxY) * 8, Math.abs(maxY) * .1);
       minY -= pad;
       maxY += pad;
     }
