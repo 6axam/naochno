@@ -11,6 +11,16 @@ import ua.naochno.app.physics.core.ui.*;
 public final class CircuitsUi implements LabUi {
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
+  public double snapMetres() {
+    return .05;
+  }
+  public List<DisplayOption> displayOptions() {
+    return Collections.singletonList(new DisplayOption("current", "Напрям умовного струму", false));
+  }
+  public void setDisplayOption(String id, boolean enabled) {
+    if (id.equals("current"))
+      renderer.showCurrent = enabled;
+  }
   public double rotationStepRadians() {
     return Math.PI / 2;
   }
@@ -213,6 +223,7 @@ public final class CircuitsUi implements LabUi {
     final Map<String, String> labels = new LinkedHashMap<>();
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
+    boolean showCurrent;
     String pendingStart;
     double previewX, previewY;
     List<double[]> previewCorners = Collections.emptyList();
@@ -333,6 +344,18 @@ public final class CircuitsUi implements LabUi {
           paint.setTextSize(p.dp(11));
           c.drawText("a", -half - p.dp(4), -p.dp(10), paint);
           c.drawText("b", half - p.dp(4), -p.dp(10), paint);
+        }
+        if (showCurrent && !CircuitSolver.onePin(o)) {
+          CircuitSolver.Reading reading = solved.readings.get(o.id);
+          if (reading != null && Math.abs(reading.current) > 1e-12) {
+            float sign = reading.current > 0 ? 1 : -1;
+            paint.setColor(0xff5a7eb5);
+            paint.setStyle(Paint.Style.STROKE);
+            float yy = -p.dp(23);
+            c.drawLine(-sign * body, yy, sign * body, yy, paint);
+            c.drawLine(sign * body, yy, sign * (body - p.dp(6)), yy - p.dp(4), paint);
+            c.drawLine(sign * body, yy, sign * (body - p.dp(6)), yy + p.dp(4), paint);
+          }
         }
         c.restore();
         paint.setStyle(Paint.Style.FILL);
