@@ -204,114 +204,124 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   public boolean onTouchEvent(MotionEvent e) {
     zoom.onTouchEvent(e);
     float x = e.getX(), y = e.getY();
-    switch (e.getActionMasked()) {
-      case MotionEvent.ACTION_DOWN:
-        multiple = false;
-        moved = false;
-        downX = lastX = x;
-        downY = lastY = y;
-        panStartX = viewport.getPanX();
-        panStartY = viewport.getPanY();
-        LabRenderer.Handle handle = renderer.hitHandle(session.scene(), this, x, y);
-        LabTool candidate = tool;
-        handleId = handle == null ? null : handle.handleId;
-        if (handle != null)
-          for (LabTool t : moduleTools)
-            if (t.id().equals(handle.toolId)) {
-              candidate = t;
-              break;
-            }
-        if (candidate != LabTool.SELECT && candidate != LabTool.PAN)
-          listener.editing();
-        if (candidate.input(input(LabTool.Input.Action.DOWN, x, y), session)) {
-          gestureTool = candidate;
-          return true;
-        }
-        String hit = tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
-        if (hit != null)
-          listener.editing();
-        moving = hit == null ? null : session.scene().object(hit);
-        String wire = hit == null && tool == LabTool.SELECT
-            ? renderer.hitConnection(session.scene(), this, x, y)
-            : null;
-        selectedId = hit != null ? hit : wire == null ? null : "@connection:" + wire;
-        invalidate();
-        return true;
-      case MotionEvent.ACTION_POINTER_DOWN:
-        cancelTool();
-        cancelPreview();
-        multiple = true;
-        invalidate();
-        return true;
-      case MotionEvent.ACTION_MOVE:
-        if (multiple || e.getPointerCount() != 1)
-          return true;
-        if (gestureTool != null) {
-          gestureTool.input(input(LabTool.Input.Action.MOVE, x, y), session);
-          invalidate();
-          return true;
-        }
-        if (Math.hypot(x - downX, y - downY) > dp(7))
-          moved = true;
-        if (moved) {
-          if (moving != null) {
-            if (!moving.locked && listener.movable(moving)) {
-              try {
-                preview = session.scene().replace(
-                    moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre()),
-                        snap(moving.y + (y - downY) / pixelsPerMetre()), moving.angle));
-              } catch (IllegalArgumentException ignored) {
-                cancelPreview();
-                multiple = true;
+    try {
+      switch (e.getActionMasked()) {
+        case MotionEvent.ACTION_DOWN:
+          multiple = false;
+          moved = false;
+          downX = lastX = x;
+          downY = lastY = y;
+          panStartX = viewport.getPanX();
+          panStartY = viewport.getPanY();
+          LabRenderer.Handle handle = renderer.hitHandle(session.scene(), this, x, y);
+          LabTool candidate = tool;
+          handleId = handle == null ? null : handle.handleId;
+          if (handle != null)
+            for (LabTool t : moduleTools)
+              if (t.id().equals(handle.toolId)) {
+                candidate = t;
+                break;
               }
-            }
-          } else
-            viewport.panBy(x - lastX, y - lastY);
-          invalidate();
-        }
-        lastX = x;
-        lastY = y;
-        return true;
-      case MotionEvent.ACTION_UP:
-        if (gestureTool != null) {
-          gestureTool.input(input(LabTool.Input.Action.UP, x, y), session);
-          gestureTool = null;
-          handleId = null;
-          listener.changed();
-          invalidate();
-          return true;
-        }
-        if (!multiple) {
-          if (moving != null && moved && !moving.locked && listener.movable(moving)) {
-            try {
-              if (overTrash(x, y))
-                session.apply(Commands.remove(moving.id));
-              else if (preview != null) {
-                SceneObject o = preview.object(moving.id);
-                session.apply(Commands.move(o.id, o.x, o.y, o.angle));
-              }
-            } catch (IllegalArgumentException ex) {
-              listener.error(ex.getMessage());
-            }
-            listener.changed();
-          } else if (!moved) {
-            performClick();
-            listener.selected(selectedId);
+          if (candidate != LabTool.SELECT && candidate != LabTool.PAN)
+            listener.editing();
+          if (candidate.input(input(LabTool.Input.Action.DOWN, x, y), session)) {
+            gestureTool = candidate;
+            return true;
           }
-        }
-        cancelPreview();
-        invalidate();
-        return true;
-      case MotionEvent.ACTION_CANCEL:
-        if (!multiple)
-          viewport.panBy(panStartX - viewport.getPanX(), panStartY - viewport.getPanY());
-        cancelTool();
-        cancelPreview();
-        multiple = false;
-        invalidate();
-        return true;
-      default:
-        return true;
+          String hit =
+              tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
+          if (hit != null)
+            listener.editing();
+          moving = hit == null ? null : session.scene().object(hit);
+          String wire = hit == null && tool == LabTool.SELECT
+              ? renderer.hitConnection(session.scene(), this, x, y)
+              : null;
+          selectedId = hit != null ? hit : wire == null ? null : "@connection:" + wire;
+          invalidate();
+          return true;
+        case MotionEvent.ACTION_POINTER_DOWN:
+          cancelTool();
+          cancelPreview();
+          multiple = true;
+          invalidate();
+          return true;
+        case MotionEvent.ACTION_MOVE:
+          if (multiple || e.getPointerCount() != 1)
+            return true;
+          if (gestureTool != null) {
+            gestureTool.input(input(LabTool.Input.Action.MOVE, x, y), session);
+            invalidate();
+            return true;
+          }
+          if (Math.hypot(x - downX, y - downY) > dp(7))
+            moved = true;
+          if (moved) {
+            if (moving != null) {
+              if (!moving.locked && listener.movable(moving)) {
+                try {
+                  preview = session.scene().replace(
+                      moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre()),
+                          snap(moving.y + (y - downY) / pixelsPerMetre()), moving.angle));
+                } catch (IllegalArgumentException ignored) {
+                  cancelPreview();
+                  multiple = true;
+                }
+              }
+            } else
+              viewport.panBy(x - lastX, y - lastY);
+            invalidate();
+          }
+          lastX = x;
+          lastY = y;
+          return true;
+        case MotionEvent.ACTION_UP:
+          if (gestureTool != null) {
+            gestureTool.input(input(LabTool.Input.Action.UP, x, y), session);
+            gestureTool = null;
+            handleId = null;
+            listener.changed();
+            invalidate();
+            return true;
+          }
+          if (!multiple) {
+            if (moving != null && moved && !moving.locked && listener.movable(moving)) {
+              try {
+                if (overTrash(x, y))
+                  session.apply(Commands.remove(moving.id));
+                else if (preview != null) {
+                  SceneObject o = preview.object(moving.id);
+                  session.apply(Commands.move(o.id, o.x, o.y, o.angle));
+                }
+              } catch (IllegalArgumentException ex) {
+                listener.error(ex.getMessage());
+              }
+              listener.changed();
+            } else if (!moved) {
+              performClick();
+              listener.selected(selectedId);
+            }
+          }
+          cancelPreview();
+          invalidate();
+          return true;
+        case MotionEvent.ACTION_CANCEL:
+          if (!multiple)
+            viewport.panBy(panStartX - viewport.getPanX(), panStartY - viewport.getPanY());
+          cancelTool();
+          cancelPreview();
+          multiple = false;
+          invalidate();
+          return true;
+        default:
+          return true;
+      }
+    } catch (IllegalArgumentException | IllegalStateException error) {
+      cancelTool();
+      cancelPreview();
+      multiple = true;
+      listener.error(error.getMessage());
+      invalidate();
+      return true;
     }
   }
   @Override
