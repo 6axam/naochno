@@ -1,9 +1,26 @@
 package ua.naochno.app.physics.thermal;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
 import java.util.*;
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class ThermalTest {
+  @Test
+  public void editingThermalInitialStateAndUndoPreserveHeatHistory() {
+    ThermalLab lab = new ThermalLab();
+    LabSession session = lab.createSession();
+    session.open(lab.presets().get(1).scene);
+    for (int i = 0; i < 120; i++) session.step(1.0 / 120);
+    Scene before = session.snapshot();
+    double heat = before.object("gas").number("Q");
+    assertTrue(heat > 0);
+    session.apply(
+        Commands.property("gas", ThermalLab.spec("vessel").property("temperature"), 400.0));
+    assertEquals(0, session.scene().object("gas").number("Q"), 0);
+    session.undo();
+    assertSame(before, session.scene());
+    assertEquals(heat, session.scene().object("gas").number("Q"), 0);
+  }
   @Test
   public void idealGasAndBoylesLaw() {
     double p = Thermodynamics.pressure(1, 300, .024);

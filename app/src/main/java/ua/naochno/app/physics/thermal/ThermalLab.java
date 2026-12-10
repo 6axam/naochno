@@ -23,7 +23,8 @@ public final class ThermalLab implements PhysicsLab {
             new PropertySpec("thermostat", "Термостат: T стала", false),
             reading("Q", "Теплота Q (у газ +)"), reading("A", "Робота A (газ виконує +)"),
             reading("deltaU", "Зміна внутрішньої енергії")),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   private static ObjectSpec solid(String type, String label, double c) {
     return new ObjectSpec(type, label, "Речовини", "T",
@@ -36,7 +37,8 @@ public final class ThermalLab implements PhysicsLab {
             p("conductance", "Теплова провідність контакту", "Вт/К", 0, 10000, 100, 10),
             new PropertySpec("isolated", "Термоізоляція", false),
             reading("Q", "Отримана теплота Q")),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   public static final List<ObjectSpec> CATALOG = Collections.unmodifiableList(Arrays.asList(
       gas("vessel", "Закрита посудина з газом"), gas("piston", "Циліндр із поршнем"),
@@ -188,7 +190,10 @@ public final class ThermalLab implements PhysicsLab {
         boolean reset = now.number("temperature") != before.number("temperature");
         if (gas(now))
           reset |= now.number("volume") != before.number("volume")
-              || now.number("n") != before.number("n");
+              || now.number("n") != before.number("n") || now.number("cv") != before.number("cv");
+        if (solid(now))
+          reset |= now.number("mass") != before.number("mass")
+              || now.number("specificHeat") != before.number("specificHeat");
         if (reset && now.number("Q") == before.number("Q")) {
           SceneObject clean = now.property("Q", 0.0);
           if (gas(now))
