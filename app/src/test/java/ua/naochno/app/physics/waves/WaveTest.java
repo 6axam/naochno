@@ -1,6 +1,7 @@
 package ua.naochno.app.physics.waves;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class WaveTest {
   @Test
@@ -47,5 +48,24 @@ public class WaveTest {
       fail();
     } catch (IllegalArgumentException expected) {
     }
+  }
+  @Test
+  public void mediaAreSeparatedAndPulseHasNoFictitiousFrequency() {
+    WaveLab lab = new WaveLab();
+    LabSession s = lab.createSession();
+    s.open(lab.presets().get(0).scene);
+    Scene before = s.scene();
+    try {
+      s.apply(
+          Commands.add(new SceneObject("air", "speaker", 1, 1, 0, false, WaveLab.AIR.defaults())));
+      fail();
+    } catch (IllegalArgumentException expected) {
+    }
+    assertSame(before, s.scene());
+    s.open(Scene.empty().add(
+        new SceneObject("pulse", "pulse", 0, 0, 0, false, WaveLab.PULSE.defaults())));
+    s.step(.01);
+    assertEquals(3, s.measurements("pulse").size());
+    assertEquals(.12, s.measurements("pulse").get(1).value, 0);
   }
 }
