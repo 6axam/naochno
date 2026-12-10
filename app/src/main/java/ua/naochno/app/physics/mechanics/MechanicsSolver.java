@@ -121,7 +121,7 @@ public final class MechanicsSolver {
       b.vy += impulse * ny;
     }
     double vt = b.vx * tx + b.vy * ty, mu = Math.sqrt(b.friction * p.friction);
-    double reduce = Math.min(Math.abs(vt), mu * (impulse + Math.abs(b.g * ny) * h));
+    double reduce = Math.min(Math.abs(vt), mu * impulse);
     b.vx -= Math.signum(vt) * reduce * tx;
     b.vy -= Math.signum(vt) * reduce * ty;
   }
