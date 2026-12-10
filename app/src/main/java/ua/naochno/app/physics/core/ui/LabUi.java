@@ -26,6 +26,10 @@ public interface LabUi {
   default List<LabTool> tools() {
     return Collections.emptyList();
   }
+  default View connectionInspector(
+      Context context, LabSession session, Scene.Connection connection, Runnable changed) {
+    return null;
+  }
   /** Return a module-owned inspector section, or null. Apply commands then invoke changed. */
   default View inspectorSection(
       Context context, LabSession session, SceneObject selected, Runnable changed) {

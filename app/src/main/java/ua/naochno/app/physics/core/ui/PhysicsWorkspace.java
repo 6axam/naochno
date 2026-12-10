@@ -397,6 +397,27 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     readings.clear();
     if (field.selectedId == null)
       return;
+    if (field.selectedId.startsWith("@connection:")) {
+      for (Scene.Connection connection : session.scene().connections)
+        if (field.selectedId.equals("@connection:" + connection.id)) {
+          LinearLayout heading = row();
+          heading.addView(text("З’єднання", 19, true), new LinearLayout.LayoutParams(0, -2, 1));
+          addButton(heading, "×", () -> inspector.setVisibility(GONE));
+          inspectorBody.addView(heading);
+          inspectorBody.addView(text(connection.fromId + " · " + connection.fromPort + " → "
+                  + connection.toId + " · " + connection.toPort,
+              14, false));
+          View custom = ui.connectionInspector(getContext(), session, connection, this::changed);
+          if (custom != null)
+            inspectorBody.addView(custom);
+          inspectorBody.addView(
+              button("Видалити з’єднання", () -> edit(Commands.removeConnection(connection.id))));
+          inspector.setVisibility(VISIBLE);
+          return;
+        }
+      inspector.setVisibility(GONE);
+      return;
+    }
     SceneObject o = session.scene().object(field.selectedId);
     ObjectSpec spec = spec(o.typeId);
     LinearLayout heading = row();
@@ -467,7 +488,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.MOVE);
   }
   private void refreshReadings() {
-    if (inspector.getVisibility() != VISIBLE || field.selectedId == null)
+    if (inspector.getVisibility() != VISIBLE || field.selectedId == null
+        || field.selectedId.startsWith("@connection:"))
       return;
     List<Measurement> values = session.measurements(field.selectedId);
     if (values.size() != readings.size()) {
