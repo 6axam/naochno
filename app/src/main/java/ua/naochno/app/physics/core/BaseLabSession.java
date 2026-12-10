@@ -4,6 +4,8 @@ public abstract class BaseLabSession implements LabSession {
   private Scene current = Scene.empty(), initial = Scene.empty();
   private final Deque<Scene> past = new ArrayDeque<>(), future = new ArrayDeque<>();
   protected abstract void validate(Scene scene);
+  /** Called after user/history/load/reset changes, not after simulation publication. */
+  protected void onSceneChanged(Scene previous, Scene current) {}
   public final Scene scene() {
     return current;
   }
@@ -16,8 +18,10 @@ public abstract class BaseLabSession implements LabSession {
   public final void restore(Scene baseline, Scene restored) {
     validate(baseline);
     validate(restored);
+    Scene previous = current;
     initial = baseline;
     current = restored;
+    onSceneChanged(previous, current);
     past.clear();
     future.clear();
   }
@@ -30,17 +34,23 @@ public abstract class BaseLabSession implements LabSession {
     if (past.size() > 100)
       past.removeFirst();
     future.clear();
+    Scene previous = current;
     current = next;
+    onSceneChanged(previous, current);
   }
   public final void open(Scene scene) {
     validate(scene);
+    Scene previous = current;
     initial = scene;
     current = scene;
+    onSceneChanged(previous, current);
     past.clear();
     future.clear();
   }
   public final void reset() {
+    Scene previous = current;
     current = initial;
+    onSceneChanged(previous, current);
     past.clear();
     future.clear();
   }
@@ -48,14 +58,18 @@ public abstract class BaseLabSession implements LabSession {
     if (past.isEmpty())
       return false;
     future.addLast(current);
+    Scene previous = current;
     current = past.removeLast();
+    onSceneChanged(previous, current);
     return true;
   }
   public final boolean redo() {
     if (future.isEmpty())
       return false;
     past.addLast(current);
+    Scene previous = current;
     current = future.removeLast();
+    onSceneChanged(previous, current);
     return true;
   }
   public final boolean canUndo() {
