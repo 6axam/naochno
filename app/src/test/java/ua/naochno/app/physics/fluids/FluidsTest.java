@@ -1,0 +1,64 @@
+package ua.naochno.app.physics.fluids;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import java.util.*;
+import ua.naochno.app.physics.core.*;
+public class FluidsTest {
+  @Test
+  public void hydrostaticBenchmarks() {
+    assertEquals(9810, Hydrostatics.gaugePressure(1000, 9.81, 1), 1e-9);
+    assertEquals(9.81, Hydrostatics.buoyancy(1000, 9.81, .001), 1e-9);
+    assertEquals(.5, Hydrostatics.floatingFraction(.5, .001, 1000), 1e-12);
+    assertEquals(100, Hydrostatics.pressForce(10, .001, .01), 1e-9);
+    assertEquals(.005, Hydrostatics.pressDisplacement(.05, .001, .01), 1e-12);
+  }
+  @Test
+  public void volumeConservedAndCommunicatingLevelsEqual() {
+    List<Hydrostatics.Tank> tanks =
+        Arrays.asList(new Hydrostatics.Tank(0, 0, .5, 1, .1, .035, 1000, 9.81),
+            new Hydrostatics.Tank(1, 0, .5, 1, .1, .005, 1000, 9.81));
+    double[] result = Hydrostatics.communicate(tanks);
+    assertEquals(.04, result[0] + result[1], 1e-12);
+    assertEquals(result[0] / tanks.get(0).area(), result[1] / tanks.get(1).area(), 1e-12);
+  }
+  @Test
+  public void displacementRaisesLevelWithoutCreatingLiquid() {
+    Hydrostatics.Tank tank = new Hydrostatics.Tank(0, 0, 1, 1, .1, .05, 1000, 9.81);
+    double empty = Hydrostatics.level(tank, Collections.emptyList());
+    Hydrostatics.Body body = new Hydrostatics.Body(.5, .8, 1, .001);
+    double full = Hydrostatics.level(tank, Collections.singletonList(body));
+    assertTrue(full < empty);
+    assertEquals(.05,
+        tank.area() * (tank.bottom() - full)
+            - Hydrostatics.immersedVolume(body, full, tank.bottom()),
+        1e-10);
+  }
+  @Test
+  public void equilibriumBodyHalfImmersed() {
+    Hydrostatics.Tank t = new Hydrostatics.Tank(0, 0, 1, 1, .1, .05, 1000, 9.81);
+    Hydrostatics.Body b = new Hydrostatics.Body(.5, .5, .5, .001);
+    assertEquals(.5, Hydrostatics.equilibriumY(t, b, .5), 1e-12);
+  }
+  @Test
+  public void presetsResetAndInvalidVolumesDoNotCorruptScene() {
+    FluidsLab lab = new FluidsLab();
+    for (Preset p : lab.presets()) {
+      LabSession s = lab.createSession();
+      s.open(p.scene);
+      s.step(1.0 / 120);
+      for (SceneObject o : s.scene().objects)
+        for (Measurement m : s.measurements(o.id)) assertTrue(Numbers.finite(m.value));
+      s.reset();
+      assertSame(p.scene, s.scene());
+    }
+    LabSession s = lab.createSession();
+    Scene initial = lab.presets().get(0).scene;
+    s.open(initial);
+    try {
+      s.apply(Commands.property("tank", FluidsLab.spec("tank").property("volume"), .5));
+      fail();
+    } catch (IllegalArgumentException expected) {
+    }
+    assertSame(initial, s.scene());
+  }
+}
