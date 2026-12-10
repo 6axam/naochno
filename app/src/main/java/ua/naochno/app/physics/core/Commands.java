@@ -38,6 +38,15 @@ public final class Commands {
           newId, o.typeId, o.x + offset, o.y + offset, o.angle, false, o.properties));
     };
   }
+  public static SceneCommand removeConnection(String id) {
+    return scene -> {
+      java.util.List<Scene.Connection> links = new java.util.ArrayList<>();
+      for (Scene.Connection c : scene.connections)
+        if (!c.id.equals(id))
+          links.add(c);
+      return new Scene(scene.objects, links, scene.state);
+    };
+  }
   public static SceneCommand clear() {
     return scene -> Scene.empty();
   }

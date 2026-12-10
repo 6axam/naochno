@@ -119,6 +119,10 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     cancelTool();
     if (selectedId != null) {
       boolean found = false;
+      if (selectedId.startsWith("@connection:"))
+        for (Scene.Connection c : session.scene().connections)
+          if (selectedId.equals("@connection:" + c.id))
+            found = true;
       for (SceneObject o : session.scene().objects)
         if (o.id.equals(selectedId))
           found = true;
@@ -214,8 +218,11 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           return true;
         }
         String hit = tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
-        selectedId = hit;
         moving = hit == null ? null : session.scene().object(hit);
+        String wire = hit == null && tool == LabTool.SELECT
+            ? renderer.hitConnection(session.scene(), this, x, y)
+            : null;
+        selectedId = hit != null ? hit : wire == null ? null : "@connection:" + wire;
         invalidate();
         return true;
       case MotionEvent.ACTION_POINTER_DOWN:
