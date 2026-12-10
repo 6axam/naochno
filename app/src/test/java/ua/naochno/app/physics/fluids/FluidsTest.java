@@ -1,9 +1,23 @@
 package ua.naochno.app.physics.fluids;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
 import java.util.*;
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class FluidsTest {
+  @Test
+  public void zeroGravityDoesNotArtificiallyFloatReleasedBody() {
+    FluidsLab lab = new FluidsLab();
+    LabSession session = lab.createSession();
+    session.open(lab.presets().get(0).scene);
+    session.apply(Commands.property("tank", FluidsLab.spec("tank").property("g"), 0));
+    double y = session.scene().object("body").y;
+    session.step(1.0 / 120);
+    assertEquals(y, session.scene().object("body").y, 0);
+    for (Measurement m : session.measurements("body"))
+      if (m.label.equals("Сила Архімеда") || m.label.equals("Вага mg"))
+        assertEquals(0, m.value, 0);
+  }
   @Test
   public void hydrostaticBenchmarks() {
     assertEquals(9810, Hydrostatics.gaugePressure(1000, 9.81, 1), 1e-9);
