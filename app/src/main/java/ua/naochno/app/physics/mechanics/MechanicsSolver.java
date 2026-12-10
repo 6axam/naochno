@@ -9,12 +9,15 @@ public final class MechanicsSolver {
     public final String id;
     public double x, y, vx, vy, mass, radius, restitution, friction, fx, fy, g;
     public boolean fixed;
+    private double previousX, previousY;
     public Body(String id, double x, double y, double mass, double radius) {
       if (mass <= 0 || radius <= 0 || !Numbers.finite(mass) || !Numbers.finite(radius))
         throw new IllegalArgumentException("mass/radius");
       this.id = id;
       this.x = x;
       this.y = y;
+      this.previousX = x;
+      this.previousY = y;
       this.mass = mass;
       this.radius = radius;
     }
@@ -68,6 +71,8 @@ public final class MechanicsSolver {
               fy += f * dy / len;
             }
           }
+        b.previousX = b.x;
+        b.previousY = b.y;
         b.vx += fx / b.mass * h;
         b.vy += fy / b.mass * h;
         b.x += b.vx * h;
@@ -88,11 +93,23 @@ public final class MechanicsSolver {
   }
   private static void contact(Body b, Plane p, double h) {
     double tx = Math.cos(p.angle), ty = Math.sin(p.angle), nx = ty, ny = -tx;
-    double along = (b.x - p.x) * tx + (b.y - p.y) * ty;
-    if (along < -b.radius * .25 || along > p.length + b.radius * .25)
-      return;
     double distance = (b.x - p.x) * nx + (b.y - p.y) * ny;
-    if (distance > b.radius || distance < -b.radius * 2)
+    double before = (b.previousX - p.x) * nx + (b.previousY - p.y) * ny;
+    // Sweep the centre against the contact offset, so fast bodies cannot skip a thin floor.
+    if (before >= b.radius && distance < b.radius) {
+      double fraction = (before - b.radius) / (before - distance);
+      double cx = b.previousX + (b.x - b.previousX) * fraction,
+             cy = b.previousY + (b.y - b.previousY) * fraction;
+      double crossing = (cx - p.x) * tx + (cy - p.y) * ty;
+      if (crossing >= -b.radius * .25 && crossing <= p.length + b.radius * .25) {
+        b.x = cx;
+        b.y = cy;
+        distance = b.radius;
+      }
+    }
+    double along = (b.x - p.x) * tx + (b.y - p.y) * ty;
+    if (along < -b.radius * .25 || along > p.length + b.radius * .25 || distance > b.radius
+        || distance < -b.radius * 2)
       return;
     double overlap = b.radius - distance;
     b.x += nx * overlap;

@@ -30,8 +30,9 @@ public final class MechanicsUi implements LabUi {
   }
   public List<PlotSpec> plots() {
     return Arrays.asList(new PlotSpec("x", "Координата", "t, с", "x, м", "м"),
+        new PlotSpec("y", "Вертикальна координата", "t, с", "y, м", "м"),
         new PlotSpec("speed", "Швидкість", "t, с", "v, м/с", "м/с"),
-        new PlotSpec("energy", "Кінетична енергія", "t, с", "Ek, Дж", "Дж"));
+        new PlotSpec("energy", "Механічна енергія", "t, с", "E, Дж", "Дж"));
   }
   public double plotValue(LabSession session, String plotId, String objectId) {
     if (objectId == null)
@@ -42,9 +43,18 @@ public final class MechanicsUi implements LabUi {
     double v = Math.hypot(o.number("vx"), o.number("vy"));
     if (plotId.equals("x"))
       return o.x;
+    if (plotId.equals("y"))
+      return o.y;
     if (plotId.equals("speed"))
       return v;
-    return .5 * o.number("mass") * v * v;
+    double energy = .5 * o.number("mass") * v * v - o.number("mass") * o.number("g") * o.y;
+    for (Scene.Connection link : session.scene().connections)
+      if (link.toId.equals(o.id)) {
+        SceneObject spring = session.scene().object(link.fromId);
+        double extension = Math.hypot(o.x - spring.x, o.y - spring.y) - spring.number("rest");
+        energy += .5 * spring.number("k") * extension * extension;
+      }
+    return energy;
   }
   public View inspectorSection(
       Context context, LabSession session, SceneObject selected, Runnable changed) {
