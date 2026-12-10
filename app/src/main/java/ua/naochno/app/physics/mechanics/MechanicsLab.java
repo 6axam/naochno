@@ -20,7 +20,8 @@ public final class MechanicsLab implements PhysicsLab {
             p("g", "Прискорення тяжіння", "м/с²", 0, 20, 9.81, .1),
             p("friction", "Тертя μ", "", 0, 1, .2, .05),
             p("restitution", "Відновлення e", "", 0, 1, .5, .05)),
-        EnumSet.allOf(ObjectSpec.Capability.class));
+        EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+            ObjectSpec.Capability.LOCK));
   }
   private static ObjectSpec surface(String id, String label, double angle) {
     return new ObjectSpec(id, label, "Поверхні", "N", "Опорний відрізок; вільний бік над поверхнею",
@@ -38,11 +39,14 @@ public final class MechanicsLab implements PhysicsLab {
               Arrays.asList(p("k", "Жорсткість", "Н/м", 1, 1000, 50, 5),
                   p("rest", "Природна довжина", "м", .05, 3, .5, .05),
                   p("damping", "Демпфування", "кг/с", 0, 20, .5, .1)),
-              EnumSet.allOf(ObjectSpec.Capability.class))));
+              EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
+                  ObjectSpec.Capability.LOCK))));
   public static ObjectSpec spec(String type) {
-    for (ObjectSpec s : CATALOG)
+    for (int catalogIndex = 0; catalogIndex < CATALOG.size(); catalogIndex++) {
+      ObjectSpec s = CATALOG.get(catalogIndex);
       if (s.typeId.equals(type))
         return s;
+    }
     throw new IllegalArgumentException("Невідомий тип тіла");
   }
   public String id() {

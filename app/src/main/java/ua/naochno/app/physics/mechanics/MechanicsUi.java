@@ -246,17 +246,20 @@ public final class MechanicsUi implements LabUi {
           paint.setStrokeWidth(p.dp(o.id.equals(selected) ? 3 : 1.5f));
           c.drawCircle(x, y, r, paint);
           if (vectors) {
-            arrow(c, p, o.x, o.y, o.number("vx") * .12, o.number("vy") * .12, 0xff5a7eb5, "v");
-            arrow(c, p, o.x, o.y, 0, o.number("g") * .015, 0xff777d8f, "mg");
+            if (Math.hypot(o.number("vx"), o.number("vy")) > 1e-9)
+              arrow(c, p, o.x, o.y, o.number("vx") * .2, o.number("vy") * .2, 0xff5a7eb5, "v");
+            if (o.number("g") > 0)
+              arrow(c, p, o.x, o.y, 0, o.number("mass") * o.number("g") * .05, 0xff777d8f, "mg");
             if (o.number("fx") != 0 || o.number("fy") != 0)
-              arrow(c, p, o.x, o.y, o.number("fx") * .02, o.number("fy") * .02, 0xffae9153, "F");
+              arrow(c, p, o.x, o.y, o.number("fx") * .05, o.number("fy") * .05, 0xffae9153, "F");
           }
         } else if (o.typeId.equals("spring")) {
           paint.setColor(0xff5a7eb5);
           paint.setStyle(Paint.Style.STROKE);
           paint.setStrokeWidth(p.dp(2));
           c.drawCircle(x, y, p.dp(8), paint);
-          for (Scene.Connection link : scene.connections)
+          for (int linkIndex = 0; linkIndex < scene.connections.size(); linkIndex++) {
+            Scene.Connection link = scene.connections.get(linkIndex);
             if (link.fromId.equals(o.id)) {
               SceneObject b = scene.object(link.toId);
               float bx = p.x(b.x), by = p.y(b.y), dx = bx - x, dy = by - y,
@@ -270,6 +273,7 @@ public final class MechanicsUi implements LabUi {
               }
               c.drawPath(path, paint);
             }
+          }
           if (o.id.equals(connectionFrom))
             c.drawCircle(x, y, p.dp(16), paint);
         } else {
@@ -315,7 +319,7 @@ public final class MechanicsUi implements LabUi {
         return null;
       for (SceneObject o : scene.objects)
         if (MechanicsLab.isBody(o) && !o.locked && Math.hypot(o.number("vx"), o.number("vy")) > .1
-            && Math.hypot(p.x(o.x + o.number("vx") * .12) - x, p.y(o.y + o.number("vy") * .12) - y)
+            && Math.hypot(p.x(o.x + o.number("vx") * .2) - x, p.y(o.y + o.number("vy") * .2) - y)
                 < p.dp(20))
           return new Handle("velocity", o.id);
       return null;

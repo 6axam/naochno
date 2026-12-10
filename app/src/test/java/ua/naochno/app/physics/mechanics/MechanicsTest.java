@@ -6,6 +6,17 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class MechanicsTest {
   @Test
+  public void restingContactAppliesCoulombFrictionOncePerPhysicalStep() {
+    MechanicsSolver.Body body = new MechanicsSolver.Body("body", .5, .9, 1, .1);
+    body.g = 9.81;
+    body.vx = 2;
+    body.friction = .2;
+    MechanicsSolver.step(Collections.singletonList(body),
+        Collections.singletonList(new MechanicsSolver.Plane(0, 1, 2, 0, .2)),
+        Collections.emptyList(), .1);
+    assertEquals(2 - .2 * 9.81 * .1, body.vx, 1e-7);
+  }
+  @Test
   public void fastBodyCannotTunnelThroughThinFloor() {
     MechanicsSolver.Body b = new MechanicsSolver.Body("fast", .5, 0, 1, .05);
     b.vy = 1e6;
