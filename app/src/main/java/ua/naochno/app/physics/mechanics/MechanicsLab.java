@@ -72,6 +72,9 @@ public final class MechanicsLab implements PhysicsLab {
     double angle = type.equals("incline") ? -.35 : type.equals("wall") ? Math.PI / 2 : 0;
     return new SceneObject(id, type, x, y, angle, false, p);
   }
+  public SceneObject createObject(ObjectSpec type, String id, double x, double y) {
+    return object(type.typeId, id, x, y);
+  }
   private Preset preset(String id, String title, String goal, String expected, Scene scene) {
     return new Preset(id, title, goal,
         Arrays.asList("Відкрийте властивості та змініть параметр.",
