@@ -5,6 +5,21 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class NuclearTest {
   @Test
+  public void reactionExamplesConserveBothNumbersAndRejectImbalance() {
+    for (int mode = 0; mode < 2; mode++) {
+      ReactionScheme s = ReactionScheme.example(mode);
+      assertEquals(ReactionScheme.sum(s.before, true), ReactionScheme.sum(s.after, true));
+      assertEquals(ReactionScheme.sum(s.before, false), ReactionScheme.sum(s.after, false));
+    }
+    try {
+      new ReactionScheme(new ReactionScheme.Particle[] {new ReactionScheme.Particle("H", 1, 1)},
+          new ReactionScheme.Particle[] {new ReactionScheme.Particle("He", 2, 4)});
+      fail("Незбалансовану схему потрібно відхилити");
+    } catch (IllegalArgumentException expected) {
+      // The invalid scheme is rejected.
+    }
+  }
+  @Test
   public void meansAndStableProbability() {
     assertEquals(500, DecayModel.expected(1000, 10, 10), 1e-10);
     assertEquals(250, DecayModel.expected(1000, 10, 20), 1e-10);

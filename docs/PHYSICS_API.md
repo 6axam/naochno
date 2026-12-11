@@ -18,7 +18,7 @@ The integrated application contains all thirteen module MVPs named in `00-CORE.m
 | waves | WaveLab / WaveUi | Analytic travelling/standing waves, coherent superposition, longitudinal sound |
 | gravity | GravityLab / GravityUi | Newtonian N-body velocity Verlet, adaptive substeps and finite-radius collision stop |
 | atomic | AtomicLab / AtomicUi | Photoeffect threshold/energy/current model and hydrogen transitions/spectrum |
-| nuclear | NuclearLab / NuclearUi | Seeded ensemble decay, analytical mean/activity, charge/nucleon bookkeeping |
+| nuclear | NuclearLab / NuclearUi | Seeded ensemble decay, analytical mean/activity, charge/nucleon bookkeeping and qualitative fission/fusion examples |
 | relativity | RelativityLab / RelativityUi | Lorentz transformations, light-clock worldlines, time dilation/length contraction |
 | measurement | MeasurementLab / MeasurementUi | Geometric instrument placement, quantized seeded readings, repeat/error/density tables |
 
