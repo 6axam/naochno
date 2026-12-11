@@ -49,13 +49,13 @@ public final class NuclearLab implements PhysicsLab {
   }
   public String help() {
     return "Кожне ядро за Δt має ймовірність p=1−exp(−λΔt), λ=ln2/T½. Генератор seed забезпечує "
-           + "повторення саме цієї випадкової вибірки, а не передбачення часу реального ядра. "
-           + "Середнє N=N₀exp(−λt); фактичний ансамбль коливається. Для прискореного показу "
-           + "змінюйте фізичних секунд за секунду. T½ з IAEA SSG-26, Appendix II (2012): Co-60 "
-           + "1,662×10⁸ с, C-14 1,807×10¹¹ с; табличні округлення. Екран — тільки якісна довідка: "
-           + "не змінює розпади, не обчислює ослаблення/дозу. Схема ядра показує збереження Z та "
-           + "A; вона не прогнозує стійкість. Ланцюги дочірніх розпадів, поділ, синтез та "
-           + "критичність не моделюються.";
+        + "повторення саме цієї випадкової вибірки, а не передбачення часу реального ядра. "
+        + "Середнє N=N₀exp(−λt); фактичний ансамбль коливається. Для прискореного показу "
+        + "змінюйте фізичних секунд за секунду. T½ з IAEA SSG-26, Appendix II (2012): Co-60 "
+        + "1,662×10⁸ с, C-14 1,807×10¹¹ с; табличні округлення. Екран — тільки якісна довідка: "
+        + "не змінює розпади, не обчислює ослаблення/дозу. Схема ядра показує збереження Z та "
+        + "A; вона не прогнозує стійкість. Ланцюги дочірніх розпадів, поділ, синтез та "
+        + "критичність не моделюються.";
   }
   public static ObjectSpec type(String type) {
     for (ObjectSpec spec : CATALOG)
@@ -204,12 +204,17 @@ public final class NuclearLab implements PhysicsLab {
       publish(new Scene(current.objects, current.connections, state));
     }
     public boolean timeDependent() {
-      return true;
+      for (int i = 0; i < scene().objects.size(); i++)
+        if (sample(scene().objects.get(i)))
+          return true;
+      return false;
     }
     public void step(double dt) {
       super.step(dt);
       if (dt > .1)
         throw new IllegalArgumentException("Завеликий крок");
+      if (!timeDependent())
+        return;
       Map<String, Double> state = new LinkedHashMap<>(scene().state);
       for (SceneObject o : scene().objects)
         if (sample(o)) {
