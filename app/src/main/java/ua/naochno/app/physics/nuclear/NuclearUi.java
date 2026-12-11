@@ -48,7 +48,17 @@ public final class NuclearUi implements LabUi {
       text.setText("Якісна довідка, не розрахунок дози:\nα — зупиняється папером; β — "
           + "послаблюється тонким металом; γ — потребує значно більшого екранування. "
           + "Геометрія, енергія й товщина тут не моделюються; екран не змінює розпади.");
-    else if (o.typeId.equals("nucleus"))
+    else if (o.typeId.equals("reaction")) {
+      ReactionScheme scheme = ReactionScheme.example((int) o.number("mode"));
+      StringBuilder description = new StringBuilder("До:\n");
+      for (ReactionScheme.Particle p : scheme.before)
+        description.append(p.label).append(" · Z=").append(p.z).append(" A=").append(p.a).append('\n');
+      description.append("Після:\n");
+      for (ReactionScheme.Particle p : scheme.after)
+        description.append(p.label).append(" · Z=").append(p.z).append(" A=").append(p.a).append('\n');
+      description.append("Суми Z та A однакові. Це схема, не прогноз процесу.");
+      text.setText(description.toString());
+    } else if (o.typeId.equals("nucleus"))
       text.setText("α: (Z,A) → (Z−2,A−4) + (2,4)\nβ⁻: (Z,A) → (Z+1,A) + e⁻ + антинейтрино\nγ: Z,A "
           + "сталі; змінюється енергія\nЦе баланс, а не прогноз каналу розпаду.");
     else
@@ -103,6 +113,19 @@ public final class NuclearUi implements LabUi {
           c.drawRect(x - p.dp(10), y - p.dp(55), x + p.dp(10), y + p.dp(55), paint);
           for (int j = -4; j <= 4; j++)
             c.drawLine(x - p.dp(10), y + p.dp(j * 10), x + p.dp(10), y + p.dp(j * 10 + 10), paint);
+        } else if (o.typeId.equals("reaction")) {
+          c.drawRoundRect(x - p.dp(125), y - p.dp(48), x + p.dp(125), y + p.dp(48),
+              p.dp(8), p.dp(8), paint);
+          paint.setStyle(Paint.Style.FILL);
+          paint.setTextSize(p.dp(14));
+          boolean fission = o.number("mode") == 0;
+          c.drawText(fission ? "Поділ · Z/A" : "Синтез · Z/A", x - p.dp(110), y - p.dp(25), paint);
+          c.drawText(fission ? "До: U-235 (92/235) + n (0/1)"
+                             : "До: дейтерій (1/2) + тритій (1/3)", x - p.dp(110), y, paint);
+          c.drawText(fission ? "Після: Ba-141 (56/141) + Kr-92 (36/92)"
+                             : "Після: He-4 (2/4) + n (0/1)", x - p.dp(110), y + p.dp(20), paint);
+          if (fission)
+            c.drawText("+ 3 нейтрони (0/1 кожен)", x - p.dp(110), y + p.dp(40), paint);
         } else {
           paint.setStyle(Paint.Style.FILL);
           for (int j = 0; j < 24; j++) {
@@ -136,6 +159,7 @@ public final class NuclearUi implements LabUi {
                   : o.typeId.equals("c14")     ? "C-14 · β⁻"
                   : o.typeId.equals("counter") ? "Лічильник"
                   : o.typeId.equals("shield")  ? "Екран · якісно"
+                  : o.typeId.equals("reaction") ? "Схема реакції"
                                                : "Ядро · p⁺ / n",
               x - p.dp(45), y - p.dp(72), paint);
       }

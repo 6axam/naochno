@@ -33,8 +33,12 @@ public final class NuclearLab implements PhysicsLab {
       "Екрани", "▥", "Не змінює кількість розпадів, не дозиметрія", "папір алюміній свинець",
       Arrays.asList(p("material", "0: папір, 1: алюміній, 2: свинець", "", 0, 2, 0, 1)),
       EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.LOCK));
+  public static final ObjectSpec REACTION = new ObjectSpec("reaction", "Поділ та синтез",
+      "Схеми", "Z/A", "Навчальний баланс заряду та нуклонів", "ядро поділ синтез",
+      Collections.singletonList(p("mode", "0: поділ, 1: синтез", "", 0, 1, 0, 1)),
+      EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.LOCK));
   private static final List<ObjectSpec> CATALOG =
-      Collections.unmodifiableList(Arrays.asList(CO, CARBON, COUNTER, NUCLEUS, SHIELD));
+      Collections.unmodifiableList(Arrays.asList(CO, CARBON, COUNTER, NUCLEUS, SHIELD, REACTION));
   public String id() {
     return ID;
   }
@@ -54,8 +58,8 @@ public final class NuclearLab implements PhysicsLab {
         + "змінюйте фізичних секунд за секунду. T½ з IAEA SSG-26, Appendix II (2012): Co-60 "
         + "1,662×10⁸ с, C-14 1,807×10¹¹ с; табличні округлення. Екран — тільки якісна довідка: "
         + "не змінює розпади, не обчислює ослаблення/дозу. Схема ядра показує збереження Z та "
-        + "A; вона не прогнозує стійкість. Ланцюги дочірніх розпадів, поділ, синтез та "
-        + "критичність не моделюються.";
+        + "A; вона не прогнозує стійкість. Поділ і синтез показані лише як приклади балансу Z/A; "
+        + "енергія, ймовірності, ланцюги реакцій та критичність не моделюються.";
   }
   public static ObjectSpec type(String type) {
     for (ObjectSpec spec : CATALOG)
@@ -94,7 +98,12 @@ public final class NuclearLab implements PhysicsLab {
                 "Порівняйте Z та A початкового й дочірнього ядер.",
                 "Перемкніть β⁻ і γ та порівняйте зміни."),
             "α: ΔZ=−2, ΔA=−4; β⁻: ΔZ=+1, ΔA=0; γ: Z та A сталі.",
-            Scene.empty().add(o("nucleus", NUCLEUS, .9, .75)).add(o("shield", SHIELD, 2, .75))));
+            Scene.empty().add(o("nucleus", NUCLEUS, .9, .75)).add(o("shield", SHIELD, 2, .75))),
+        new Preset("reaction", "Поділ і синтез", "Порівняти баланс ядер",
+            Arrays.asList("Оберіть схему і порівняйте суми Z та A до і після.",
+                "Перемкніть приклад на синтез та повторіть порівняння."),
+            "Сумарні Z та A зберігаються в обох прикладах.",
+            Scene.empty().add(o("reaction", REACTION, 1.2, .8))));
   }
   public LabSession createSession() {
     return new Session();
@@ -245,6 +254,14 @@ public final class NuclearLab implements PhysicsLab {
       }
       if (o.typeId.equals("shield"))
         return result;
+      if (o.typeId.equals("reaction")) {
+        ReactionScheme scheme = ReactionScheme.example((int) o.number("mode"));
+        result.add(new Measurement("Z до", ReactionScheme.sum(scheme.before, true), ""));
+        result.add(new Measurement("Z після", ReactionScheme.sum(scheme.after, true), ""));
+        result.add(new Measurement("A до", ReactionScheme.sum(scheme.before, false), ""));
+        result.add(new Measurement("A після", ReactionScheme.sum(scheme.after, false), ""));
+        return result;
+      }
       SceneObject sample = sampleFor(scene(), id);
       if (sample == null)
         return result;
