@@ -20,7 +20,7 @@ The app checks the latest GitHub release when opened. You can also tap **Оно�
 
 An app version without this feature must first be updated manually. Published updates must keep the same Android signing key as the installed app. A separately built debug APK generally uses a different key and cannot update this release without uninstalling it first.
 
-For future releases, use a version tag such as `v0.5.1` and attach an APK named `naochno-0.5.1.apk`. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
+For each release, use a matching version tag and APK name, such as `v0.11.1` and `naochno-0.11.1.apk`, plus the APK's SHA-256 checksum. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
 
 ## Build
 
