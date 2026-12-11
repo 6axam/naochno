@@ -194,4 +194,110 @@ public class PhysicsTouchTest {
       assertEquals(100, session.scene().object("spring-1").number("k"), 0);
     });
   }
+  @Test
+  public void mouseWheelZoomsAndStylusSelectsWithoutChangingModel() {
+    instrumentation.runOnMainSync(() -> {
+      Scene before = session.scene();
+      float scale = field.pixelsPerMetre();
+      MotionEvent.PointerProperties pointer = new MotionEvent.PointerProperties();
+      pointer.id = 0;
+      pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+      MotionEvent.PointerCoords coords = new MotionEvent.PointerCoords();
+      coords.x = 300;
+      coords.y = 300;
+      coords.setAxisValue(MotionEvent.AXIS_VSCROLL, 1);
+      MotionEvent wheel = MotionEvent.obtain(downTime, downTime + 20, MotionEvent.ACTION_SCROLL, 1,
+          new MotionEvent.PointerProperties[] {pointer}, new MotionEvent.PointerCoords[] {coords},
+          0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+      field.onGenericMotionEvent(wheel);
+      wheel.recycle();
+      assertTrue(field.pixelsPerMetre() > scale);
+      coords.x = field.x(.55);
+      coords.y = field.y(.65);
+      pointer.toolType = MotionEvent.TOOL_TYPE_STYLUS;
+      MotionEvent down = MotionEvent.obtain(downTime, downTime + 40, MotionEvent.ACTION_DOWN, 1,
+          new MotionEvent.PointerProperties[] {pointer}, new MotionEvent.PointerCoords[] {coords},
+          0, 0, 1, 1, 0, 0, InputDevice.SOURCE_STYLUS, 0);
+      field.onTouchEvent(down);
+      down.recycle();
+      MotionEvent up =
+          MotionEvent.obtain(downTime, downTime + 80, MotionEvent.ACTION_UP, coords.x, coords.y, 0);
+      field.onTouchEvent(up);
+      up.recycle();
+      assertEquals("spring-1", field.selectedId);
+      assertSame(before, session.scene());
+    });
+  }
+  @Test
+  public void inspectorTracksSimulationAndPlusUsesCurrentValue() {
+    SpringMeasurementLab source = new SpringMeasurementLab();
+    BaseLabSession timed = new BaseLabSession() {
+      protected void validate(Scene scene) {
+        for (SceneObject object : scene.objects)
+          for (PropertySpec p : SpringMeasurementLab.SPRING.properties)
+            p.validate(object.properties.get(p.id));
+      }
+      public boolean timeDependent() {
+        return true;
+      }
+      public void step(double dt) {
+        SceneObject object = scene().object("spring-1");
+        publish(scene().replace(object.property("k", Math.min(800, object.number("k") + 1))));
+      }
+      public List<Measurement> measurements(String id) {
+        return Collections.singletonList(
+            new Measurement("Сила", scene().object(id).number("k") * .1, "Н"));
+      }
+    };
+    instrumentation.runOnMainSync(() -> {
+      timed.open(source.presets().get(0).scene);
+      PhysicsLab lab = new PhysicsLab() {
+        public String id() {
+          return source.id();
+        }
+        public String title() {
+          return source.title();
+        }
+        public String description() {
+          return source.description();
+        }
+        public String help() {
+          return source.help();
+        }
+        public List<ObjectSpec> catalog() {
+          return source.catalog();
+        }
+        public List<Preset> presets() {
+          return source.presets();
+        }
+        public LabSession createSession() {
+          return timed;
+        }
+      };
+      workspace = new PhysicsWorkspace(activity, lab, () -> {});
+      activity.setContentView(workspace);
+      workspace.selected("spring-1");
+      findText(workspace, "Пуск").performClick();
+    });
+    SystemClock.sleep(400);
+    instrumentation.runOnMainSync(() -> {
+      android.widget.TextView displayed = workspace.findViewWithTag("property:k");
+      assertTrue(Double.parseDouble(displayed.getText().toString()) > 100);
+      double before = timed.scene().object("spring-1").number("k");
+      workspace.findViewWithTag("increment:k").performClick();
+      assertEquals(before + 10, timed.scene().object("spring-1").number("k"), 0);
+    });
+  }
+  private android.widget.TextView findText(View view, String value) {
+    if (view instanceof android.widget.TextView
+        && ((android.widget.TextView) view).getText().toString().equals(value))
+      return (android.widget.TextView) view;
+    if (view instanceof ViewGroup)
+      for (int index = 0; index < ((ViewGroup) view).getChildCount(); index++) {
+        android.widget.TextView result = findText(((ViewGroup) view).getChildAt(index), value);
+        if (result != null)
+          return result;
+      }
+    return null;
+  }
 }

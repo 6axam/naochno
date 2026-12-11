@@ -7,6 +7,9 @@ import ua.naochno.app.physics.core.Scene;
 public interface LabRenderer {
   void draw(Canvas canvas, Scene scene, Projection projection, String selectedId, boolean values);
   String hitTest(Scene scene, Projection projection, float screenX, float screenY);
+  default String hitConnection(Scene scene, Projection projection, float screenX, float screenY) {
+    return null;
+  }
   /** Handles/ports have priority over objects, including when another tool is active. */
   default Handle hitHandle(Scene scene, Projection projection, float screenX, float screenY) {
     return null;

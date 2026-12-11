@@ -29,10 +29,22 @@ public final class Commands {
     return scene -> scene.replace(scene.object(id).lock(locked));
   }
   public static SceneCommand duplicate(String id, String newId) {
+    return duplicate(id, newId, .15);
+  }
+  public static SceneCommand duplicate(String id, String newId, double offset) {
     return scene -> {
       SceneObject o = editable(scene, id);
-      return scene.add(
-          new SceneObject(newId, o.typeId, o.x + .15, o.y + .15, o.angle, false, o.properties));
+      return scene.add(new SceneObject(
+          newId, o.typeId, o.x + offset, o.y + offset, o.angle, false, o.properties));
+    };
+  }
+  public static SceneCommand removeConnection(String id) {
+    return scene -> {
+      java.util.List<Scene.Connection> links = new java.util.ArrayList<>();
+      for (Scene.Connection c : scene.connections)
+        if (!c.id.equals(id))
+          links.add(c);
+      return new Scene(scene.objects, links, scene.state);
     };
   }
   public static SceneCommand clear() {

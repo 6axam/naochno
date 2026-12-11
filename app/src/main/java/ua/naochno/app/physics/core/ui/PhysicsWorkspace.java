@@ -19,8 +19,20 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final LabUi ui;
   private final List<LabTool> moduleTools;
   private final List<TextView> readings = new ArrayList<>();
+  private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
   private long lastReading;
   private final LabSession session;
+  private final Map<String, Units.Unit> chosenUnits = new HashMap<>();
+  private final Map<String, Boolean> displayValues = new LinkedHashMap<>();
+  private final Map<String, PlotBuffer> plotBuffers = new LinkedHashMap<>();
+  private final List<PlotSpec> plotSpecs;
+  private ScrollView graphPanel;
+  private PlotView plotView;
+  private TextView graphSelection;
+  private int selectedPlot;
+  private String plotObject;
+  private double simulationTime, lastPlotTime, speed = 1;
+
   private final PhysicsField field;
   private final LinearLayout drawerBody, inspectorBody;
   private final ScrollView drawer, inspector;
@@ -37,7 +49,15 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       if (!clock.running())
         return;
       long now = SystemClock.elapsedRealtime();
-      clock.advance((now - previousFrame) / 1000.0, session);
+      try {
+        int steps = clock.advance((now - previousFrame) / 1000.0 * speed, session);
+        simulationTime += steps * FixedStepClock.DT;
+      } catch (RuntimeException exception) {
+        pause();
+        error("Розрахунок зупинено: " + exception.getMessage());
+        return;
+      }
+      recordPlots();
       previousFrame = now;
       field.invalidate();
       if (now - lastReading >= 100) {
@@ -57,11 +77,20 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     moduleTools = new ArrayList<>(ui.tools());
     this.exit = exit;
     session = lab.createSession();
+    plotSpecs = new ArrayList<>(ui.plots());
+    for (PlotSpec plot : plotSpecs) plotBuffers.put(plot.id, new PlotBuffer());
+    for (DisplayOption option : ui.displayOptions()) {
+      displayValues.put(option.id, option.defaultEnabled);
+      ui.setDisplayOption(option.id, option.defaultEnabled);
+    }
+
     setBackgroundColor(BG);
     LinearLayout base = column();
     base.setPadding(dp(16), dp(10), dp(16), dp(12));
     addView(base, new LayoutParams(-1, -1));
     field = new PhysicsField(context, session, ui.renderer(), moduleTools, this);
+    field.setMetresPerUnit(lab.metresPerWorldUnit());
+    field.setSnap(ui.snapMetres());
     field.setBackground(shape(0xffffffff, 20));
     field.setClipToOutline(true);
     LinearLayout header = row();
@@ -81,11 +110,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       clock.running(!clock.running());
       playState();
     });
-    if (session.timeDependent())
-      header.addView(play, new LinearLayout.LayoutParams(-2, dp(48)));
+    header.addView(play, new LinearLayout.LayoutParams(-2, dp(48)));
+    play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
     addButton(header, "Скинути", () -> {
       pause();
       session.reset();
+      resetPlots();
       field.selectedId = null;
       field.resetCamera();
       changed();
@@ -101,11 +131,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     TextView select = button("Вибір", () -> field.tool = LabTool.SELECT),
              pan = button("Переміщення", () -> field.tool = LabTool.PAN);
     select.setOnClickListener(v -> {
+      field.cancelAllTools();
       field.tool = LabTool.SELECT;
       select.setTextColor(ACCENT);
       pan.setTextColor(MUTED);
     });
     pan.setOnClickListener(v -> {
+      field.cancelAllTools();
       field.tool = LabTool.PAN;
       pan.setTextColor(ACCENT);
       select.setTextColor(MUTED);
@@ -114,12 +146,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tools.addView(select);
     tools.addView(pan);
     undo = button("↶", () -> {
+      field.cancelAllTools();
       session.undo();
       changed();
     });
     undo.setContentDescription("Скасувати");
     tools.addView(undo);
     redo = button("↷", () -> {
+      field.cancelAllTools();
       session.redo();
       changed();
     });
@@ -127,13 +161,19 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tools.addView(redo);
     for (LabTool tool : moduleTools)
       tools.addView(button(tool.label(), () -> {
+        field.cancelAllTools();
         field.tool = tool;
         select.setTextColor(MUTED);
         pan.setTextColor(MUTED);
       }));
     LayoutParams tp = new LayoutParams(-2, dp(48), Gravity.TOP | Gravity.LEFT);
     tp.setMargins(dp(6), dp(6), 0, 0);
-    canvas.addView(tools, tp);
+    HorizontalScrollView toolsScroll = new HorizontalScrollView(context);
+    toolsScroll.setHorizontalScrollBarEnabled(false);
+    toolsScroll.addView(tools);
+    tp.width = -1;
+    tp.rightMargin = dp(6);
+    canvas.addView(toolsScroll, tp);
     drawer = new ScrollView(context);
     drawer.setFillViewport(true);
     drawer.setBackground(shape(BG, 20));
@@ -152,8 +192,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     search.setHint("Пошук назви або синоніма");
     search.setContentDescription("Пошук у каталозі");
     drawerBody.addView(search, new LinearLayout.LayoutParams(-1, dp(48)));
-    categories = column();
-    drawerBody.addView(categories);
+    categories = row();
+    HorizontalScrollView categoryScroll = new HorizontalScrollView(context);
+    categoryScroll.setHorizontalScrollBarEnabled(false);
+    categoryScroll.addView(categories);
+    drawerBody.addView(categoryScroll);
     items = column();
     drawerBody.addView(items);
     search.addTextChangedListener(new TextWatcher() {
@@ -188,6 +231,26 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       }
       return true;
     });
+    graphPanel = new ScrollView(context);
+    graphPanel.setBackground(shape(BG, 20));
+    graphPanel.setElevation(dp(8));
+    graphPanel.setVisibility(GONE);
+    LinearLayout graphBody = column();
+    graphBody.setPadding(dp(10), dp(8), dp(10), dp(10));
+    graphPanel.addView(graphBody);
+    LinearLayout graphHeader = row();
+    graphSelection = button("Графік", this::choosePlot);
+    graphHeader.addView(graphSelection, new LinearLayout.LayoutParams(0, dp(48), 1));
+    addButton(graphHeader, "×", () -> graphPanel.setVisibility(GONE));
+    graphBody.addView(graphHeader);
+    plotView = new PlotView(context);
+    graphBody.addView(plotView, new LinearLayout.LayoutParams(-1, dp(260)));
+    LayoutParams gp = new LayoutParams(
+        Math.min(dp(480), (int) (getResources().getDisplayMetrics().widthPixels * .65f)), -2,
+        Gravity.END | Gravity.BOTTOM);
+    gp.setMargins(0, dp(68), dp(16), dp(12));
+    addView(graphPanel, gp);
+    bindPlot();
     populateCatalog();
     changed();
   }
@@ -201,6 +264,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     out.putString("preset", activePreset == null ? "" : activePreset.id);
     out.putString("category", category);
     out.putString("search", search.getText().toString());
+    out.putDouble("time", simulationTime);
+    out.putDouble("speed", speed);
+    for (Map.Entry<String, Boolean> option : displayValues.entrySet())
+      out.putBoolean("overlay:" + option.getKey(), option.getValue());
     return out;
   }
   public void restoreState(android.os.Bundle saved) {
@@ -214,6 +281,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         if (p.id.equals(saved.getString("preset")))
           activePreset = p;
       session.restore(baseline, restored);
+      resetPlots();
+      simulationTime = saved.getDouble("time", 0);
+      speed = saved.getDouble("speed", 1);
+      for (DisplayOption option : ui.displayOptions()) {
+        boolean enabled = saved.getBoolean("overlay:" + option.id, option.defaultEnabled);
+        displayValues.put(option.id, enabled);
+        ui.setDisplayOption(option.id, enabled);
+      }
       category = saved.getString("category", "Усі");
       search.setText(saved.getString("search", ""));
       populateCatalog();
@@ -271,10 +346,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     row.addView(b, p);
   }
   private void toggleDrawer() {
+    if (graphPanel != null)
+      graphPanel.setVisibility(GONE);
     inspector.setVisibility(GONE);
     drawer.setVisibility(drawer.getVisibility() == VISIBLE ? GONE : VISIBLE);
   }
   public boolean closePanel() {
+    if (graphPanel != null && graphPanel.getVisibility() == VISIBLE) {
+      graphPanel.setVisibility(GONE);
+      return true;
+    }
     if (drawer.getVisibility() == VISIBLE) {
       drawer.setVisibility(GONE);
       hideKeyboard();
@@ -353,8 +434,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void add(ObjectSpec spec, double x, double y) {
     try {
       String id = UUID.randomUUID().toString();
-      session.apply(
-          Commands.add(new SceneObject(id, spec.typeId, x, y, 0, false, spec.defaults())));
+      session.apply(Commands.add(lab.createObject(spec, id, field.snap(x), field.snap(y))));
       field.selectedId = id;
       changed();
     } catch (IllegalArgumentException ex) {
@@ -363,6 +443,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   public void selected(String id) {
     field.selectedId = id;
+    if (id != null && !id.startsWith("@connection:")) {
+      plotObject = id;
+      resetPlots();
+    }
+    if (graphPanel != null)
+      graphPanel.setVisibility(GONE);
     drawer.setVisibility(GONE);
     hideKeyboard();
     if (id == null)
@@ -371,9 +457,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       showInspector();
   }
   public void changed() {
+    play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
+    if (clock.running())
+      pause();
     field.changed();
     undo.setEnabled(session.canUndo());
     redo.setEnabled(session.canRedo());
+    if (graphPanel != null) {
+      lastPlotTime = -1;
+      recordPlots();
+    }
     if (inspector.getVisibility() == VISIBLE) {
       if (field.selectedId == null)
         inspector.setVisibility(GONE);
@@ -386,6 +479,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   private void edit(SceneCommand command) {
     try {
+      pause();
       session.apply(command);
       changed();
     } catch (IllegalArgumentException ex) {
@@ -395,8 +489,30 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void showInspector() {
     inspectorBody.removeAllViews();
     readings.clear();
+    propertyValues.clear();
     if (field.selectedId == null)
       return;
+    if (field.selectedId.startsWith("@connection:")) {
+      for (Scene.Connection connection : session.scene().connections)
+        if (field.selectedId.equals("@connection:" + connection.id)) {
+          LinearLayout heading = row();
+          heading.addView(text("З’єднання", 19, true), new LinearLayout.LayoutParams(0, -2, 1));
+          addButton(heading, "×", () -> inspector.setVisibility(GONE));
+          inspectorBody.addView(heading);
+          inspectorBody.addView(text(connection.fromId + " · " + connection.fromPort + " → "
+                  + connection.toId + " · " + connection.toPort,
+              14, false));
+          View custom = ui.connectionInspector(getContext(), session, connection, this::changed);
+          if (custom != null)
+            inspectorBody.addView(custom);
+          inspectorBody.addView(
+              button("Видалити з’єднання", () -> edit(Commands.removeConnection(connection.id))));
+          inspector.setVisibility(VISIBLE);
+          return;
+        }
+      inspector.setVisibility(GONE);
+      return;
+    }
     SceneObject o = session.scene().object(field.selectedId);
     ObjectSpec spec = spec(o.typeId);
     LinearLayout heading = row();
@@ -405,6 +521,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     inspectorBody.addView(heading);
     inspectorBody.addView(text(spec.labelUk, 16, true));
     for (PropertySpec p : spec.properties) {
+      if (!ui.showProperty(o, p))
+        continue;
       if (p.valueType == PropertySpec.ValueType.BOOLEAN) {
         Switch toggle = new Switch(getContext());
         toggle.setText(p.labelUk);
@@ -415,23 +533,31 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         inspectorBody.addView(toggle);
         continue;
       }
-      inspectorBody.addView(text(p.labelUk + " · " + p.unit, 14, true));
+      Units.Unit unit = unitFor(o, p);
+      TextView unitLabel = button(p.labelUk + " · " + unit.symbol, () -> chooseUnit(o, p));
+      unitLabel.setGravity(Gravity.CENTER_VERTICAL);
+      inspectorBody.addView(unitLabel);
       LinearLayout controls = row();
-      TextView minus = button(
-          "−", () -> edit(Commands.property(o.id, p, Math.max(p.min, o.number(p.id) - p.step))));
+      TextView minus = button("−", () -> adjustProperty(o.id, p, -p.step));
+      minus.setTag("decrement:" + p.id);
+      minus.setContentDescription("Зменшити " + p.labelUk);
       minus.setEnabled(!o.locked && p.editable);
       controls.addView(minus);
-      TextView value = button(format(o.number(p.id) * p.displayFactor), () -> numberDialog(o, p));
+      TextView value =
+          button(format(unitFor(o, p).fromSI(o.number(p.id))), () -> numberDialog(o, p));
+      value.setTag("property:" + p.id);
+      propertyValues.put(p.id, value);
       value.setEnabled(!o.locked && p.editable);
       controls.addView(value, new LinearLayout.LayoutParams(0, dp(48), 1));
-      TextView plus = button(
-          "+", () -> edit(Commands.property(o.id, p, Math.min(p.max, o.number(p.id) + p.step))));
+      TextView plus = button("+", () -> adjustProperty(o.id, p, p.step));
+      plus.setTag("increment:" + p.id);
+      plus.setContentDescription("Збільшити " + p.labelUk);
       plus.setEnabled(!o.locked && p.editable);
       controls.addView(plus);
       inspectorBody.addView(controls);
-      inspectorBody.addView(text(
-          format(p.min * p.displayFactor) + "…" + format(p.max * p.displayFactor) + " " + p.unit,
-          14, false));
+      inspectorBody.addView(
+          text(format(unit.fromSI(p.min)) + "…" + format(unit.fromSI(p.max)) + " " + unit.symbol,
+              14, false));
     }
     View custom = ui.inspectorSection(getContext(), session, o, this::changed);
     if (custom != null)
@@ -444,14 +570,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     for (String diagnostic : session.diagnostics())
       inspectorBody.addView(text(diagnostic, 14, false));
     if (spec.capabilities.contains(ObjectSpec.Capability.ROTATE)) {
-      TextView rotate = button(
-          "Повернути на 15°", () -> edit(Commands.move(o.id, o.x, o.y, o.angle + Math.PI / 12)));
+      TextView rotate =
+          button("Повернути на " + format(Math.toDegrees(ui.rotationStepRadians())) + "°",
+              () -> rotateObject(o.id));
       rotate.setEnabled(!o.locked);
       inspectorBody.addView(rotate);
     }
     if (spec.capabilities.contains(ObjectSpec.Capability.DUPLICATE)) {
-      TextView duplicate =
-          button("Дублювати", () -> edit(Commands.duplicate(o.id, UUID.randomUUID().toString())));
+      TextView duplicate = button("Дублювати",
+          ()
+              -> edit(Commands.duplicate(
+                  o.id, UUID.randomUUID().toString(), lab.metresPerWorldUnit() * .15)));
       duplicate.setEnabled(!o.locked);
       inspectorBody.addView(duplicate);
     }
@@ -463,12 +592,23 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     inspectorBody.addView(remove);
     inspector.setVisibility(VISIBLE);
   }
+  public void editing() {
+    if (clock.running())
+      pause();
+  }
   public boolean movable(SceneObject object) {
     return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.MOVE);
   }
   private void refreshReadings() {
-    if (inspector.getVisibility() != VISIBLE || field.selectedId == null)
+    if (inspector.getVisibility() != VISIBLE || field.selectedId == null
+        || field.selectedId.startsWith("@connection:"))
       return;
+    SceneObject current = session.scene().object(field.selectedId);
+    for (Map.Entry<String, TextView> entry : propertyValues.entrySet()) {
+      PropertySpec property = spec(current.typeId).property(entry.getKey());
+      entry.getValue().setText(
+          format(unitFor(current, property).fromSI(current.number(property.id))));
+    }
     List<Measurement> values = session.measurements(field.selectedId);
     if (values.size() != readings.size()) {
       showInspector();
@@ -479,22 +619,61 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       readings.get(i).setText(m.label + " = " + format(m.value) + " " + m.unit);
     }
   }
+  private void adjustProperty(String id, PropertySpec property, double delta) {
+    editing();
+    try {
+      SceneObject current = session.scene().object(id);
+      edit(Commands.property(id, property,
+          Math.max(property.min, Math.min(property.max, current.number(property.id) + delta))));
+    } catch (IllegalArgumentException error) {
+      error(error.getMessage());
+    }
+  }
+  private void rotateObject(String id) {
+    editing();
+    try {
+      SceneObject current = session.scene().object(id);
+      edit(Commands.move(id, current.x, current.y, current.angle + ui.rotationStepRadians()));
+    } catch (IllegalArgumentException error) {
+      error(error.getMessage());
+    }
+  }
+  private Units.Unit unitFor(SceneObject object, PropertySpec property) {
+    String key = object.typeId + ":" + property.id;
+    Units.Unit unit = chosenUnits.get(key);
+    return unit == null ? new Units.Unit(property.unit, property.displayFactor, 0) : unit;
+  }
+  private void chooseUnit(SceneObject object, PropertySpec property) {
+    List<Units.Unit> options = Units.choices(property);
+    String[] labels = new String[options.size()];
+    for (int i = 0; i < labels.length; i++) labels[i] = options.get(i).symbol;
+    new AlertDialog.Builder(getContext())
+        .setTitle("Одиниці · " + property.labelUk)
+        .setItems(labels,
+            (d, i) -> {
+              chosenUnits.put(object.typeId + ":" + property.id, options.get(i));
+              showInspector();
+            })
+        .show();
+  }
   private static String format(double value) {
     if (value != 0 && (Math.abs(value) < .001 || Math.abs(value) >= 1e6))
       return String.format(Locale.ROOT, "%.3g", value);
     return String.format(Locale.ROOT, "%.3f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
   }
-  private void numberDialog(SceneObject o, PropertySpec p) {
+  private void numberDialog(SceneObject selected, PropertySpec p) {
+    editing();
+    SceneObject o = session.scene().object(selected.id);
     EditText input = new EditText(getContext());
     input.setSingleLine(true);
-    input.setText(format(o.number(p.id) * p.displayFactor));
+    input.setText(format(unitFor(o, p).fromSI(o.number(p.id))));
     input.selectAll();
     input.setTextSize(16);
     input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
         | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
     AlertDialog dialog = new AlertDialog.Builder(getContext())
-                             .setTitle(p.labelUk + " · " + p.unit)
+                             .setTitle(p.labelUk + " · " + unitFor(o, p).symbol)
                              .setView(input)
                              .setNegativeButton("Скасувати", null)
                              .setPositiveButton("Застосувати", null)
@@ -502,13 +681,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     dialog.setOnShowListener(
         d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
           try {
-            Object valid = p.parseDisplay(input.getText().toString());
+            Object valid = p.validate(unitFor(o, p).toSI(input.getText().toString()));
             session.apply(Commands.property(o.id, p, valid));
             dialog.dismiss();
             changed();
           } catch (IllegalArgumentException ex) {
-            input.setError("Введіть число від " + format(p.min * p.displayFactor) + " до "
-                + format(p.max * p.displayFactor));
+            input.setError("Введіть число від " + format(unitFor(o, p).fromSI(p.min)) + " до "
+                + format(unitFor(o, p).fromSI(p.max)));
           }
         }));
     dialog.show();
@@ -519,6 +698,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     cards.addView(button("Вільний дослід", () -> {
       activePreset = null;
       session.open(Scene.empty());
+      resetPlots();
       field.selectedId = null;
       field.resetCamera();
       closePanel();
@@ -546,6 +726,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void openPreset(Preset p) {
     activePreset = p;
     session.open(p.scene);
+    resetPlots();
     field.selectedId = null;
     field.resetCamera();
     closePanel();
@@ -554,94 +735,295 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       presetDialog.dismiss();
   }
   private void more() {
-    String[] labels = {"Довідка", "Показати", "Мета досліду", "Очистити поле", "Зберегти сцену",
-        "Завантажити сцену"};
+    List<String> labels = new ArrayList<>(Arrays.asList("Довідка", "Показати", "Мета досліду",
+        "Очистити поле", "Зберегти сцену", "Завантажити сцену"));
+    if (session.timeDependent()) {
+      labels.add("Крок");
+      labels.add("Швидкість відтворення");
+    }
+    if (!plotSpecs.isEmpty())
+      labels.add("Графіки");
     new AlertDialog.Builder(getContext())
         .setTitle("Ще")
-        .setItems(labels,
+        .setItems(labels.toArray(new String[0]),
             (d, i) -> {
-              switch (i) {
-                case 0:
-                  info("Довідка", lab.help());
-                  break;
-                case 1:
+              String action = labels.get(i);
+              if (action.equals("Довідка"))
+                info("Довідка", lab.help());
+              else if (action.equals("Показати"))
+                displayOptions();
+              else if (action.equals("Мета досліду"))
+                info("Мета досліду",
+                    activePreset == null
+                        ? "Вільний дослід: додайте об’єкт із каталогу."
+                        : activePreset.goal + "\n\n" + TextUtils.join("\n", activePreset.steps)
+                            + "\n\n" + activePreset.expected);
+              else if (action.equals("Очистити поле")) {
+                if (!session.scene().objects.isEmpty())
                   new AlertDialog.Builder(getContext())
-                      .setTitle("Показати")
-                      .setMultiChoiceItems(new String[] {"Сітка", "Підписи"},
-                          new boolean[] {field.grid, field.values},
-                          (a, n, b) -> {
-                            if (n == 0)
-                              field.grid = b;
-                            else
-                              field.values = b;
-                            field.invalidate();
+                      .setTitle("Очистити поле?")
+                      .setMessage("Усі об’єкти буде видалено. Дію можна скасувати.")
+                      .setNegativeButton("Скасувати", null)
+                      .setPositiveButton("Очистити",
+                          (a, b) -> {
+                            pause();
+                            edit(Commands.clear());
+                            resetPlots();
                           })
-                      .setPositiveButton("Готово", null)
                       .show();
-                  break;
-                case 2:
-                  info("Мета досліду",
-                      activePreset == null
-                          ? "Вільний дослід: додайте об’єкт із каталогу."
-                          : activePreset.goal + "\n\n" + TextUtils.join("\n", activePreset.steps)
-                              + "\n\n" + activePreset.expected);
-                  break;
-                case 3:
-                  if (!session.scene().objects.isEmpty())
-                    new AlertDialog.Builder(getContext())
-                        .setTitle("Очистити поле?")
-                        .setMessage("Усі об’єкти буде видалено. Дію можна скасувати.")
-                        .setNegativeButton("Скасувати", null)
-                        .setPositiveButton("Очистити", (a, b) -> edit(Commands.clear()))
-                        .show();
-                  break;
-                case 4:
-                  save();
-                  break;
-                case 5:
-                  load();
-                  break;
+              } else if (action.equals("Зберегти сцену"))
+                save();
+              else if (action.equals("Завантажити сцену"))
+                load();
+              else if (action.equals("Крок")) {
+                pause();
+                try {
+                  session.step(FixedStepClock.DT);
+                  simulationTime += FixedStepClock.DT;
+                  recordPlots();
+                  field.invalidate();
+                  refreshReadings();
+                } catch (RuntimeException e) {
+                  error(e.getMessage());
+                }
+              } else if (action.equals("Швидкість відтворення"))
+                new AlertDialog.Builder(getContext())
+                    .setTitle(action)
+                    .setSingleChoiceItems(new String[] {"0,25×", "1×", "2×"},
+                        speed == .25     ? 0
+                            : speed == 1 ? 1
+                                         : 2,
+                        (a, n) -> {
+                          speed = new double[] {.25, 1, 2}[n];
+                          a.dismiss();
+                        })
+                    .setNegativeButton("Закрити", null)
+                    .show();
+              else if (action.equals("Графіки")) {
+                closePanel();
+                graphPanel.setVisibility(VISIBLE);
+                bindPlot();
               }
             })
         .show();
   }
+  private void displayOptions() {
+    List<DisplayOption> module = ui.displayOptions();
+    String[] labels = new String[module.size() + 2];
+    boolean[] enabled = new boolean[labels.length];
+    labels[0] = "Сітка";
+    labels[1] = "Значення / підписи";
+    enabled[0] = field.grid;
+    enabled[1] = field.values;
+    for (int i = 0; i < module.size(); i++) {
+      DisplayOption option = module.get(i);
+      labels[i + 2] = option.label;
+      enabled[i + 2] = displayValues.get(option.id);
+    }
+    new AlertDialog.Builder(getContext())
+        .setTitle("Показати")
+        .setMultiChoiceItems(labels, enabled,
+            (a, n, b) -> {
+              if (n == 0)
+                field.grid = b;
+              else if (n == 1)
+                field.values = b;
+              else {
+                String id = module.get(n - 2).id;
+                displayValues.put(id, b);
+                ui.setDisplayOption(id, b);
+              }
+              field.invalidate();
+            })
+        .setPositiveButton("Готово", null)
+        .show();
+  }
+  private void resetPlots() {
+    simulationTime = 0;
+    lastPlotTime = -1;
+    for (PlotBuffer buffer : plotBuffers.values()) buffer.clear();
+    if (plotView != null)
+      plotView.update();
+  }
+  private void recordPlots() {
+    if (simulationTime - lastPlotTime < 1.0 / 30 && lastPlotTime >= 0)
+      return;
+    lastPlotTime = simulationTime;
+    String object = plotObject;
+    boolean found = false;
+    for (SceneObject o : session.scene().objects)
+      if (o.id.equals(object))
+        found = true;
+    if (!found)
+      object = session.scene().objects.isEmpty() ? null : session.scene().objects.get(0).id;
+    for (PlotSpec plot : plotSpecs) {
+      double value;
+      try {
+        value = ui.plotValue(session, plot.id, object);
+      } catch (RuntimeException ignored) {
+        value = Double.NaN;
+      }
+      double x;
+      try {
+        x = ui.plotXValue(session, plot.id, object, simulationTime);
+      } catch (RuntimeException ignored) {
+        x = Double.NaN;
+      }
+      plotBuffers.get(plot.id).append(x, value);
+    }
+    if (plotView != null && graphPanel.getVisibility() == VISIBLE)
+      plotView.update();
+  }
+  private void choosePlot() {
+    String[] labels = new String[plotSpecs.size()];
+    for (int i = 0; i < labels.length; i++) labels[i] = plotSpecs.get(i).title;
+    new AlertDialog.Builder(getContext())
+        .setTitle("Графіки")
+        .setItems(labels,
+            (d, i) -> {
+              selectedPlot = i;
+              bindPlot();
+            })
+        .show();
+  }
+  private void bindPlot() {
+    if (plotView == null || plotSpecs.isEmpty())
+      return;
+    PlotSpec spec = plotSpecs.get(selectedPlot);
+    graphSelection.setText(spec.title);
+    plotView.bind(spec, plotBuffers.get(spec.id));
+  }
   private SharedPreferences storage() {
     return getContext().getSharedPreferences("physics-scenes", 0);
   }
+  private String scenePrefix() {
+    return lab.id() + ".scene.";
+  }
+  private Map<String, String> savedScenes() {
+    Map<String, String> result = new TreeMap<>();
+    for (String key : storage().getAll().keySet())
+      if (key.startsWith(scenePrefix())) {
+        String id = key.substring(scenePrefix().length());
+        result.put(storage().getString(lab.id() + ".name." + id, "Дослід"), key);
+      }
+    if (storage().contains(lab.id()))
+      result.put("Збережена сцена (0.10)", lab.id());
+    return result;
+  }
   private void save() {
+    EditText name = new EditText(getContext());
+    name.setSingleLine(true);
+    name.setTextSize(16);
+    name.setFilters(new InputFilter[] {new InputFilter.LengthFilter(60)});
+    name.setText(activePreset == null ? "Мій дослід" : activePreset.title);
+    name.selectAll();
+    AlertDialog dialog = new AlertDialog.Builder(getContext())
+                             .setTitle("Назва сцени")
+                             .setView(name)
+                             .setNegativeButton("Скасувати", null)
+                             .setPositiveButton("Зберегти", null)
+                             .create();
+    dialog.setOnShowListener(
+        d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+          String label = name.getText().toString().trim();
+          if (label.isEmpty()) {
+            name.setError("Введіть назву");
+            return;
+          }
+          Map<String, String> scenes = savedScenes();
+          String existing = scenes.get(label);
+          if (existing != null) {
+            new AlertDialog.Builder(getContext())
+                .setTitle("Замінити збережену сцену?")
+                .setMessage(label)
+                .setNegativeButton("Скасувати", null)
+                .setPositiveButton("Замінити",
+                    (a, b) -> {
+                      writeScene(label, existing);
+                      dialog.dismiss();
+                    })
+                .show();
+          } else if (scenes.size() >= 30)
+            name.setError("Збережено вже 30 сцен. Видаліть непотрібну.");
+          else {
+            writeScene(label, null);
+            dialog.dismiss();
+          }
+        }));
+    dialog.show();
+  }
+  private void writeScene(String name, String existing) {
     try {
-      String encoded = SceneJson.encode(lab.id(), session.snapshot());
-      storage().edit().putString(lab.id(), encoded).apply();
+      String id = existing != null && existing.startsWith(scenePrefix())
+          ? existing.substring(scenePrefix().length())
+          : UUID.randomUUID().toString();
+      storage()
+          .edit()
+          .putString(scenePrefix() + id, SceneJson.encode(lab.id(), session.snapshot()))
+          .putString(lab.id() + ".name." + id, name)
+          .apply();
       error("Сцену збережено на цьому пристрої");
-    } catch (Exception ex) {
+    } catch (Exception e) {
       error("Не вдалося зберегти сцену");
     }
   }
   private void load() {
-    String saved = storage().getString(lab.id(), null);
-    if (saved == null) {
-      error("Збереженої сцени ще немає");
+    Map<String, String> scenes = savedScenes();
+    if (scenes.isEmpty()) {
+      error("Збережених сцен ще немає");
       return;
     }
+    String[] names = scenes.keySet().toArray(new String[0]);
     new AlertDialog.Builder(getContext())
-        .setTitle("Завантажити збережену сцену?")
-        .setMessage("Поточний дослід буде замінено.")
-        .setNegativeButton("Скасувати", null)
-        .setPositiveButton("Завантажити",
-            (d, w) -> {
-              try {
-                Scene loaded = SceneJson.decode(lab.id(), saved);
-                session.open(loaded);
-                activePreset = null;
-                pause();
-                field.selectedId = null;
-                field.resetCamera();
-                closePanel();
-                changed();
-              } catch (Exception ex) {
-                error("Сцена пошкоджена або несумісна");
-              }
+        .setTitle("Збережені сцени")
+        .setItems(names,
+            (d, i) -> {
+              String name = names[i], key = scenes.get(name);
+              new AlertDialog.Builder(getContext())
+                  .setTitle(name)
+                  .setItems(new String[] {"Відкрити сцену", "Видалити збереження"},
+                      (a, action) -> {
+                        if (action == 0)
+                          new AlertDialog.Builder(getContext())
+                              .setTitle("Завантажити сцену?")
+                              .setMessage("Поточний дослід буде замінено.")
+                              .setNegativeButton("Скасувати", null)
+                              .setPositiveButton("Завантажити",
+                                  (dialog, which) -> {
+                                    try {
+                                      Scene loaded = SceneJson.decode(
+                                          lab.id(), storage().getString(key, null));
+                                      session.open(loaded);
+                                      activePreset = null;
+                                      pause();
+                                      resetPlots();
+                                      field.selectedId = null;
+                                      field.resetCamera();
+                                      closePanel();
+                                      changed();
+                                    } catch (Exception e) {
+                                      error("Сцена пошкоджена або несумісна");
+                                    }
+                                  })
+                              .show();
+                        else
+                          new AlertDialog.Builder(getContext())
+                              .setTitle("Видалити збереження?")
+                              .setMessage(name)
+                              .setNegativeButton("Скасувати", null)
+                              .setPositiveButton("Видалити",
+                                  (dialog, which) -> {
+                                    SharedPreferences.Editor edit = storage().edit().remove(key);
+                                    if (key.startsWith(scenePrefix()))
+                                      edit.remove(lab.id() + ".name."
+                                          + key.substring(scenePrefix().length()));
+                                    edit.apply();
+                                  })
+                              .show();
+                      })
+                  .show();
             })
+        .setNegativeButton("Закрити", null)
         .show();
   }
   private void info(String title, String body) {
