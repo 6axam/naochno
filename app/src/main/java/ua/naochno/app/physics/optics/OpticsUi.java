@@ -65,6 +65,7 @@ public final class OpticsUi implements LabUi {
   }
   private static final class Renderer implements LabRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect visible = new Rect();
     private final Path path = new Path();
     private final DashPathEffect dashed = new DashPathEffect(new float[] {8, 6}, 0);
     boolean rays = true, axis = true, focus = true, virtual = true;
@@ -91,6 +92,7 @@ public final class OpticsUi implements LabUi {
       }
     }
     public void draw(Canvas c, Scene supplied, Projection p, String selected, boolean values) {
+      c.getClipBounds(visible);
       lastSelected = selected;
       Scene scene = preview == null ? supplied : preview;
       refresh(scene);
@@ -242,8 +244,8 @@ public final class OpticsUi implements LabUi {
           paint.setStyle(Paint.Style.FILL);
           paint.setColor(0xff272b39);
           paint.setTextSize(p.dp(14));
-          c.drawText(labels.get(o.id), x + p.dp(10),
-              y + (OpticsLab.isSource(o.typeId) ? p.dp(48) : -p.dp(38)), paint);
+          label(c, labels.get(o.id), x + p.dp(10),
+              y + (OpticsLab.isSource(o.typeId) ? p.dp(48) : -p.dp(38)), p);
         }
       }
       paint.setStyle(Paint.Style.FILL);
@@ -268,9 +270,19 @@ public final class OpticsUi implements LabUi {
             ty - p.dp(8) * (float) Math.sin(angle + .5), paint);
         paint.setPathEffect(null);
         paint.setStyle(Paint.Style.FILL);
-        c.drawText(image.virtual ? "Уявне зображення" : "Реальне зображення",
-            p.x(image.x) + p.dp(8), p.y(image.y) - p.dp(10), paint);
+        label(c, image.virtual ? "Уявне зображення" : "Реальне зображення", p.x(image.x) + p.dp(8),
+            p.y(image.y) - p.dp(10), p);
       }
+    }
+    /** Keep fixed-size captions inside the canvas and above its scale/trash HUD. */
+    private void label(Canvas canvas, String text, float x, float y, Projection p) {
+      if (x < visible.left - p.dp(80) || x > visible.right + p.dp(80) || y < visible.top - p.dp(80)
+          || y > visible.bottom + p.dp(80))
+        return;
+      float left = visible.left + p.dp(12),
+            right = visible.right - p.dp(12) - paint.measureText(text);
+      canvas.drawText(text, Math.max(left, Math.min(right, x)),
+          Math.max(visible.top + p.dp(72), Math.min(visible.bottom - p.dp(84), y)), paint);
     }
     private static int color(double wavelength, int alpha) {
       double nm = wavelength * 1e9;
