@@ -1,6 +1,7 @@
 package ua.naochno.app.physics.nuclear;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class NuclearTest {
   @Test
@@ -63,5 +64,27 @@ public class NuclearTest {
       for (SceneObject o : s.scene().objects)
         for (Measurement m : s.measurements(o.id)) assertTrue(Numbers.finite(m.value));
     }
+  }
+  @Test
+  public void onlyDecayEnsemblesEnableTimeControls() {
+    NuclearLab lab = new NuclearLab();
+    LabSession session = lab.createSession();
+    assertFalse(session.timeDependent());
+    session.open(lab.presets().get(2).scene);
+    assertFalse(session.timeDependent());
+    Scene staticScene = session.snapshot();
+    session.step(.01);
+    assertSame(staticScene, session.scene());
+    session.apply(
+        Commands.add(new SceneObject("sample", "co60", 1, .5, 0, false, NuclearLab.CO.defaults())));
+    assertTrue(session.timeDependent());
+    session.step(.01);
+    assertTrue(NuclearLab.age(session.scene(), session.scene().object("sample")) > 0);
+    session.apply(Commands.remove("sample"));
+    assertFalse(session.timeDependent());
+    session.undo();
+    assertTrue(session.timeDependent());
+    session.reset();
+    assertFalse(session.timeDependent());
   }
 }

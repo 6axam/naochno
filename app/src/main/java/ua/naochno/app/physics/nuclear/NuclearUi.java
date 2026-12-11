@@ -46,15 +46,15 @@ public final class NuclearUi implements LabUi {
     text.setTextSize(14);
     if (o.typeId.equals("shield"))
       text.setText("Якісна довідка, не розрахунок дози:\nα — зупиняється папером; β — "
-                   + "послаблюється тонким металом; γ — потребує значно більшого екранування. "
-                   + "Геометрія, енергія й товщина тут не моделюються; екран не змінює розпади.");
+          + "послаблюється тонким металом; γ — потребує значно більшого екранування. "
+          + "Геометрія, енергія й товщина тут не моделюються; екран не змінює розпади.");
     else if (o.typeId.equals("nucleus"))
       text.setText("α: (Z,A) → (Z−2,A−4) + (2,4)\nβ⁻: (Z,A) → (Z+1,A) + e⁻ + антинейтрино\nγ: Z,A "
-                   + "сталі; змінюється енергія\nЦе баланс, а не прогноз каналу розпаду.");
+          + "сталі; змінюється енергія\nЦе баланс, а не прогноз каналу розпаду.");
     else
       text.setText("p=1−exp(−λΔt), λ=ln2/T½\nN̄=N₀exp(−λt), A=λN\nВибірка випадкова; seed відтворює "
-                   + "вибірку. Графіки мають час показу на осі x; фізичний час наведено у показах. "
-                   + "T½: IAEA SSG-26 (2012), Appendix II.");
+          + "вибірку. Графіки мають час показу на осі x; фізичний час наведено у показах. "
+          + "T½: IAEA SSG-26 (2012), Appendix II.");
     return text;
   }
   private static final class Renderer implements LabRenderer {
@@ -75,9 +75,21 @@ public final class NuclearUi implements LabUi {
                 survivors = (int) Math.round(points * NuclearLab.alive(s, o) / (double) initial);
             paint.setStyle(Paint.Style.FILL);
             for (int j = 0; j < points; j++) {
-              paint.setColor(j < survivors ? 0xff5a7eb5 : 0xffd4d8de);
-              c.drawCircle(x - p.dp(40) + (j % 10) * p.dp(9), y - p.dp(40) + (j / 10) * p.dp(9),
-                  p.dp(3), paint);
+              float markerX = x - p.dp(40) + (j % 10) * p.dp(9),
+                    markerY = y - p.dp(40) + (j / 10) * p.dp(9);
+              if (j < survivors) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xff5a7eb5);
+                c.drawCircle(markerX, markerY, p.dp(3), paint);
+              } else {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(p.dp(1.5f));
+                paint.setColor(0xff777d8f);
+                c.drawLine(markerX - p.dp(3), markerY - p.dp(3), markerX + p.dp(3),
+                    markerY + p.dp(3), paint);
+                c.drawLine(markerX - p.dp(3), markerY + p.dp(3), markerX + p.dp(3),
+                    markerY - p.dp(3), paint);
+              }
             }
           }
         } else if (o.typeId.equals("counter")) {
@@ -130,8 +142,7 @@ public final class NuclearUi implements LabUi {
       paint.setStyle(Paint.Style.FILL);
       paint.setTextSize(p.dp(14));
       paint.setColor(0xff777d8f);
-      c.drawText(
-          "Сині точки — залишились; сірі — розпались · масштабовано", p.x(.05), p.y(1.65), paint);
+      c.drawText("● — залишились; × — розпались · масштабовано", p.x(.05), p.y(1.65), paint);
     }
     public String hitTest(Scene s, Projection p, float x, float y) {
       for (int i = s.objects.size() - 1; i >= 0; i--) {
