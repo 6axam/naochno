@@ -6,6 +6,51 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class MechanicsTest {
   @Test
+  public void fastSmallDiscsCannotTunnelAndTransferElasticVelocity() {
+    MechanicsSolver.Body a = new MechanicsSolver.Body("a", 0, 0, 1, .03),
+                         b = new MechanicsSolver.Body("b", .25, 0, 1, .03);
+    a.vx = 100;
+    a.restitution = b.restitution = 1;
+    MechanicsSolver.step(
+        Arrays.asList(a, b), Collections.emptyList(), Collections.emptyList(), 1.0 / 120);
+    assertEquals(0, a.vx, 1e-8);
+    assertEquals(100, b.vx, 1e-8);
+    assertTrue(a.x < b.x);
+    assertEquals(5000, a.kinetic() + b.kinetic(), 1e-6);
+  }
+  @Test
+  public void unsafeExtremeMotionRejectsBeforeAdvancingBodies() {
+    MechanicsSolver.Body a = new MechanicsSolver.Body("a", 0, 0, 1, .03),
+                         b = new MechanicsSolver.Body("b", .25, 0, 1, .03);
+    a.vx = 1e6;
+    try {
+      MechanicsSolver.step(
+          Arrays.asList(a, b), Collections.emptyList(), Collections.emptyList(), 1.0 / 120);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      assertTrue(expected.getMessage().contains("безпечного кроку"));
+    }
+    assertEquals(0, a.x, 0);
+    assertEquals(.25, b.x, 0);
+    assertEquals(1e6, a.vx, 0);
+  }
+  @Test
+  public void unsafeSpringAccelerationAlsoUsesResourceGuard() {
+    MechanicsSolver.Body a = new MechanicsSolver.Body("a", 0, 0, 1, .03),
+                         b = new MechanicsSolver.Body("b", .25, 0, 1, .03);
+    List<MechanicsSolver.Spring> spring =
+        Collections.singletonList(new MechanicsSolver.Spring("a", 1, 0, 1e12, .1, 0));
+    try {
+      MechanicsSolver.step(Arrays.asList(a, b), Collections.emptyList(), spring, 1.0 / 120);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      assertTrue(expected.getMessage().contains("безпечного кроку"));
+    }
+    assertEquals(0, a.x, 0);
+    assertEquals(0, a.vx, 0);
+    assertEquals(.25, b.x, 0);
+  }
+  @Test
   public void restingContactAppliesCoulombFrictionOncePerPhysicalStep() {
     MechanicsSolver.Body body = new MechanicsSolver.Body("body", .5, .9, 1, .1);
     body.g = 9.81;
