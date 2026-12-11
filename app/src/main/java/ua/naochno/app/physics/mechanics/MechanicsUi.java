@@ -271,6 +271,8 @@ public final class MechanicsUi implements LabUi {
                 path.lineTo(x + dx * q + (len > 0 ? -dy / len * offset : 0),
                     y + dy * q + (len > 0 ? dx / len * offset : 0));
               }
+              paint.setColor(selectedLink(selected, link.id) ? 0xff272b39 : 0xff5a7eb5);
+              paint.setStrokeWidth(p.dp(selectedLink(selected, link.id) ? 4 : 2));
               c.drawPath(path, paint);
             }
           }
@@ -292,6 +294,10 @@ public final class MechanicsUi implements LabUi {
       if (preview)
         arrow(c, p, sx, sy, ex - sx, ey - sy, 0xffae9153, "→");
     }
+    private static boolean selectedLink(String selected, String id) {
+      return selected != null && selected.length() == 12 + id.length()
+          && selected.startsWith("@connection:") && selected.regionMatches(12, id, 0, id.length());
+    }
     public String hitTest(Scene scene, Projection p, float x, float y) {
       for (int i = scene.objects.size() - 1; i >= 0; i--) {
         SceneObject o = scene.objects.get(i);
@@ -311,6 +317,15 @@ public final class MechanicsUi implements LabUi {
               && Math.abs(normal) < p.dp(24) / p.pixelsPerMetre())
             return o.id;
         }
+      }
+      return null;
+    }
+    public String hitConnection(Scene scene, Projection p, float x, float y) {
+      for (int i = scene.connections.size() - 1; i >= 0; i--) {
+        Scene.Connection c = scene.connections.get(i);
+        SceneObject a = scene.object(c.fromId), b = scene.object(c.toId);
+        if (LinkGeometry.springHit(x, y, p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), p.dp(7), p.dp(24)))
+          return c.id;
       }
       return null;
     }
