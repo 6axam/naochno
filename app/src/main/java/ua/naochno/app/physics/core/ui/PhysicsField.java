@@ -50,8 +50,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     zoom =
         new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
           public boolean onScaleBegin(ScaleGestureDetector detector) {
-            cancelTool();
-            cancelPreview();
+            cancelAllTools();
             multiple = true;
             return true;
           }
@@ -63,6 +62,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
             return true;
           }
         });
+    zoom.setQuickScaleEnabled(false);
     updateScale();
   }
   public float dp(float n) {
@@ -71,11 +71,15 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   public float pixelsPerMetre() {
     return (float) (dp(220) * viewport.getScale() / metresPerUnit);
   }
+  private float cameraPixels(double metres) {
+    double pixels = metres / metresPerUnit * dp(220);
+    return (float) Math.max(-1e7, Math.min(1e7, pixels));
+  }
   public float x(double m) {
-    return viewport.worldToScreenX((float) (m / metresPerUnit) * dp(220));
+    return viewport.worldToScreenX(cameraPixels(m));
   }
   public float y(double m) {
-    return viewport.worldToScreenY((float) (m / metresPerUnit) * dp(220));
+    return viewport.worldToScreenY(cameraPixels(m));
   }
   public double worldX(float x) {
     return viewport.screenToWorldX(x) / dp(220) * metresPerUnit;
@@ -114,7 +118,14 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     metresPerUnit = value;
     updateScale();
   }
+  void cancelAllTools() {
+    cancelTool();
+    for (LabTool tool : moduleTools) tool.cancel();
+    cancelPreview();
+    invalidate();
+  }
   void resetCamera() {
+    cancelAllTools();
     viewport.reset();
     updateScale();
     invalidate();
@@ -192,6 +203,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   @Override
   public boolean onGenericMotionEvent(MotionEvent event) {
     if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+      cancelAllTools();
       viewport.zoomAround((float) Math.pow(1.12, event.getAxisValue(MotionEvent.AXIS_VSCROLL)),
           event.getX(), event.getY());
       updateScale();
@@ -240,8 +252,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           invalidate();
           return true;
         case MotionEvent.ACTION_POINTER_DOWN:
-          cancelTool();
-          cancelPreview();
+          cancelAllTools();
           multiple = true;
           invalidate();
           return true;
@@ -307,8 +318,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
         case MotionEvent.ACTION_CANCEL:
           if (!multiple)
             viewport.panBy(panStartX - viewport.getPanX(), panStartY - viewport.getPanY());
-          cancelTool();
-          cancelPreview();
+          cancelAllTools();
           multiple = false;
           invalidate();
           return true;
@@ -326,8 +336,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   @Override
   protected void onDetachedFromWindow() {
-    cancelTool();
-    cancelPreview();
+    cancelAllTools();
     super.onDetachedFromWindow();
   }
   @Override

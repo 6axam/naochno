@@ -43,4 +43,15 @@ public class WorkspaceServicesTest {
     assertEquals(2.1e10, next.object("copy").y, 0);
     assertEquals(1.5e11, scene.object("planet").x, 0);
   }
+  @Test
+  public void rejectsFiniteButUnrenderableExtremeTransforms() {
+    try {
+      new SceneObject("bad", "source", 1e308, 0, 0, false, Collections.emptyMap());
+      fail();
+    } catch (IllegalArgumentException expected) {
+    }
+    SceneObject astronomical =
+        new SceneObject("orbit", "body", 1e13, -1e13, 0, false, Collections.emptyMap());
+    assertEquals(1e13, astronomical.x, 0);
+  }
 }

@@ -19,6 +19,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final LabUi ui;
   private final List<LabTool> moduleTools;
   private final List<TextView> readings = new ArrayList<>();
+  private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
   private long lastReading;
   private final LabSession session;
   private final Map<String, Units.Unit> chosenUnits = new HashMap<>();
@@ -109,8 +110,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       clock.running(!clock.running());
       playState();
     });
-    if (session.timeDependent())
-      header.addView(play, new LinearLayout.LayoutParams(-2, dp(48)));
+    header.addView(play, new LinearLayout.LayoutParams(-2, dp(48)));
+    play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
     addButton(header, "Скинути", () -> {
       pause();
       session.reset();
@@ -130,11 +131,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     TextView select = button("Вибір", () -> field.tool = LabTool.SELECT),
              pan = button("Переміщення", () -> field.tool = LabTool.PAN);
     select.setOnClickListener(v -> {
+      field.cancelAllTools();
       field.tool = LabTool.SELECT;
       select.setTextColor(ACCENT);
       pan.setTextColor(MUTED);
     });
     pan.setOnClickListener(v -> {
+      field.cancelAllTools();
       field.tool = LabTool.PAN;
       pan.setTextColor(ACCENT);
       select.setTextColor(MUTED);
@@ -143,12 +146,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tools.addView(select);
     tools.addView(pan);
     undo = button("↶", () -> {
+      field.cancelAllTools();
       session.undo();
       changed();
     });
     undo.setContentDescription("Скасувати");
     tools.addView(undo);
     redo = button("↷", () -> {
+      field.cancelAllTools();
       session.redo();
       changed();
     });
@@ -156,6 +161,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tools.addView(redo);
     for (LabTool tool : moduleTools)
       tools.addView(button(tool.label(), () -> {
+        field.cancelAllTools();
         field.tool = tool;
         select.setTextColor(MUTED);
         pan.setTextColor(MUTED);
@@ -451,6 +457,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       showInspector();
   }
   public void changed() {
+    play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
     if (clock.running())
       pause();
     field.changed();
@@ -482,6 +489,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void showInspector() {
     inspectorBody.removeAllViews();
     readings.clear();
+    propertyValues.clear();
     if (field.selectedId == null)
       return;
     if (field.selectedId.startsWith("@connection:")) {
@@ -530,16 +538,20 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       unitLabel.setGravity(Gravity.CENTER_VERTICAL);
       inspectorBody.addView(unitLabel);
       LinearLayout controls = row();
-      TextView minus = button(
-          "−", () -> edit(Commands.property(o.id, p, Math.max(p.min, o.number(p.id) - p.step))));
+      TextView minus = button("−", () -> adjustProperty(o.id, p, -p.step));
+      minus.setTag("decrement:" + p.id);
+      minus.setContentDescription("Зменшити " + p.labelUk);
       minus.setEnabled(!o.locked && p.editable);
       controls.addView(minus);
       TextView value =
           button(format(unitFor(o, p).fromSI(o.number(p.id))), () -> numberDialog(o, p));
+      value.setTag("property:" + p.id);
+      propertyValues.put(p.id, value);
       value.setEnabled(!o.locked && p.editable);
       controls.addView(value, new LinearLayout.LayoutParams(0, dp(48), 1));
-      TextView plus = button(
-          "+", () -> edit(Commands.property(o.id, p, Math.min(p.max, o.number(p.id) + p.step))));
+      TextView plus = button("+", () -> adjustProperty(o.id, p, p.step));
+      plus.setTag("increment:" + p.id);
+      plus.setContentDescription("Збільшити " + p.labelUk);
       plus.setEnabled(!o.locked && p.editable);
       controls.addView(plus);
       inspectorBody.addView(controls);
@@ -560,7 +572,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (spec.capabilities.contains(ObjectSpec.Capability.ROTATE)) {
       TextView rotate =
           button("Повернути на " + format(Math.toDegrees(ui.rotationStepRadians())) + "°",
-              () -> edit(Commands.move(o.id, o.x, o.y, o.angle + ui.rotationStepRadians())));
+              () -> rotateObject(o.id));
       rotate.setEnabled(!o.locked);
       inspectorBody.addView(rotate);
     }
@@ -591,6 +603,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (inspector.getVisibility() != VISIBLE || field.selectedId == null
         || field.selectedId.startsWith("@connection:"))
       return;
+    SceneObject current = session.scene().object(field.selectedId);
+    for (Map.Entry<String, TextView> entry : propertyValues.entrySet()) {
+      PropertySpec property = spec(current.typeId).property(entry.getKey());
+      entry.getValue().setText(
+          format(unitFor(current, property).fromSI(current.number(property.id))));
+    }
     List<Measurement> values = session.measurements(field.selectedId);
     if (values.size() != readings.size()) {
       showInspector();
@@ -599,6 +617,25 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     for (int i = 0; i < values.size(); i++) {
       Measurement m = values.get(i);
       readings.get(i).setText(m.label + " = " + format(m.value) + " " + m.unit);
+    }
+  }
+  private void adjustProperty(String id, PropertySpec property, double delta) {
+    editing();
+    try {
+      SceneObject current = session.scene().object(id);
+      edit(Commands.property(id, property,
+          Math.max(property.min, Math.min(property.max, current.number(property.id) + delta))));
+    } catch (IllegalArgumentException error) {
+      error(error.getMessage());
+    }
+  }
+  private void rotateObject(String id) {
+    editing();
+    try {
+      SceneObject current = session.scene().object(id);
+      edit(Commands.move(id, current.x, current.y, current.angle + ui.rotationStepRadians()));
+    } catch (IllegalArgumentException error) {
+      error(error.getMessage());
     }
   }
   private Units.Unit unitFor(SceneObject object, PropertySpec property) {
@@ -624,7 +661,9 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       return String.format(Locale.ROOT, "%.3g", value);
     return String.format(Locale.ROOT, "%.3f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
   }
-  private void numberDialog(SceneObject o, PropertySpec p) {
+  private void numberDialog(SceneObject selected, PropertySpec p) {
+    editing();
+    SceneObject o = session.scene().object(selected.id);
     EditText input = new EditText(getContext());
     input.setSingleLine(true);
     input.setText(format(unitFor(o, p).fromSI(o.number(p.id))));
