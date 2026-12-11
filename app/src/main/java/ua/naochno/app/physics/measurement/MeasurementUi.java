@@ -237,13 +237,14 @@ public final class MeasurementUi implements LabUi {
                 height / 2 - p.dp(2), paint);
           } else {
             path.reset();
-            path.moveTo(-length / 2, 0);
-            path.lineTo(-length * .3f, -height / 2);
-            path.lineTo(length * .1f, -height * .35f);
-            path.lineTo(length * .45f, -height * .4f);
-            path.lineTo(length / 2, height * .2f);
-            path.lineTo(0, height / 2);
-            path.lineTo(-length * .4f, height * .3f);
+            for (int vertex = 0; vertex < MeasurementModel.IRREGULAR_VERTICES; vertex++) {
+              float vx = (float) (MeasurementModel.irregularX(vertex) * length),
+                    vy = (float) (MeasurementModel.irregularY(vertex) * height);
+              if (vertex == 0)
+                path.moveTo(vx, vy);
+              else
+                path.lineTo(vx, vy);
+            }
             path.close();
             c.drawPath(path, paint);
           }
@@ -347,10 +348,10 @@ public final class MeasurementUi implements LabUi {
               && y <= p.y(o.y) + p.dp(18))
             return o.id;
         } else if (MeasurementModel.sample(o)) {
-          if (Math.abs(x - p.x(o.x))
-                  < Math.max(p.dp(24), MeasurementModel.length(o) * p.pixelsPerMetre() / 2)
-              && Math.abs(y - p.y(o.y))
-                  < Math.max(p.dp(24), MeasurementModel.height(o) * p.pixelsPerMetre() / 2))
+          MeasurementModel.Bounds bounds = MeasurementModel.bounds(o);
+          float padding = p.dp(12);
+          if (x >= p.x(bounds.minX) - padding && x <= p.x(bounds.maxX) + padding
+              && y >= p.y(bounds.minY) - padding && y <= p.y(bounds.maxY) + padding)
             return o.id;
         } else if (Math.hypot(x - p.x(o.x), y - p.y(o.y)) < p.dp(45))
           return o.id;
