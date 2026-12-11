@@ -6,6 +6,66 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class FluidsTest {
   @Test
+  public void communicatingVesselsIncludeImmersionAndRebalanceAfterBodyMotion() {
+    FluidsLab lab = new FluidsLab();
+    LabSession session = lab.createSession();
+    Scene initial =
+        lab.presets().get(2).scene.add(FluidsLab.object("wood", "body", .45, 1.0, "mass", .5));
+    session.open(initial);
+    double total =
+        initial.object("left").number("volume") + initial.object("right").number("volume");
+    session.step(1.0 / 120);
+    assertEquals(.74, FluidsLab.level(session.scene(), session.scene().object("left")), 1e-10);
+    assertEquals(.74, FluidsLab.level(session.scene(), session.scene().object("right")), 1e-10);
+    session.apply(Commands.property("body", FluidsLab.spec("wood").property("released"), true));
+    for (int i = 0; i < 120; i++) {
+      session.step(1.0 / 120);
+      Scene scene = session.scene();
+      assertEquals(FluidsLab.level(scene, scene.object("left")),
+          FluidsLab.level(scene, scene.object("right")), 1e-10);
+      assertEquals(total,
+          scene.object("left").number("volume") + scene.object("right").number("volume"), 1e-12);
+    }
+    assertTrue(session.scene().object("body").y < initial.object("body").y);
+  }
+  @Test
+  public void zeroGravityPreservesIndividualConnectedVesselVolumes() {
+    FluidsLab lab = new FluidsLab();
+    Scene initial = lab.presets().get(2).scene;
+    initial = initial.replace(initial.object("left").property("g", 0.0))
+                  .replace(initial.object("right").property("g", 0.0));
+    LabSession session = lab.createSession();
+    session.open(initial);
+    session.step(1.0 / 120);
+    assertEquals(initial.object("left").number("volume"),
+        session.scene().object("left").number("volume"), 0);
+    assertEquals(initial.object("right").number("volume"),
+        session.scene().object("right").number("volume"), 0);
+    assertTrue(session.diagnostics().get(0).contains("g=0"));
+    double[] pure = Hydrostatics.communicate(Arrays.asList(
+        FluidsLab.tank(initial.object("left")), FluidsLab.tank(initial.object("right"))));
+    assertEquals(.035, pure[0], 0);
+    assertEquals(.01, pure[1], 0);
+  }
+  @Test
+  public void heterogeneousConnectedGravityAndExternalPressureEditsRejectAtomically() {
+    FluidsLab lab = new FluidsLab();
+    LabSession session = lab.createSession();
+    session.open(lab.presets().get(2).scene);
+    Scene before = session.snapshot();
+    for (String property : Arrays.asList("g", "p0")) {
+      try {
+        session.apply(Commands.property("left", FluidsLab.spec("tank").property(property),
+            property.equals("g") ? 10.0 : 100000.0));
+        fail(property);
+      } catch (IllegalArgumentException expected) {
+        assertTrue(expected.getMessage().contains("g"));
+      }
+      assertSame(before, session.scene());
+      assertFalse(session.canUndo());
+    }
+  }
+  @Test
   public void zeroGravityDoesNotArtificiallyFloatReleasedBody() {
     FluidsLab lab = new FluidsLab();
     LabSession session = lab.createSession();
