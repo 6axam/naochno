@@ -11,7 +11,7 @@ public final class SceneObject {
   public SceneObject(String id, String typeId, double x, double y, double angle, boolean locked,
       Map<String, Object> properties) {
     if (id == null || id.isEmpty() || typeId == null || typeId.isEmpty() || !Numbers.finite(x)
-        || !Numbers.finite(y) || !Numbers.finite(angle))
+        || !Numbers.finite(y) || !Numbers.finite(angle) || Math.abs(x) > 1e20 || Math.abs(y) > 1e20)
       throw new IllegalArgumentException("Invalid object transform");
     this.id = id;
     this.typeId = typeId;

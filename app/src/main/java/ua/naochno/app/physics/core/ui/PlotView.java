@@ -10,6 +10,7 @@ final class PlotView extends View {
   private final float density;
   private PlotSpec spec;
   private PlotBuffer data;
+  private String yAxis = "";
   private String lowX = "0", highX = "1", lowY = "0", highY = "1";
   PlotView(Context context) {
     super(context);
@@ -18,6 +19,9 @@ final class PlotView extends View {
   }
   void bind(PlotSpec spec, PlotBuffer data) {
     this.spec = spec;
+    yAxis = spec.unit.isEmpty() || spec.yLabel.contains(spec.unit)
+        ? spec.yLabel
+        : spec.yLabel + " · " + spec.unit;
     this.data = data;
     update();
   }
@@ -43,7 +47,7 @@ final class PlotView extends View {
     paint.setColor(0xff272b39);
     paint.setTextSize(dp(14));
     paint.setStyle(Paint.Style.FILL);
-    canvas.drawText(spec.yLabel + " · " + spec.unit, dp(8), dp(24), paint);
+    canvas.drawText(yAxis, dp(8), dp(24), paint);
     canvas.drawText(
         spec.xLabel, Math.max(l, r - paint.measureText(spec.xLabel)), getHeight() - dp(10), paint);
     canvas.drawText(lowX, l, bottom + dp(24), paint);
@@ -62,7 +66,7 @@ final class PlotView extends View {
     canvas.drawLine(l, bottom, r, bottom, paint);
     if (data.size() < 2) {
       paint.setStyle(Paint.Style.FILL);
-      canvas.drawText("Пуск або крок — початок запису", l + dp(4), top + dp(40), paint);
+      canvas.drawText("Змініть параметри або запустіть дослід", l + dp(4), top + dp(40), paint);
       return;
     }
     path.reset();

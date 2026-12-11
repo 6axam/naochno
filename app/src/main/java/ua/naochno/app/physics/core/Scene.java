@@ -44,9 +44,11 @@ public final class Scene {
     return new Scene(Collections.emptyList(), Collections.emptyList(), Collections.emptyMap());
   }
   public SceneObject object(String id) {
-    for (SceneObject object : objects)
+    for (int index = 0; index < objects.size(); index++) {
+      SceneObject object = objects.get(index);
       if (object.id.equals(id))
         return object;
+    }
     throw new IllegalArgumentException("Об’єкт не знайдено");
   }
   public Scene replace(SceneObject value) {
