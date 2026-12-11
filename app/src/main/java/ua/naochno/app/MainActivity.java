@@ -55,6 +55,7 @@ public final class MainActivity extends Activity {
     private PhysicsWorkspace physicsWorkspace;
     private String physicsLabId="spring-measurement";
     private boolean physicsFromTopic;
+    private int physicsTopicIndex;
     private boolean compact(){return getResources().getConfiguration().screenHeightDp < 500;}
     private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
 
@@ -65,15 +66,15 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=26)systemUi|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(systemUi);
         if(saved!=null){try{screen=Screen.valueOf(saved.getString("screen", "HOME"));subject=Curriculum.Subject.valueOf(saved.getString("subject", "CHEMISTRY"));grade=saved.getInt("grade",7);}catch(IllegalArgumentException ignored){screen=Screen.HOME;}}
-        if(saved!=null){physicsLabId=saved.getString("physicsLab","spring-measurement");physicsFromTopic=saved.getBoolean("physicsFromTopic",false);}
+        if(saved!=null){physicsLabId=saved.getString("physicsLab","spring-measurement");physicsFromTopic=saved.getBoolean("physicsFromTopic",false);physicsTopicIndex=saved.getInt("physicsTopicIndex",0);}
         updater=new AppUpdater(this);render();
         if(saved!=null&&screen==Screen.PHYSICS_LAB&&physicsWorkspace!=null)physicsWorkspace.restoreState(saved.getBundle("physicsState"));
         new android.os.Handler().postDelayed(()->{if(!isFinishing())updater.check(false);},2000);
     }
     @Override protected void onResume(){super.onResume();if(updater!=null)updater.onResume();}
     @Override protected void onPause(){if(physicsWorkspace!=null)physicsWorkspace.pause();super.onPause();}
-    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("screen",screen.name());out.putString("subject",subject.name());out.putInt("grade",grade);out.putString("physicsLab",physicsLabId);out.putBoolean("physicsFromTopic",physicsFromTopic);if(screen==Screen.PHYSICS_LAB&&physicsWorkspace!=null)out.putBundle("physicsState",physicsWorkspace.saveState());}
-    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.PHYSICS_LAB){if(physicsWorkspace!=null&&physicsWorkspace.closePanel())return;screen=physicsFromTopic?Screen.TOPICS:Screen.PHYSICS_CATALOG;render();}else if(screen==Screen.PHYSICS_CATALOG){screen=Screen.SANDBOX;render();}else if(screen==Screen.CHEMISTRY_SANDBOX){if(chemistrySandbox!=null&&chemistrySandbox.closePanel())return;screen=Screen.SANDBOX;render();}else if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
+    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("screen",screen.name());out.putString("subject",subject.name());out.putInt("grade",grade);out.putString("physicsLab",physicsLabId);out.putBoolean("physicsFromTopic",physicsFromTopic);out.putInt("physicsTopicIndex",physicsTopicIndex);if(screen==Screen.PHYSICS_LAB&&physicsWorkspace!=null)out.putBundle("physicsState",physicsWorkspace.saveState());}
+    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.PHYSICS_LAB){if(physicsWorkspace!=null&&physicsWorkspace.closePanel())return;screen=Screen.PHYSICS_CATALOG;render();}else if(screen==Screen.PHYSICS_CATALOG){screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}else if(screen==Screen.CHEMISTRY_SANDBOX){if(chemistrySandbox!=null&&chemistrySandbox.closePanel())return;screen=Screen.SANDBOX;render();}else if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
     private void render(){switch(screen){case GRADES:showGrades();break;case TOPICS:showTopics();break;case SANDBOX:showSandbox();break;case CHEMISTRY_SANDBOX:showChemistrySandbox();break;case PHYSICS_CATALOG:showPhysicsCatalog();break;case PHYSICS_LAB:showPhysicsLab();break;case LESSON:showLesson();break;default:showHome();}}
     private GradientDrawable shape(int color,int radius,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
     private TextView text(String value,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(sp);t.setFontFeatureSettings("kern");t.setTypeface(bold?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);return t;}
@@ -196,7 +197,7 @@ public final class MainActivity extends Activity {
             TextView number=text(String.format(java.util.Locale.ROOT,"%02d",displayNumber),17,accent(subject),true);number.setGravity(Gravity.CENTER);number.setBackground(shape(tint(subject),12,0));line.addView(number,new LinearLayout.LayoutParams(dp(52),dp(52)));
             LinearLayout detail=column();LinearLayout.LayoutParams detailP=new LinearLayout.LayoutParams(0,-2,1);detailP.leftMargin=dp(17);line.addView(detail,detailP);detail.addView(label(itemType.toUpperCase(java.util.Locale.forLanguageTag("uk"))+" "+displayNumber,10,MUTED));gap(detail,5);detail.addView(text(name,17,INK,true));
             TextView next=text("›",26,accent(subject),false);next.setGravity(Gravity.CENTER);line.addView(next,new LinearLayout.LayoutParams(dp(42),dp(52)));
-            touch(line,()->{if(subject==Curriculum.Subject.CHEMISTRY&&grade==7&&index==0){screen=Screen.LESSON;render();}else if(subject==Curriculum.Subject.PHYSICS&&!PhysicsCurriculum.labIds(grade,index).isEmpty()){physicsLabId=PhysicsCurriculum.labIds(grade,index).get(0);physicsFromTopic=true;screen=Screen.PHYSICS_LAB;render();}else Toast.makeText(this,itemType+" "+Curriculum.topicNumber(subject,grade,index)+" буде доступна згодом",Toast.LENGTH_SHORT).show();});c.addView(line,new LinearLayout.LayoutParams(-1,-2));gap(c,10);
+            touch(line,()->{if(subject==Curriculum.Subject.CHEMISTRY&&grade==7&&index==0){screen=Screen.LESSON;render();}else if(subject==Curriculum.Subject.PHYSICS&&!PhysicsCurriculum.labIds(grade,index).isEmpty()){physicsTopicIndex=index;physicsFromTopic=true;screen=Screen.PHYSICS_CATALOG;render();}else Toast.makeText(this,itemType+" "+Curriculum.topicNumber(subject,grade,index)+" буде доступна згодом",Toast.LENGTH_SHORT).show();});c.addView(line,new LinearLayout.LayoutParams(-1,-2));gap(c,10);
         }
         setPage(root);
     }
@@ -204,21 +205,28 @@ public final class MainActivity extends Activity {
     private void showChemistrySandbox(){chemistrySandbox=new ChemistrySandbox(this,()->{screen=Screen.SANDBOX;render();});setPage(chemistrySandbox);}
     private void showPhysicsLab(){
         for(PhysicsLab lab:PhysicsRegistry.labs())if(lab.id().equals(physicsLabId)){
-            physicsWorkspace=new PhysicsWorkspace(this,lab,()->{screen=physicsFromTopic?Screen.TOPICS:Screen.PHYSICS_CATALOG;render();});setPage(physicsWorkspace);return;
+            physicsWorkspace=new PhysicsWorkspace(this,lab,()->{screen=Screen.PHYSICS_CATALOG;render();});setPage(physicsWorkspace);return;
         }
         screen=Screen.PHYSICS_CATALOG;showPhysicsCatalog();
     }
     private void showPhysicsCatalog(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];
-        c.addView(topBar(true,"Фізичні лабораторії",()->{screen=Screen.SANDBOX;render();}));gap(c,16);
-        c.addView(text("Оберіть лабораторію, вільний дослід або готову сцену.",16,MUTED,false));gap(c,16);
+        c.addView(topBar(true,"Фізичні лабораторії",()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}));gap(c,16);
+        String subtitle=physicsFromTopic?Curriculum.topics(Curriculum.Subject.PHYSICS,grade).get(physicsTopicIndex):"Оберіть лабораторію, вільний дослід або готову сцену.";
+        c.addView(text(subtitle,16,MUTED,false));gap(c,16);
+        int columns=Math.max(1,Math.min(3,(getResources().getConfiguration().screenWidthDp-40)/300));
+        LinearLayout cards=null;int count=0;
         for(PhysicsLab lab:PhysicsRegistry.labs()){
+            if(physicsFromTopic&&!PhysicsCurriculum.labIds(grade,physicsTopicIndex).contains(lab.id()))continue;
+            if(count%columns==0){cards=row();cards.setBaselineAligned(false);c.addView(cards,new LinearLayout.LayoutParams(-1,-2));gap(c,10);}
             LinearLayout card=column();card.setPadding(dp(16),dp(16),dp(16),dp(16));card.setBackground(shape(BLUE,20,0));
-            card.addView(new IconView(icon(Curriculum.Subject.PHYSICS),BLUE_DARK),new LinearLayout.LayoutParams(dp(48),dp(48)));
+            card.addView(new PhysicsLabIcon(this,lab.id()),new LinearLayout.LayoutParams(dp(48),dp(48)));
             card.addView(text(lab.title(),19,INK,true));gap(card,6);card.addView(text(lab.description(),16,MUTED,false));gap(card,10);
             TextView open=text("Відкрити лабораторію  ›",16,BLUE_DARK,true);open.setMinHeight(dp(48));open.setGravity(Gravity.CENTER_VERTICAL);card.addView(open);
-            touch(card,()->{physicsLabId=lab.id();physicsFromTopic=false;screen=Screen.PHYSICS_LAB;render();});c.addView(card,new LinearLayout.LayoutParams(-1,-2));gap(c,10);
+            touch(card,()->{physicsLabId=lab.id();screen=Screen.PHYSICS_LAB;render();});
+            LinearLayout.LayoutParams tile=new LinearLayout.LayoutParams(0,-2,1);if(count%columns>0)tile.leftMargin=dp(10);cards.addView(card,tile);count++;
         }
+        if(cards!=null&&count%columns!=0)for(int i=count%columns;i<columns;i++)cards.addView(new SpaceView(this),new LinearLayout.LayoutParams(0,1,1));
         setPage(root);
     }
     private void showSandbox(){
