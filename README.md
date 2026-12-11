@@ -6,7 +6,7 @@ The prototype lets you browse physics, chemistry and biology topics for grades 7
 
 ## Current status
 
-This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles, a movable and zoomable workspace, a trash target, virtual assembly and educational reaction models. It does not predict arbitrary reactions. The physics sandbox now has a shared native workspace and a static **«Пружина та сила»** reference laboratory with three editable Hooke-law experiments, SI-aware properties, undo/redo and local scene storage. Specialist physics engines and the biology sandbox are not implemented yet; remaining lessons are unavailable. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
+This is an early prototype. The topic lists are available, but only the first grade 7 chemistry lesson is implemented. The chemistry sandbox includes a searchable library, draggable particles, a movable and zoomable workspace, a trash target, virtual assembly and educational reaction models. It does not predict arbitrary reactions. The physics sandbox now includes thirteen laboratory MVPs: circuits, optics, mechanics, fluids, electrostatics, magnetism, thermal physics, waves, gravity, atomic physics, nuclear decay, relativity and measurement. They share a native workspace, editable presets, SI-aware inspector, undo/redo, plots and named local scenes. These are explicitly bounded educational models, not universal solvers. The biology sandbox and remaining lessons are unavailable. The first lesson introduces the topic; it does not yet cover all recommended practical activities in depth.
 
 Lessons work offline. An internet connection is needed to check for and download updates from GitHub. The app uses native Android Views, is built with Java, and requires Android 6.0 (API 23) or later.
 
@@ -34,7 +34,9 @@ The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. You can also ope
 
 ## Physics workspace
 
-Open **Пісочниця → Фізика → Пружина та сила**. Add a spring from the searchable catalog or choose **Досліди**. Edit stiffness and extension to read the calculated force. This ideal static spring is a reference for the shared host, not a general mechanics solver. Implementation boundaries, extension interfaces, limitations and test commands are documented in [PHYSICS_API.md](docs/PHYSICS_API.md).
+Open **Пісочниця → Фізика**, select a laboratory and choose a ready **Досліди** scene or build a free experiment. Controls and limitations are explained in each lab's Ukrainian help. Physics topics for grades 7–11 also open a filtered laboratory catalog, preserving official topic names and order. The original static **«Пружина та сила»** example remains available.
+
+Implementation boundaries and APIs are documented in [PHYSICS_API.md](docs/PHYSICS_API.md); [completion report](docs/physics/COMPLETION.md) records implemented models, exclusions, validation and screenshots.
 
 ## Chemistry sandbox catalog
 

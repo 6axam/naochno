@@ -1,94 +1,85 @@
-# Physics API v1 — shared host and static reference laboratory
+# Physics API v2 — native offline laboratories
 
-Branch: `physics/core`. This is the first stage from `00-CORE.md`: a native shared host, a pure Java contract, and one working reference laboratory. It does **not** implement the circuits, optics, mechanics, fluids, or remaining specialist engines. Only registered, working laboratories appear in navigation.
+The integrated application contains all thirteen module MVPs named in `00-CORE.md`, plus the original static spring reference. Module-specific specifications permit later extensions; unsupported extensions are omitted from catalogs and stated in help. This contract describes actual code, not proposed classes. Model/schema version and Android API version are separate: JSON remains schema 1; Android minimum remains API 23.
 
-## Boundaries and ownership
+## Boundaries
 
-- `ua.naochno.app.physics.core`: Android-independent immutable scene data, module/session contracts, commands, history, presets, measurements, curriculum mapping, fixed-step clock.
-- `ua.naochno.app.physics.core.ui`: native shared workspace, camera/touch handling, Android renderer/tool/UI interfaces, JSON persistence and integrator-owned `PhysicsRegistry`.
-- `ua.naochno.app.physics.measurement`: `SpringMeasurementLab` and `SpringRenderer`, a deliberately small static Hooke-law reference. This is not the complete measurement or mechanics module.
-- `MainActivity`: integration/navigation only. Existing chemistry screens and solvers are unchanged. `SandboxViewport` is now public; physics converts metres to camera world pixels in one `Projection`, chemistry retains its original pixel-based camera.
+`ua.naochno.app.physics.core` contains Android-independent immutable scenes, validated property metadata, commands/history, presets, measurements, units, bounded plot buffers and fixed-step timing. `core.ui` contains the native host, camera/touch, renderer/tool interfaces, plotting, local persistence and the integrator-owned registry. Every specialist package owns its solver and session, native UI adapter and tests:
 
-Future module authors own their package, pure model, renderer, tools, presets and tests. Register the module and add curriculum mappings through an integrator-reviewed change. Do not modify adjacent engines or duplicate the camera. New engines must branch from the merged core, not guess at an unpublished UI contract.
+| Package | Lab / UI | Implemented calculation |
+| --- | --- | --- |
+| circuits | CircuitsLab / CircuitsUi | Explicit pin netlist, MNA DC, independent islands, finite-resistance instruments |
+| optics | OpticsLab / OpticsUi | Nearest-hit geometric rays, reflection, Snell/TIR, paraxial lenses, calculated images/screens |
+| mechanics | MechanicsLab / MechanicsUi | Substepped translation, contact/friction, impulses, anchored springs |
+| fluids | FluidsLab / FluidsUi | Hydrostatic pressure, displacement/buoyancy, communicating vessels, ideal press |
+| electrostatics | ElectrostaticsLab / ElectrostaticsUi | 3D point-charge fields in a 2D slice, potential, self-excluded qE, ideal plates |
+| magnetism | MagnetismLab / MagnetismUi | Dipole/wire/loop/coil fields, compass, magnetic flux and Faraday EMF |
+| thermal | ThermalLab / ThermalUi | Ideal gas/first law, piston constraints, thermostat and two-lump heat exchange |
+| waves | WaveLab / WaveUi | Analytic travelling/standing waves, coherent superposition, longitudinal sound |
+| gravity | GravityLab / GravityUi | Newtonian N-body velocity Verlet, adaptive substeps and finite-radius collision stop |
+| atomic | AtomicLab / AtomicUi | Photoeffect threshold/energy/current model and hydrogen transitions/spectrum |
+| nuclear | NuclearLab / NuclearUi | Seeded ensemble decay, analytical mean/activity, charge/nucleon bookkeeping |
+| relativity | RelativityLab / RelativityUi | Lorentz transformations, light-clock worldlines, time dilation/length contraction |
+| measurement | MeasurementLab / MeasurementUi | Geometric instrument placement, quantized seeded readings, repeat/error/density tables |
 
-## Pure Java contract
+`SpringMeasurementLab` / `SpringRenderer` remain a separate backwards-compatible static reference. Chemistry screens, data and solvers remain independent. Module authors do not edit MainActivity, adjacent engines or the central registry. The integrator owns registry/curriculum changes and reviews core API changes separately.
 
-`PhysicsLab` declares `id`, Ukrainian `title`, `description`, `help`, `catalog`, `presets`, `createSession`. Each workspace gets its own `LabSession`; catalogs and presets are metadata, not mutable shared simulation state.
+## Pure model contract
 
-`ObjectSpec` declares a stable `typeId`, Ukrainian label/category/description, symbol, search synonyms, properties, and MOVE/ROTATE/DUPLICATE/LOCK capabilities. The host shows applicable object actions. IDs are schema keys; changing translated labels must not change IDs.
+`PhysicsLab`: stable id, Ukrainian title/description/help, catalog, presets, createSession. `createObject(spec,id,x,y)` supplies valid defaults and applicable initial orientation. `metresPerWorldUnit()` sets only display scale: one camera unit is 220 dp at 1×. All scene coordinates still represent physical SI metres; gravity uses 10⁹ m/unit, measurement uses 0.1 m/unit. Schematic apparatus glyph sizes are disclosed separately from physical distance scale.
 
-`PropertySpec` supports NUMBER and BOOLEAN. Numeric ranges, defaults and steps use SI. `displayFactor` converts SI to the display unit: extension in metres has factor 100 and unit `см`. `parseDisplay` accepts comma or dot, then validates range and finiteness. Read-only numeric properties are not editable. A module with more elaborate state owns its validation and optional custom inspector section; strings/enums are not generic property types in v1.
+`ObjectSpec`: typeId, Ukrainian label/category/description, searchable synonyms, symbol, property list and MOVE/ROTATE/DUPLICATE/LOCK capabilities. Unsupported operations are not advertised. `PropertySpec`: NUMBER or BOOLEAN, SI range/default/step, displayed unit/factor, editable flag. The host accepts comma/dot input, rejects nonfinite/out-of-range values without changing the scene and offers compatible SI conversions including affine K/°C and m³/l/ml/cm³. Modules validate integer and cross-property constraints. `LabUi.showProperty` hides internal measurement truths until the explicit verification action.
 
-`SceneObject` is immutable: stable ID/type, x/y in metres, angle in radians, locked flag, typed property map. The scene y axis points down, matching Canvas; engines with upward-positive physical coordinates must explicitly convert. Number properties are copied as immutable doubles. Transform coordinates are limited to ±10,000 m and must be finite.
+`SceneObject`: stable object/type IDs, immutable typed property map, x/y in metres and angle in radians; y points down. Numeric values are copied as doubles. Transforms must be finite and |x|,|y| ≤10²⁰ m, bounding otherwise finite-but-overflowing input outside every supported laboratory. Camera conversion normalizes physical values before float conversion and clips far-offscreen drawing coordinates; it does not change model coordinates.
 
-`Scene` contains immutable objects, identified endpoint/port connections and module-specific scalar state. It enforces unique object/connection IDs, valid connection endpoints, finite state and limits of 150 objects / 600 connections. Connection topology, particles, meshes and solver internals are **not** unified into one physical model. Richer module state needs a separately reviewed schema extension rather than encoding a solver in generic scene properties.
+`Scene`: immutable objects, explicit stable endpoint/port connections and module-specific scalar state. Limits: 150 objects / 600 connections at the common layer; modules apply tighter limits. IDs are unique, endpoints exist, all numeric state is finite. Rich solver state is module-owned, not one universal physical model: a circuit netlist, orbital integrator and random ensemble are separate implementations. Time/seed/record state needed for reproducible continuation is included in snapshots.
 
-`SceneCommand.apply(Scene)` returns the next immutable scene. `Commands` provides add, move/rotate, property edit, duplicate, lock/unlock, remove and clear. Removing one object drops all its incident connections atomically. Locked objects reject object edits, duplication and deletion; explicit whole-scene clearing is permitted after confirmation. Module-specific compound commands can implement `SceneCommand`.
+`SceneCommand.apply(Scene)` produces one atomic edit. `Commands` supplies add, move/rotate, property, duplicate with scale-aware offset, lock/unlock, remove, removeConnection and clear. Object deletion drops all incident links atomically; module hooks clean dependent records/state. Locked objects reject object edits/duplication/deletion. Explicit whole-field clear is confirmed and undoable.
 
-`LabSession` exposes scene/snapshot, apply, open/reset, undo/redo, time dependence, step, measurements and diagnostics. `BaseLabSession` validates before committing, stores at most 100 edit snapshots, clears redo after new edits and leaves history/model unchanged after rejected commands. `open(scene)` validates and establishes the new reset baseline. `reset()` restores that baseline and clears history. `initialSnapshot()` exposes the immutable reset baseline; `restore(baseline, current)` validates both snapshots atomically and restores Activity state without adding synthetic history entries. A preset scene stays immutable and fully editable through commands. `snapshot()` is safe to retain. `publish(scene)` lets timed subclasses publish a validated simulation result without adding an edit to history. Session mutation is UI-thread-owned; worker solvers must compute from immutable snapshots and marshal validated results back to that thread.
+`LabSession`: scene/snapshot, initialSnapshot, apply, open/reset, restore, undo/redo, timeDependent, step, measurements and diagnostics. `BaseLabSession` validates before committing; bounded 100-entry history drops redo after a new edit. `open` establishes a new reset baseline; `reset` restores it and clears history. `restore(baseline,current)` validates both atomically and restores Activity state without synthetic undo entries. `onSceneChanged(previous,current)` invalidates/rebuilds module caches after edits/history/reset/load, never after simulation publication. `publish` validates a timed solver result without adding a command to edit history. Session mutation is UI-thread-owned; asynchronous solvers must compute from immutable snapshots and marshal results back safely.
 
-`Measurement` is a finite numeric value with a Ukrainian label and a unit. The inspector displays measurements read-only and refreshes timed readings at most ten times per second. Diagnostics are module-owned strings shown when the inspector is rebuilt.
+`Measurement` contains a finite numeric value, Ukrainian label and unit. Readings refresh at most ten times/second. Editable numeric displays also refresh and every edit/rotation fetches the current object instead of a stale pre-simulation snapshot. A number dialog pauses the experiment before opening. Selecting an object does not open the keyboard.
 
-## Android UI contract
+## Native rendering and input
 
-Use `new PhysicsWorkspace(context, lab, labUi, exit)` for an unregistered module during development. Production uses the integrator-owned registry constructor.
+Use `new PhysicsWorkspace(context,lab,labUi,exit)` while developing a module; production obtains a fresh `LabUi` from `PhysicsRegistry`. `LabRenderer.draw` receives Canvas, immutable scene, Projection, selected ID and values toggle. Projection provides SI↔screen conversion, pixelsPerMetre and fixed-size dp labels/hit tolerances. Reuse Paint/Path/arrays; cache expensive static results by dirty scene. Do not calculate a new solver per unchanged frame.
 
-`LabUi` creates a renderer and optionally provides stateful tools and a custom inspector section. It is created per workspace; tool instances are retained for that workspace. The custom inspector receives the session, selected object and a `changed` callback. Apply a validated command, then call `changed`; do not edit immutable objects or open the keyboard on selection.
+`hitHandle` has priority over object hitTest, then `hitConnection`, then empty field. Object IDs are passed normally; a selected connection is `@connection:<id>`. `LabUi.connectionInspector` may supplement the common endpoint/delete inspector. Mechanical springs, actual U-shaped pipes and heat lines hit-test their drawn paths. Renderers highlight selected links. Connections never arise merely from coordinate proximity.
 
-`LabRenderer.draw` receives Canvas, scene, projection, selected ID and the label toggle. Draw geometry using `Projection.x/y/pixelsPerMetre`; use `Projection.dp` for fixed-size screen labels, outlines and hit tolerances. Cache Paint/Path/formatting outside hot drawing. `hitTest` returns an object ID or null; search front-to-back when objects overlap. Selection handles and port rendering are module-owned within draw.
+`LabTool` supplies id/label/input/cancel. DOWN/MOVE/UP carry SI coordinates and an optional handle ID. Consume DOWN to own that gesture, preview without changing the model, and commit one command on UP. CANCEL, a second pointer, changing tools, resetting/loading and detachment cancel pending previews/multi-tap endpoints. Rejected tool edits cancel with a user message instead of crashing the workspace.
 
-`hitHandle` optionally returns a tool ID and handle/port ID. Input priority is handle → active module tool → object → empty field. A `LabTool` supplies id, label, input and cancellation. Input contains DOWN/MOVE/UP, world metres and an optional handle ID. Return true on DOWN to consume the gesture. Tool previews belong to the renderer/tool adapter; commit exactly one command on UP. `cancel` must discard the preview without editing the model. A second pointer cancels the tool and activates the camera gesture. V1 supplies explicit built-in selection and pan tools; advanced tools come from their modules.
+Generic drags are transient until UP; trash drop is one undoable deletion. Empty drag pans. Pinch preserves focus, clamps 0.5–3× and suppresses trailing single-finger drags. Quick-scale double-tap is disabled so rapid component taps do not steal a subsequent pinch. Mouse wheel zooms; mouse/stylus use the ordinary single-pointer route. `snapMetres` enables optional module snapping (circuits: 0.05 m), and `rotationStepRadians` supplies applicable rotation (circuits: 90°). Starting an object/tool edit pauses a timed experiment.
 
-Generic object drags are transient previews until UP. CANCEL and pinch discard previews. Dropping on the trash removes the object and dependent connections with one undo entry. Pinch retains its focal point and clamps camera zoom to 0.5–3×. Empty-space drag pans; cancelled single-pointer pan restores its initial camera position. Mouse/stylus use the same single-pointer path. Multi-pointer gestures remain suppressed until all pointers lift, preventing a trailing drag.
+The host supplies searchable horizontal category tabs, tap-to-vacant-center / long-press drop, selection, inspector, units, rotation/duplicate/lock/delete, undo/redo, presets/help, display options, timing and graphs. Numeric input and geometry edits are validated. A closable inspector overlays narrow landscape screens. Toolbar tools scroll horizontally instead of overflowing. Back closes open panels before returning to the laboratory catalog; topic-filtered catalogs then return to the official topic list.
 
-The host supplies searchable categorized drawer, tap/long-press drop, selection, inspector, validated numeric dialogs with ± steps, rotation, duplication, lock, delete, undo/redo, preset guidance, help, display toggles, reset, and local scene storage. Back closes drawer/inspector before leaving. Search/category survive drawer closing and Activity state restoration. The inspector is a closable right overlay with scrollable controls on narrow landscape devices. The available module list currently has one card; an adaptive multi-card grid can be added as more modules land.
+MainActivity shows an adaptive blue card grid with distinct vector lab pictograms. `PhysicsCurriculum` maps all official physics topics in grades 7–11 to relevant laboratories without changing official names or ordering.
 
-## Time and lifecycle
+## Time, plots and overlays
 
-Static sessions return `timeDependent() == false`: edits trigger immediate recomputation through the model and there is no fake play button.
+`FixedStepClock`: dt=1/120 s, maximum 12 steps/frame, bounded catch-up and monotonic elapsed time. Host speed is 0.25×/1×/2×, plus an explicit single step. Backgrounding/detachment pauses and requires explicit restart. Static calculations have no fake play action. Timed availability can change with scene contents (e.g. decay ensembles versus static nuclear bookkeeping).
 
-Timed sessions use `FixedStepClock`: dt = 1/120 s, at most 12 steps per frame, bounded elapsed input and no catch-up after pausing. `step` must implement a suitable solver and reject non-finite state. The host uses monotonic time, stops on detach and `MainActivity.onPause`, and requires explicit restart after backgrounding. Heavy solvers should work outside rendering, using immutable snapshots as described above. The reference spring has no dynamics.
+Modules publish only supported `DisplayOption`s and apply them via setDisplayOption. Generic grid/values are separate. Colour-coded fields/rays/radiation have symbols, arrows or captions, not colour-only semantics. `PlotSpec` declares title and axes/units; plotValue supplies y and plotXValue supplies the actual x (default seconds, thermal p(V) uses volume, gravity uses physical time). Bounded 600-sample buffers retain gaps for invalid/unavailable samples, adapt finite axes and support nonmonotonic XY paths. Graphs are closable compact overlays; editing/stepping/running records appropriate samples. Plot history and camera position are not a replacement for model snapshot state.
 
-## Persistence and restoration
+## Persistence
 
-`SceneJson` is an Android-bound serializer using `org.json`; the physical model has no Android imports. Envelope:
+`SceneJson` uses org.json at the Android boundary; pure solvers have no Android imports. Schema-1 envelope:
 
 ```json
-{
-  "version": 1,
-  "lab": "spring-measurement",
-  "objects": [{
-    "id": "spring-1", "type": "spring", "x": 0.4, "y": 0.65,
-    "angle": 0, "locked": false,
-    "properties": {"k": 100, "extension": 0.1}
-  }],
-  "connections": [],
-  "state": {}
-}
+{"version":1,"lab":"circuits","objects":[{"id":"R1","type":"resistor","x":1,"y":0.5,"angle":0,"locked":false,"properties":{"resistance":100}}],"connections":[],"state":{}}
 ```
 
-Connections use `id/from/fromPort/to/toPort`. Parsing rejects mismatched version/lab, oversized input (>1,000,000 characters), invalid transforms/property types, duplicate IDs and dangling endpoints. After parsing, `session.open` must perform module validation before replacing the current scene. Parsing alone does not authorize unknown object types or physical ranges.
+Connections contain id/from/fromPort/to/toPort. Decoder rejects wrong version/lab, input >1,000,000 characters, invalid types/transforms, duplicate IDs and dangling links; session validation then rejects unsupported objects/physical state before replacement. Each module has round-trip/continuation and reset checks.
 
-The first UI offers one local saved slot per laboratory, stored offline in app preferences. Loading asks before replacing the current experiment. Saving replaces that lab's slot. Scene names, file import/export and migrations are not implemented. Activity saved state retains scene, reset baseline, active preset and drawer search/category; it restores the exact reset baseline but does not retain edit history or camera position. User-loaded scenes become their own reset baseline.
+The local library stores up to 30 named scenes per laboratory. Overwrite/load/delete require their concrete confirmations. Existing 0.10 single-slot scenes remain loadable. Activity restoration retains scene, exact reset baseline, preset metadata, query/category, speed and overlay preferences; no old edit history is manufactured. User-loaded scenes become their own reset baseline. File export/import and schema migrations are future additions, not displayed as working buttons.
 
-## Reference experiment and limitations
+## Verification and limits
 
-`Пружина та сила`: F = k·Δℓ for an ideal linear spring. k = 1…1000 N/m, Δℓ = 0…0.5 m, displayed as 0…50 cm. Both are imposed inputs; the app does not solve force equilibrium, gravity, spring oscillation, plasticity or arbitrary mechanics. Rotation and translation affect layout only, not force magnitude. Three presets compare extension, stiffness and zero extension; each has three steps and an expected relationship.
-
-The separate `PhysicsCurriculum` maps only the two relevant grade-7 topics to this reference lab. Official topic titles/order remain untouched. Unimplemented labs and lessons are not presented as complete. Initial free experiments are empty; add an object from the catalog or select a preset.
-
-## Validation
-
-Use JDK 17 and SDK Platform 35 / Build Tools 35.0.0:
+JDK17, SDK35 / Build Tools35.0.0:
 
 ```sh
 ./gradlew assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest
 ```
 
-`PhysicsCoreTest` covers Hooke's law, SI/display conversion, invalid edits/load atomicity, undo/redo/reset, duplicate/lock/delete, dependent links, schema round trips/rejection, immutable snapshots, presets and bounded frame-independent clock stepping. Existing chemistry/curriculum/camera tests remain part of the unit suite.
+Pure tests include original chemistry/curriculum/camera regressions, each solver's physical cases and all registered preset edit/reset/JSON continuation. Native API23 tests attach/render/select all presets, exercise gestures/ports/history/inspector state, simulate mouse/stylus and export screenshots. Physical whiteboard hardware has not been available; simulated events do not certify a particular device.
 
-`PhysicsTouchTest` exercises API-23 MotionEvents: atomic drag, cancel, pinch during drag, pan cancellation, locked-object trash protection, trash undo, inspector Back handling and Activity scene restoration. Run on an emulator or device. This does not replace physical-device checks of mouse/stylus, simultaneous fingers, keyboard locales and interactive-whiteboard touch hardware.
-
-Verified on 2026-12-10: debug APK built with JDK 17; 44 unit tests and 6 connected tests passed on Android 6.0/API 23 (1080×1920 device in landscape, density 420). Lint completed with 0 errors and 28 warnings, including existing app warnings and code-only View/i18n/RTL warnings. The original API-27-only theme attribute was moved to a qualified resource. Native navigation, spring inspector, save → clear → load, and the existing chemistry catalog/add/drag were also exercised through the emulator UI. No physical whiteboard, mouse or stylus was available.
-
-![Spring reference experiment on Android 6](screenshots/physics-spring-api23.png)
+See [completion and model boundaries](physics/COMPLETION.md), [motion/fluid/gravity/thermal limits](physics/MOTION_MODULES.md), [measurement](physics/MEASUREMENT.md), and the per-module help. Later expansions such as general rotational mechanisms, CFD, nonlinear/transient circuits, wave diffraction solvers, arbitrary conductor boundary solving, phase changes and universal quantum mechanics are intentionally not claimed.

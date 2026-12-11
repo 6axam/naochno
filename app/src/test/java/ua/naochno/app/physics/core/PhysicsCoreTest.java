@@ -143,9 +143,9 @@ public class PhysicsCoreTest {
       s.reset();
       assertSame(p.scene, s.scene());
     }
-    assertTrue(PhysicsCurriculum.labIds(7, 1).isEmpty());
-    assertTrue(PhysicsCurriculum.labIds(11, 0).isEmpty());
-    assertEquals(lab.id(), PhysicsCurriculum.labIds(7, 2).get(0));
+    assertTrue(PhysicsCurriculum.labIds(7, 1).contains("mechanics"));
+    assertTrue(PhysicsCurriculum.labIds(11, 0).contains("circuits"));
+    assertTrue(PhysicsCurriculum.labIds(7, 2).contains(lab.id()));
   }
   @Test
   public void snapshotsAreImmutableAndObjectIdsUnique() {

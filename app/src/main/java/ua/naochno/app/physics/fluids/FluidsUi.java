@@ -140,7 +140,7 @@ public final class FluidsUi implements LabUi {
         Scene.Connection link = scene.connections.get(i);
         SceneObject a = scene.object(link.fromId), b = scene.object(link.toId);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(p.dp(5));
+        paint.setStrokeWidth(p.dp(selectedLink(selected, link.id) ? 8 : 5));
         paint.setColor((Boolean) a.properties.get("open") && (Boolean) b.properties.get("open")
                 ? 0xff5a7eb5
                 : 0xff777d8f);
@@ -151,6 +151,8 @@ public final class FluidsUi implements LabUi {
         vessel.lineTo(ax, Math.max(ay, by) + p.dp(25));
         vessel.lineTo(bx, Math.max(ay, by) + p.dp(25));
         vessel.lineTo(bx, by);
+        if (selectedLink(selected, link.id))
+          paint.setColor(0xff272b39);
         c.drawPath(vessel, paint);
       }
       for (int i = 0; i < scene.objects.size(); i++) {
@@ -263,6 +265,10 @@ public final class FluidsUi implements LabUi {
         }
       }
     }
+    private static boolean selectedLink(String selected, String id) {
+      return selected != null && selected.length() == 12 + id.length()
+          && selected.startsWith("@connection:") && selected.regionMatches(12, id, 0, id.length());
+    }
     public String hitTest(Scene scene, Projection p, float x, float y) {
       double wx = p.worldX(x), wy = p.worldY(y);
       for (int i = scene.objects.size() - 1; i >= 0; i--) {
@@ -274,6 +280,17 @@ public final class FluidsUi implements LabUi {
         } else if (Math.hypot(p.x(o.x) - x, p.y(o.y) - y)
             < p.dp(o.typeId.equals("press") ? 90 : 30))
           return o.id;
+      }
+      return null;
+    }
+    public String hitConnection(Scene scene, Projection p, float x, float y) {
+      for (int i = scene.connections.size() - 1; i >= 0; i--) {
+        Scene.Connection c = scene.connections.get(i);
+        SceneObject a = scene.object(c.fromId), b = scene.object(c.toId);
+        if (LinkGeometry.pipeHit(x, y, p.x(a.x + a.number("width") / 2),
+                p.y(a.y + a.number("height")), p.x(b.x + b.number("width") / 2),
+                p.y(b.y + b.number("height")), p.dp(25), p.dp(24)))
+          return c.id;
       }
       return null;
     }

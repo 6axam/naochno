@@ -199,7 +199,8 @@ public final class ThermalUi implements LabUi {
       for (int i = 0; i < scene.connections.size(); i++) {
         Scene.Connection link = scene.connections.get(i);
         SceneObject a = scene.object(link.fromId), b = scene.object(link.toId);
-        outline(c, p, 0xffb0bac8, 2);
+        outline(c, p, selectedLink(selected, link.id) ? 0xff272b39 : 0xffb0bac8,
+            selectedLink(selected, link.id) ? 4 : 2);
         paint.setPathEffect(dashed);
         c.drawLine(p.x(portX(a)), p.y(portY(a)), p.x(portX(b)), p.y(portY(b)), paint);
         paint.setPathEffect(null);
@@ -318,6 +319,10 @@ public final class ThermalUi implements LabUi {
         text(c, p, "Досягнуто межі моделі T/V. Змініть параметри або скиньте.", p.dp(16), p.dp(85),
             0xffae9153);
     }
+    private static boolean selectedLink(String selected, String id) {
+      return selected != null && selected.length() == 12 + id.length()
+          && selected.startsWith("@connection:") && selected.regionMatches(12, id, 0, id.length());
+    }
     public String hitTest(Scene scene, Projection p, float x, float y) {
       for (int i = scene.objects.size() - 1; i >= 0; i--) {
         SceneObject o = scene.objects.get(i);
@@ -328,6 +333,16 @@ public final class ThermalUi implements LabUi {
             return o.id;
         } else if (Math.hypot(p.x(o.x) - x, p.y(o.y) - y) < p.dp(35))
           return o.id;
+      }
+      return null;
+    }
+    public String hitConnection(Scene scene, Projection p, float x, float y) {
+      for (int i = scene.connections.size() - 1; i >= 0; i--) {
+        Scene.Connection c = scene.connections.get(i);
+        SceneObject a = scene.object(c.fromId), b = scene.object(c.toId);
+        if (LinkGeometry.contactHit(
+                x, y, p.x(portX(a)), p.y(portY(a)), p.x(portX(b)), p.y(portY(b)), p.dp(24)))
+          return c.id;
       }
       return null;
     }
