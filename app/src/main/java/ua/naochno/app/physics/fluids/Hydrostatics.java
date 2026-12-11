@@ -85,33 +85,54 @@ public final class Hydrostatics {
     }
     return (lo + hi) / 2;
   }
-  /** Solves a common absolute free surface; total volume is conserved, with dry vessels allowed. */
+  /** Compatibility overload for empty vessels. */
   public static double[] communicate(List<Tank> tanks) {
-    double lo = Double.POSITIVE_INFINITY, hi = Double.NEGATIVE_INFINITY, total = 0, capacity = 0;
-    for (Tank t : tanks) {
-      lo = Math.min(lo, t.y);
-      hi = Math.max(hi, t.bottom());
-      total += t.volume;
-      capacity += t.area() * t.height;
-    }
-    if (total > capacity + 1e-9)
-      throw new IllegalArgumentException("overflow");
-    for (int i = 0; i < 80; i++) {
-      double middle = (lo + hi) / 2, volume = 0;
-      for (Tank t : tanks)
-        volume += t.area() * Math.max(0, Math.min(t.height, t.bottom() - middle));
-      if (volume > total)
-        lo = middle;
-      else
-        hi = middle;
-    }
-    double[] volumes = new double[tanks.size()];
-    double surface = (lo + hi) / 2;
+    return communicate(tanks, Collections.emptyList());
+  }
+  /** Open vessels share one free surface, accounting for body displacement at current positions. */
+  public static double[] communicate(List<Tank> tanks, List<Body> bodies) {
+    double[] result = new double[tanks.size()];
+    if (tanks.isEmpty())
+      return result;
+    Tank reference = tanks.get(0);
+    double lo = Double.NEGATIVE_INFINITY, hi = Double.NEGATIVE_INFINITY, total = 0;
     for (int i = 0; i < tanks.size(); i++) {
-      Tank t = tanks.get(i);
-      volumes[i] = t.area() * Math.max(0, Math.min(t.height, t.bottom() - surface));
+      Tank tank = tanks.get(i);
+      if (Math.abs(tank.density - reference.density) > .01 || Math.abs(tank.g - reference.g) > 1e-9)
+        throw new IllegalArgumentException("Сполучені посудини потребують однакових ρ та g");
+      result[i] = tank.volume;
+      total += tank.volume;
+      // Surface cannot be above any open rim: overflow is outside this model.
+      lo = Math.max(lo, tank.y);
+      hi = Math.max(hi, tank.bottom());
     }
-    return volumes;
+    if (reference.g == 0)
+      return result;
+    double capacity = 0;
+    for (Tank tank : tanks) capacity += liquidAtSurface(tank, bodies, lo);
+    if (total > capacity + 1e-9)
+      throw new IllegalArgumentException(
+          "Спільний рівень спричиняє перелив: зменшіть об’єм або підніміть край посудини");
+    for (int iteration = 0; iteration < 80; iteration++) {
+      double surface = (lo + hi) / 2, volume = 0;
+      for (Tank tank : tanks) volume += liquidAtSurface(tank, bodies, surface);
+      if (volume > total)
+        lo = surface;
+      else
+        hi = surface;
+    }
+    double surface = (lo + hi) / 2;
+    for (int i = 0; i < tanks.size(); i++)
+      result[i] = liquidAtSurface(tanks.get(i), bodies, surface);
+    return result;
+  }
+  private static double liquidAtSurface(Tank tank, List<Body> bodies, double surface) {
+    double level = Math.max(tank.y, Math.min(tank.bottom(), surface));
+    double volume = tank.area() * (tank.bottom() - level);
+    for (Body body : bodies)
+      if (body.x >= tank.x && body.x <= tank.x + tank.width)
+        volume -= immersedVolume(body, level, tank.bottom());
+    return Math.max(0, volume);
   }
   public static double equilibriumY(Tank tank, Body b, double surface) {
     double side = b.side(), fraction = floatingFraction(b.mass, b.volume, tank.density);

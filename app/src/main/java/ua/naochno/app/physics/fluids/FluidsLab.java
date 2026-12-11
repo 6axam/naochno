@@ -124,7 +124,10 @@ public final class FluidsLab implements PhysicsLab {
     return "p = p₀ + ρgh; FА = ρgVзанур. Прямокутні посудини й кубічні тіла, без CFD та "
         + "поверхневого натягу. Рух відпущеного тіла — умовна релаксація до аналітичної "
         + "рівноваги, а не розрахунок швидкості плавання. З’єднайте два нижні порти посудин з "
-        + "однаковою рідиною; крани керують зв’язком. Для преса F₂/F₁=A₂/A₁, A₁s₁=A₂s₂. Вода: "
+        + "однаковими ρ, g та зовнішнім тиском p₀; крани керують зв’язком. Спільний рівень "
+          + "враховує витіснення "
+        + "зануреними тілами. За g=0 об’єми не перерозподіляються, оскільки немає єдиного "
+        + "гідростатичного рівня. Для преса F₂/F₁=A₂/A₁, A₁s₁=A₂s₂. Вода: "
         + "навчальне округлення 1000 кг/м³; олія: умовне 900; гліцерин: 1261,3 при 20°C "
         + "(PubChem CID 753, https://pubchem.ncbi.nlm.nih.gov/compound/Glycerol). Густини "
         + "сталі, нагрівання не моделюється. Перелив і багатошарові рідини не моделюються — "
@@ -183,7 +186,7 @@ public final class FluidsLab implements PhysicsLab {
           double reserved = 0;
           for (SceneObject b : scene.objects)
             if (isBody(b) && b.x >= t.x && b.x <= t.x + t.number("width"))
-              reserved += b.number("volume");
+              reserved += Hydrostatics.immersedVolume(body(b), t.y, t.y + t.number("height"));
           if (t.number("volume") + reserved
               > t.number("width") * t.number("height") * t.number("depth") + 1e-9)
             throw new IllegalArgumentException(
@@ -193,6 +196,10 @@ public final class FluidsLab implements PhysicsLab {
         SceneObject a = scene.object(c.fromId), b = scene.object(c.toId);
         if (!isTank(a) || !isTank(b) || Math.abs(a.number("rho") - b.number("rho")) > .01)
           throw new IllegalArgumentException("Потрібні дві посудини з однаковою густиною");
+        if (Math.abs(a.number("g") - b.number("g")) > 1e-9
+            || Math.abs(a.number("p0") - b.number("p0")) > 1e-6)
+          throw new IllegalArgumentException(
+              "Сполучені посудини цієї моделі потребують однакових g та зовнішнього тиску p₀");
       }
     }
     public boolean timeDependent() {
@@ -204,44 +211,7 @@ public final class FluidsLab implements PhysicsLab {
         throw new IllegalArgumentException("dt");
       Scene scene = scene();
       List<SceneObject> next = new ArrayList<>(scene.objects);
-      List<SceneObject> tanks = new ArrayList<>();
-      for (SceneObject o : scene.objects)
-        if (isTank(o))
-          tanks.add(o);
-      Set<String> done = new HashSet<>();
-      for (SceneObject start : tanks) {
-        if (done.contains(start.id))
-          continue;
-        List<SceneObject> group = new ArrayList<>();
-        group.add(start);
-        done.add(start.id);
-        for (int i = 0; i < group.size(); i++) {
-          SceneObject current = group.get(i);
-          if (!(Boolean) current.properties.get("open"))
-            continue;
-          for (Scene.Connection c : scene.connections) {
-            String other = c.fromId.equals(current.id) ? c.toId
-                : c.toId.equals(current.id)            ? c.fromId
-                                                       : null;
-            if (other != null && !done.contains(other)) {
-              SceneObject candidate = scene.object(other);
-              if ((Boolean) candidate.properties.get("open")) {
-                group.add(candidate);
-                done.add(other);
-              }
-            }
-          }
-        }
-        if (group.size() > 1) {
-          List<Hydrostatics.Tank> geometry = new ArrayList<>();
-          for (SceneObject t : group) geometry.add(tank(t));
-          double[] volumes = Hydrostatics.communicate(geometry);
-          for (int i = 0; i < group.size(); i++) {
-            SceneObject updated = group.get(i).property("volume", volumes[i]);
-            replace(next, updated);
-          }
-        }
-      }
+      rebalance(next, scene.connections);
       Scene connected = new Scene(next, scene.connections, scene.state);
       for (SceneObject o : connected.objects)
         if (isBody(o) && (Boolean) o.properties.get("released") && !o.locked) {
@@ -254,10 +224,55 @@ public final class FluidsLab implements PhysicsLab {
                  y = o.y + (target - o.y) * (1 - Math.exp(-3 * dt));
           replace(next, o.transform(o.x, y, o.angle));
         }
+      rebalance(next, scene.connections);
       Map<String, Double> state = new LinkedHashMap<>(scene.state);
       Double time = state.get("time");
       state.put("time", (time == null ? 0 : time) + dt);
       publish(new Scene(next, scene.connections, state));
+    }
+    private void rebalance(List<SceneObject> objects, List<Scene.Connection> connections) {
+      List<Hydrostatics.Body> bodies = new ArrayList<>();
+      for (SceneObject o : objects)
+        if (isBody(o))
+          bodies.add(body(o));
+      Set<String> done = new HashSet<>();
+      for (SceneObject start : objects) {
+        if (!isTank(start) || done.contains(start.id))
+          continue;
+        List<SceneObject> group = new ArrayList<>();
+        group.add(start);
+        done.add(start.id);
+        for (int i = 0; i < group.size(); i++) {
+          SceneObject current = group.get(i);
+          if (!(Boolean) current.properties.get("open"))
+            continue;
+          for (Scene.Connection link : connections) {
+            String other = link.fromId.equals(current.id) ? link.toId
+                : link.toId.equals(current.id)            ? link.fromId
+                                                          : null;
+            if (other != null && !done.contains(other)) {
+              SceneObject candidate = lookup(objects, other);
+              if ((Boolean) candidate.properties.get("open")) {
+                group.add(candidate);
+                done.add(other);
+              }
+            }
+          }
+        }
+        if (group.size() < 2 || start.number("g") == 0)
+          continue;
+        List<Hydrostatics.Tank> geometry = new ArrayList<>();
+        for (SceneObject t : group) geometry.add(tank(t));
+        double[] volumes = Hydrostatics.communicate(geometry, bodies);
+        for (int i = 0; i < group.size(); i++)
+          replace(objects, group.get(i).property("volume", volumes[i]));
+      }
+    }
+    private SceneObject lookup(List<SceneObject> objects, String id) {
+      for (SceneObject object : objects)
+        if (object.id.equals(id))
+          return object;
+      throw new IllegalArgumentException("Немає посудини");
     }
     private void replace(List<SceneObject> values, SceneObject next) {
       for (int i = 0; i < values.size(); i++)
@@ -303,8 +318,13 @@ public final class FluidsLab implements PhysicsLab {
           new Measurement("Занурення", immersed / o.number("volume") * 100, "%"));
     }
     public List<String> diagnostics() {
+      for (SceneObject o : scene().objects)
+        if (isTank(o) && o.number("g") == 0)
+          return Collections.singletonList("За g=0 рівні й об’єми не перерозподіляються. Тиск "
+              + "p=p₀; модель вільної поверхні умовна.");
       return Collections.singletonList(
-          "Гідростатика; рух тіла — умовний перехід до рівноваги. Без CFD та переливу.");
+          "Гідростатика; сполучені посудини потребують однакових ρ, g і p₀. Рух тіла — умовна "
+          + "релаксація. Без CFD та переливу.");
     }
   }
 }
