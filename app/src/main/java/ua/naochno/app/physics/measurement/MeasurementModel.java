@@ -19,6 +19,48 @@ public final class MeasurementModel {
         : o.typeId.equals("block")   ? o.number("width")
                                      : .025;
   }
+  // These normalized vertices are shared with the native renderer, so fitting and drawing agree.
+  private static final double[] IRREGULAR_X = {-.5, -.3, .1, .45, .5, 0, -.4};
+  private static final double[] IRREGULAR_Y = {0, -.5, -.35, -.4, .2, .5, .3};
+  static final int IRREGULAR_VERTICES = 7;
+  static double irregularX(int vertex) {
+    return IRREGULAR_X[vertex];
+  }
+  static double irregularY(int vertex) {
+    return IRREGULAR_Y[vertex];
+  }
+  public static final class Bounds {
+    public final double minX, maxX, minY, maxY;
+    private Bounds(double minX, double maxX, double minY, double maxY) {
+      this.minX = minX;
+      this.maxX = maxX;
+      this.minY = minY;
+      this.maxY = maxY;
+    }
+  }
+  /** World-axis bounds of the complete shape as drawn, including specimen rotation. */
+  public static Bounds bounds(SceneObject sample) {
+    if (sample.typeId.equals("sphere")) {
+      double radius = sample.number("radius");
+      return new Bounds(sample.x - radius, sample.x + radius, sample.y - radius, sample.y + radius);
+    }
+    double length = length(sample), height = height(sample), cos = Math.cos(sample.angle),
+           sin = Math.sin(sample.angle);
+    double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY,
+           minY = Double.POSITIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
+    boolean irregular = sample.typeId.equals("irregular");
+    int vertices = irregular ? IRREGULAR_VERTICES : 4;
+    for (int i = 0; i < vertices; i++) {
+      double localX = (irregular ? irregularX(i) : ((i & 1) == 0 ? -.5 : .5)) * length;
+      double localY = (irregular ? irregularY(i) : ((i & 2) == 0 ? -.5 : .5)) * height;
+      double x = sample.x + localX * cos - localY * sin, y = sample.y + localX * sin + localY * cos;
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+    return new Bounds(minX, maxX, minY, maxY);
+  }
   public static double volume(SceneObject o) {
     if (o.typeId.equals("block"))
       return o.number("length") * o.number("width") * o.number("depth");
@@ -106,9 +148,14 @@ public final class MeasurementModel {
       else if (type.equals("cylinder")) {
         double after = instrument.number("base-volume") + volume(o);
         double waterTop = instrument.y - after / CYLINDER_AREA;
-        eligible = Math.abs(o.x - instrument.x) <= .018 && o.y + height(o) / 2 <= instrument.y
-            && o.y - height(o) / 2 >= waterTop && after <= CAPACITY
-            && o.y - height(o) / 2 >= instrument.y - .1;
+        Bounds bounds = bounds(o);
+        // A centre inside the vessel does not imply that the whole rotated body fits in it.
+        double tolerance = 1e-10;
+        eligible = bounds.minX >= instrument.x - .025 - tolerance
+            && bounds.maxX <= instrument.x + .025 + tolerance
+            && bounds.maxY <= instrument.y + tolerance
+            && bounds.minY >= Math.max(waterTop, instrument.y - .1) - tolerance
+            && after <= CAPACITY + 1e-12;
       }
       if (eligible) {
         if (target != null)

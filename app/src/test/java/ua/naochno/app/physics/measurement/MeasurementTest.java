@@ -1,7 +1,8 @@
 package ua.naochno.app.physics.measurement;
-import org.junit.Test;
 import static org.junit.Assert.*;
+
 import java.util.*;
+import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class MeasurementTest {
   private LabSession setup(int index) {
@@ -129,5 +130,62 @@ public class MeasurementTest {
       session.reset();
       assertTrue(session.scene().connections.isEmpty());
     }
+  }
+  private LabSession cylinderScene(SceneObject specimen, double baseVolume) {
+    Map<String, Object> properties = MeasurementLab.CYLINDER.defaults();
+    properties.put("base-volume", baseVolume);
+    properties.put("error", 0.0);
+    LabSession s = new MeasurementLab().createSession();
+    s.open(Scene.empty()
+            .add(new SceneObject("cylinder", "cylinder", .15, .13, 0, false, properties))
+            .add(specimen));
+    return s;
+  }
+  @Test
+  public void cylinderRejectsWideBodyEvenWhenItsCentreIsInside() {
+    LabSession s = cylinderScene(
+        new SceneObject("body", "block", .15, .10, 0, false, MeasurementLab.BLOCK.defaults()),
+        50e-6);
+    assertFalse(MeasurementModel.read(s.scene(), s.scene().object("cylinder")).valid);
+    Scene before = s.snapshot();
+    try {
+      s.apply(MeasurementModel.record("cylinder"));
+      fail();
+    } catch (IllegalArgumentException expected) {
+    }
+    assertSame(before, s.scene());
+  }
+  @Test
+  public void cylinderChecksRotatedFullHeightAndAllowsRealFit() {
+    SceneObject body = new SceneObject(
+        "body", "block", .15, .09, Math.PI / 2, false, MeasurementLab.BLOCK.defaults());
+    MeasurementModel.Bounds bounds = MeasurementModel.bounds(body);
+    assertEquals(.025, bounds.maxX - bounds.minX, 1e-12);
+    assertEquals(.08, bounds.maxY - bounds.minY, 1e-12);
+    LabSession shallow = cylinderScene(body, 50e-6);
+    assertFalse(MeasurementModel.read(shallow.scene(), shallow.scene().object("cylinder")).valid);
+    LabSession deep = cylinderScene(body, 75e-6);
+    assertTrue(MeasurementModel.read(deep.scene(), deep.scene().object("cylinder")).valid);
+  }
+  @Test
+  public void cylinderRejectsSphereCrossingItsWallAndHandlesTangency() {
+    SceneObject sphere =
+        new SceneObject("body", "sphere", .167, .10, 0, false, MeasurementLab.SPHERE.defaults());
+    LabSession s = cylinderScene(sphere, 50e-6);
+    assertFalse(MeasurementModel.read(s.scene(), s.scene().object("cylinder")).valid);
+    s.apply(Commands.move("body", .16, .10, Math.PI / 3));
+    assertTrue(MeasurementModel.read(s.scene(), s.scene().object("cylinder")).valid);
+  }
+  @Test
+  public void irregularBoundsUseActualRotatedOutline() {
+    SceneObject body = new SceneObject(
+        "body", "irregular", .15, .10, Math.PI / 4, false, MeasurementLab.IRREGULAR.defaults());
+    MeasurementModel.Bounds bounds = MeasurementModel.bounds(body);
+    // Extremal polygon vertices at 45 degrees: (-.4L,.3H), (.45L,-.4H),
+    // (-.3L,-.5H), (.5L,.2H), rather than corners of the enclosing rectangle.
+    assertEquals(.15 - .0195 / Math.sqrt(2), bounds.minX, 1e-12);
+    assertEquals(.15 + .0235 / Math.sqrt(2), bounds.maxX, 1e-12);
+    assertEquals(.10 - .0215 / Math.sqrt(2), bounds.minY, 1e-12);
+    assertEquals(.10 + .0200 / Math.sqrt(2), bounds.maxY, 1e-12);
   }
 }
