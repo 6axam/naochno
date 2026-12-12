@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -34,6 +36,7 @@ import android.widget.Toast;
 import java.util.List;
 import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.core.ui.*;
+import ua.naochno.app.physics.unified.UnifiedLab;
 import java.util.Random;
 
 /** Native Android screens. Lessons are bundled; network is used for updates only. */
@@ -53,11 +56,17 @@ public final class MainActivity extends Activity {
     private AppUpdater updater;
     private ChemistrySandbox chemistrySandbox;
     private PhysicsWorkspace physicsWorkspace;
-    private String physicsLabId="spring-measurement";
+    private String physicsLabId="unified";
     private boolean physicsFromTopic;
     private int physicsTopicIndex;
     private boolean compact(){return getResources().getConfiguration().screenHeightDp < 500;}
     private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
+
+    @Override protected void attachBaseContext(Context base) {
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.densityDpi = Math.max(1, Math.round(config.densityDpi * .75f));
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -79,7 +88,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(updater!=null)updater.onResume();}
     @Override protected void onPause(){if(physicsWorkspace!=null)physicsWorkspace.pause();super.onPause();}
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("screen",screen.name());out.putString("subject",subject.name());out.putInt("grade",grade);out.putString("physicsLab",physicsLabId);out.putBoolean("physicsFromTopic",physicsFromTopic);out.putInt("physicsTopicIndex",physicsTopicIndex);if(screen==Screen.PHYSICS_LAB&&physicsWorkspace!=null)out.putBundle("physicsState",physicsWorkspace.saveState());}
-    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.PHYSICS_LAB){if(physicsWorkspace!=null&&physicsWorkspace.closePanel())return;screen=Screen.PHYSICS_CATALOG;render();}else if(screen==Screen.PHYSICS_CATALOG){screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}else if(screen==Screen.CHEMISTRY_SANDBOX){if(chemistrySandbox!=null&&chemistrySandbox.closePanel())return;screen=Screen.SANDBOX;render();}else if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
+    @Override public void onBackPressed(){transitionOrigin=null;if(screen==Screen.PHYSICS_LAB){if(physicsWorkspace!=null&&physicsWorkspace.closePanel())return;screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}else if(screen==Screen.PHYSICS_CATALOG){screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}else if(screen==Screen.CHEMISTRY_SANDBOX){if(chemistrySandbox!=null&&chemistrySandbox.closePanel())return;screen=Screen.SANDBOX;render();}else if(screen==Screen.LESSON){screen=Screen.TOPICS;render();}else if(screen==Screen.TOPICS){screen=Screen.GRADES;render();}else if(screen==Screen.GRADES||screen==Screen.SANDBOX){screen=Screen.HOME;render();}else super.onBackPressed();}
     private void render(){switch(screen){case GRADES:showGrades();break;case TOPICS:showTopics();break;case SANDBOX:showSandbox();break;case CHEMISTRY_SANDBOX:showChemistrySandbox();break;case PHYSICS_CATALOG:showPhysicsCatalog();break;case PHYSICS_LAB:showPhysicsLab();break;case LESSON:showLesson();break;default:showHome();}}
     private GradientDrawable shape(int color,int radius,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
     private TextView text(String value,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(sp);t.setFontFeatureSettings("kern");t.setTypeface(bold?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);return t;}
@@ -176,7 +185,7 @@ public final class MainActivity extends Activity {
         LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(shape(sandbox?tint(s):glass(tint(s)),20,sandbox?0:Color.argb(180,255,255,255)));card.setContentDescription(s.title);
         IconView iconView=new IconView(icon(s),accent(s));card.addView(iconView,new LinearLayout.LayoutParams(dp(compact()?42:62),dp(compact()?42:62)));
         card.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));card.addView(text(s.title,compact()?19:23,INK,true));
-        touch(card,()->{subject=s;if(sandbox){if(s==Curriculum.Subject.CHEMISTRY){screen=Screen.CHEMISTRY_SANDBOX;render();}else if(s==Curriculum.Subject.PHYSICS){physicsFromTopic=false;screen=Screen.PHYSICS_CATALOG;render();}else Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
+        touch(card,()->{subject=s;if(sandbox){if(s==Curriculum.Subject.CHEMISTRY){screen=Screen.CHEMISTRY_SANDBOX;render();}else if(s==Curriculum.Subject.PHYSICS){physicsFromTopic=false;physicsLabId="unified";screen=Screen.PHYSICS_LAB;render();}else Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
     }
     private void showGrades(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,subject.title,()->{screen=Screen.HOME;render();}));
@@ -202,13 +211,14 @@ public final class MainActivity extends Activity {
             TextView number=text(String.format(java.util.Locale.ROOT,"%02d",displayNumber),17,accent(subject),true);number.setGravity(Gravity.CENTER);number.setBackground(shape(tint(subject),12,0));line.addView(number,new LinearLayout.LayoutParams(dp(52),dp(52)));
             LinearLayout detail=column();LinearLayout.LayoutParams detailP=new LinearLayout.LayoutParams(0,-2,1);detailP.leftMargin=dp(17);line.addView(detail,detailP);detail.addView(label(itemType.toUpperCase(java.util.Locale.forLanguageTag("uk"))+" "+displayNumber,10,MUTED));gap(detail,5);detail.addView(text(name,17,INK,true));
             TextView next=text("›",26,accent(subject),false);next.setGravity(Gravity.CENTER);line.addView(next,new LinearLayout.LayoutParams(dp(42),dp(52)));
-            touch(line,()->{if(subject==Curriculum.Subject.CHEMISTRY&&grade==7&&index==0){screen=Screen.LESSON;render();}else if(subject==Curriculum.Subject.PHYSICS&&!PhysicsCurriculum.labIds(grade,index).isEmpty()){physicsTopicIndex=index;physicsFromTopic=true;screen=Screen.PHYSICS_CATALOG;render();}else Toast.makeText(this,itemType+" "+Curriculum.topicNumber(subject,grade,index)+" буде доступна згодом",Toast.LENGTH_SHORT).show();});c.addView(line,new LinearLayout.LayoutParams(-1,-2));gap(c,10);
+            touch(line,()->{if(subject==Curriculum.Subject.CHEMISTRY&&grade==7&&index==0){screen=Screen.LESSON;render();}else if(subject==Curriculum.Subject.PHYSICS&&!PhysicsCurriculum.labIds(grade,index).isEmpty()){physicsTopicIndex=index;physicsFromTopic=true;physicsLabId="unified";screen=Screen.PHYSICS_LAB;render();}else Toast.makeText(this,itemType+" "+Curriculum.topicNumber(subject,grade,index)+" буде доступна згодом",Toast.LENGTH_SHORT).show();});c.addView(line,new LinearLayout.LayoutParams(-1,-2));gap(c,10);
         }
         setPage(root);
     }
     private void showLesson(){setPage(new ChemistryLesson(this,()->{screen=Screen.TOPICS;render();}));}
     private void showChemistrySandbox(){chemistrySandbox=new ChemistrySandbox(this,()->{screen=Screen.SANDBOX;render();});setPage(chemistrySandbox);}
     private void showPhysicsLab(){
+        if(physicsLabId.equals("unified")){physicsWorkspace=new PhysicsWorkspace(this,new UnifiedLab(),()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();});setPage(physicsWorkspace);return;}
         for(PhysicsLab lab:PhysicsRegistry.labs())if(lab.id().equals(physicsLabId)){
             physicsWorkspace=new PhysicsWorkspace(this,lab,()->{screen=Screen.PHYSICS_CATALOG;render();});setPage(physicsWorkspace);return;
         }

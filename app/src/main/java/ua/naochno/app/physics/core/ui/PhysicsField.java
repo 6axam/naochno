@@ -225,7 +225,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           downY = lastY = y;
           panStartX = viewport.getPanX();
           panStartY = viewport.getPanY();
-          LabRenderer.Handle handle = renderer.hitHandle(session.scene(), this, x, y);
+          LabRenderer.Handle handle = tool.acceptsAutomaticHandles()
+              ? renderer.hitHandle(session.scene(), this, x, y) : null;
           LabTool candidate = tool;
           handleId = handle == null ? null : handle.handleId;
           if (handle != null)

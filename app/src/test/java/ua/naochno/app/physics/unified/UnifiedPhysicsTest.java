@@ -1,0 +1,125 @@
+package ua.naochno.app.physics.unified;
+
+import static org.junit.Assert.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+import ua.naochno.app.physics.circuits.CircuitsLab;
+import ua.naochno.app.physics.core.Commands;
+import ua.naochno.app.physics.core.LabSession;
+import ua.naochno.app.physics.core.Preset;
+import ua.naochno.app.physics.core.Scene;
+import ua.naochno.app.physics.core.SceneObject;
+import ua.naochno.app.physics.core.ui.SceneJson;
+import ua.naochno.app.physics.mechanics.MechanicsLab;
+import ua.naochno.app.physics.optics.OpticsLab;
+import ua.naochno.app.physics.optics.OpticsSolver;
+
+public class UnifiedPhysicsTest {
+  private static Scene demo() {
+    for (Preset preset : new UnifiedLab().presets())
+      if (preset.id.equals("shared-light")) return preset.scene;
+    throw new AssertionError("missing shared preset");
+  }
+  private static OpticsSolver.Result light(Scene scene) {
+    return new OpticsSolver().trace(ElectricLight.opticalScene(scene));
+  }
+  private static Scene link(Scene scene, String id, String from, String fromPort,
+      String to, String toPort) {
+    List<Scene.Connection> links = new ArrayList<>(scene.connections);
+    links.add(new Scene.Connection(id, from, fromPort, to, toPort));
+    return new Scene(scene.objects, links, scene.state);
+  }
+  private static OpticsSolver.Segment firstLensExit(OpticsSolver.Result rays, String lens) {
+    for (OpticsSolver.Segment ray : rays.segments)
+      if (lens.equals(ray.lastOptic)) return ray;
+    throw new AssertionError("no light emerged from lens");
+  }
+
+  @Test public void allLaboratoryPresetsOpenInSharedSession() {
+    UnifiedLab lab = new UnifiedLab();
+    assertTrue(lab.catalog().size() > 50);
+    assertTrue(lab.presets().size() > 10);
+    for (Preset preset : lab.presets()) {
+      LabSession session = lab.createSession();
+      try { session.open(preset.scene); }
+      catch (RuntimeException ex) { throw new AssertionError("preset " + preset.id, ex); }
+      assertEquals(preset.scene.objects.size(), session.scene().objects.size());
+    }
+  }
+
+  @Test public void poweredCircuitLampLightsPrismAndSwitchingOffStopsRays() {
+    LabSession session = new UnifiedLab().createSession();
+    session.open(demo());
+    OpticsSolver.Result on = light(session.scene());
+    assertTrue(on.rays > 0);
+    boolean hit = false;
+    for (OpticsSolver.Segment ray : on.segments)
+      if (ray.sourceId.equals("lamp") && "prism".equals(ray.hitObject)) hit = true;
+    assertTrue("circuit lamp must illuminate prism", hit);
+    session.apply(s -> s.replace(s.object("battery").property("voltage", 0.0)));
+    assertEquals(0, light(session.scene()).rays);
+    assertTrue(session.undo());
+    assertTrue(light(session.scene()).rays > 0);
+  }
+
+  @Test public void opticsAndCircuitBulbsBothProduceLightFromPower() {
+    Scene scene = Scene.empty()
+        .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", .2, .8)))
+        .add(ScenePartition.qualify("circuits", CircuitsLab.object("electrical", "lamp", 1, .8)))
+        .add(ScenePartition.qualify("optics", OpticsLab.object("optical", "bulb", 2, .8)));
+    scene = link(scene, "w1", "battery", "a", "electrical", "a");
+    scene = link(scene, "w2", "electrical", "b", "optical", "a");
+    scene = link(scene, "w3", "optical", "b", "battery", "b");
+    LabSession session = new UnifiedLab().createSession();
+    session.open(scene);
+    Scene light = ElectricLight.opticalScene(session.scene());
+    assertTrue((Boolean) light.object("electrical").properties.get("enabled"));
+    assertTrue((Boolean) light.object("optical").properties.get("enabled"));
+    session.apply(Commands.removeConnection("w3"));
+    light = ElectricLight.opticalScene(session.scene());
+    assertFalse((Boolean) light.object("electrical").properties.get("enabled"));
+    assertFalse((Boolean) light.object("optical").properties.get("enabled"));
+  }
+
+  @Test public void springMovesLensAndChangesOutgoingRays() {
+    Scene scene = Scene.empty()
+        .add(ScenePartition.qualify("optics", OpticsLab.object("beam", "beam", .3, .8)))
+        .add(ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1.5, .8)))
+        .add(ScenePartition.qualify("mechanics", MechanicsLab.object("spring", "spring", 1.5, .2)));
+    scene = link(scene, "suspension", "spring", "anchor", "lens", "centre");
+    LabSession session = new UnifiedLab().createSession();
+    session.open(scene);
+    OpticsSolver.Segment before = firstLensExit(light(session.scene()), "lens");
+    double oldY = session.scene().object("lens").y;
+    session.step(.05);
+    assertNotEquals(oldY, session.scene().object("lens").y, 1e-7);
+    OpticsSolver.Segment after = firstLensExit(light(session.scene()), "lens");
+    assertNotEquals(before.y2, after.y2, 1e-6);
+  }
+
+  @Test public void sharedConnectionsSurviveSavingAndDeletingIsUndoable() throws Exception {
+    LabSession session = new UnifiedLab().createSession();
+    session.open(demo());
+    Scene saved = SceneJson.decode("unified", SceneJson.encode("unified", session.scene()));
+    LabSession restored = new UnifiedLab().createSession();
+    restored.open(saved);
+    assertEquals(3, restored.scene().connections.size());
+    boolean foundSuspension = false;
+    for (Scene.Connection connection : restored.scene().connections)
+      if (connection.id.equals("lens-spring")) {
+        foundSuspension = true;
+        assertEquals("centre", connection.toPort);
+        assertEquals("lens", connection.toId);
+      }
+    assertTrue(foundSuspension);
+    restored.apply(Commands.remove("lens"));
+    assertEquals(2, restored.scene().connections.size());
+    assertTrue(restored.undo());
+    assertEquals(3, restored.scene().connections.size());
+    assertEquals("optics:converging", restored.scene().object("lens").typeId);
+    assertTrue(restored.redo());
+    assertEquals(2, restored.scene().connections.size());
+  }
+}

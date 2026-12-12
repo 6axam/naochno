@@ -22,7 +22,7 @@ The app also checks for updates periodically in the background and sends a notif
 
 An app version without this feature must first be updated manually. Published updates must keep the same Android signing key as the installed app. A separately built debug APK generally uses a different key and cannot update this release without uninstalling it first.
 
-For future releases, use a version tag such as `v0.5.1` and attach an APK named `naochno-0.5.1.apk`. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
+For each release, use a matching version tag and APK name, such as `v0.11.3` and `naochno-0.11.3.apk`, plus the APK's SHA-256 checksum. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
 
 ## Build
 
@@ -36,7 +36,7 @@ The APK will be at `app/build/outputs/apk/debug/app-debug.apk`. You can also ope
 
 ## Physics workspace
 
-Open **Пісочниця → Фізика**, select a laboratory and choose a ready **Досліди** scene or build a free experiment. Controls and limitations are explained in each lab's Ukrainian help. Physics topics for grades 7–11 also open a filtered laboratory catalog, preserving official topic names and order. The original static **«Пружина та сила»** example remains available.
+Open **Пісочниця → Фізика** for the shared workspace, then choose a ready **Досліди** scene or add instruments from multiple sections. Both optical and circuit lamps can illuminate optical instruments; an optical lamp may also be wired into a DC circuit. Use **Кріплення** to connect a mechanical spring or body to a device from another section. The shared sample combines a circuit lamp, prism and a spring-mounted lens. Saved experiments keep these connections. Individual physical models retain their documented limits; objects do not automatically model every possible physical interaction. A suspended device is modelled as a 1 kg point body; a rigid attachment does not add mass. Lamp brightness is illustrative. Use **Ще → Масштаб поля** to switch between laboratory, measurement and astronomical scales.
 
 Implementation boundaries and APIs are documented in [PHYSICS_API.md](docs/PHYSICS_API.md); [completion report](docs/physics/COMPLETION.md) records implemented models, exclusions, validation and screenshots.
 
