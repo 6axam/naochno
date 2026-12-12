@@ -131,16 +131,37 @@ public final class UnifiedUi implements LabUi {
   private final class AttachmentTool implements LabTool {
     private String from;
     private String down;
+    private boolean dragging;
+    private double pointerX, pointerY;
     public String id() { return "unified:attach"; }
     public String label() { return "Кріплення"; }
     public boolean acceptsAutomaticHandles() { return false; }
     public boolean input(Input input, LabSession session) {
       if (input.action == Input.Action.DOWN) {
+        if (input.handleId != null && input.handleId.startsWith("attach:")) {
+          from = input.handleId.substring(7);
+          dragging = true;
+          pointerX = input.x;
+          pointerY = input.y;
+          return true;
+        }
         down = renderer.hitWorld(session.scene(), input.x, input.y);
+        return true;
+      }
+      if (input.action == Input.Action.MOVE && dragging) {
+        pointerX = input.x;
+        pointerY = input.y;
         return true;
       }
       if (input.action == Input.Action.UP) {
         String selected = renderer.hitWorld(session.scene(), input.x, input.y);
+        if (dragging) {
+          dragging = false;
+          String start = from;
+          from = null;
+          if (selected != null && !selected.equals(start)) connect(session, start, selected);
+          return true;
+        }
         if (down == null || !down.equals(selected)) { down = null; return true; }
         if (from == null) {
           from = selected;
@@ -148,6 +169,13 @@ public final class UnifiedUi implements LabUi {
           final String start = from, end = selected;
           from = null;
           if (start.equals(end)) return true;
+          connect(session, start, end);
+        }
+        down = null;
+      }
+      return true;
+    }
+    private void connect(LabSession session, String start, String end) {
           session.apply(scene -> {
             SceneObject first = scene.object(start), second = scene.object(end);
             boolean firstSupport = first.typeId.equals("mechanics:spring") || isBody(first);
@@ -169,12 +197,8 @@ public final class UnifiedUi implements LabUi {
                 spring ? "anchor" : "mount", b.id, spring ? "centre" : "mount"));
             return new Scene(scene.objects, links, scene.state);
           });
-        }
-        down = null;
-      }
-      return true;
     }
-    public void cancel() { from = null; down = null; }
+    public void cancel() { from = null; down = null; dragging = false; }
   }
   private static boolean isBody(SceneObject o) {
     return o.typeId.equals("mechanics:block") || o.typeId.equals("mechanics:disc")
@@ -185,6 +209,7 @@ public final class UnifiedUi implements LabUi {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Projection projection;
     private Scene last;
+    private String selectedObject;
     private final Map<String, Scene> parts = new LinkedHashMap<>();
     private Scene optical;
     private void prepare(Scene scene) {
@@ -211,6 +236,7 @@ public final class UnifiedUi implements LabUi {
     }
     @Override public void draw(Canvas canvas, Scene scene, Projection p, String selected, boolean values) {
       projection = p;
+      selectedObject = selected;
       prepare(scene);
       // Draw optics first so light remains visible around the other objects.
       if (!optical.objects.isEmpty() && modules.containsKey("optics"))
@@ -235,6 +261,34 @@ public final class UnifiedUi implements LabUi {
         } else canvas.drawLine(p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), paint);
       }
       paint.setPathEffect(null);
+      if (selected != null && !selected.startsWith("@connection:")) {
+        SceneObject object = null;
+        try { object = scene.object(selected); } catch (IllegalArgumentException ignored) {}
+        if (object != null && (object.typeId.equals("mechanics:spring") || isBody(object))) {
+          float hx = p.x(object.x) + p.dp(30), hy = p.y(object.y) - p.dp(30);
+          paint.setStyle(Paint.Style.FILL);
+          paint.setColor(0xff865ca6);
+          canvas.drawCircle(hx, hy, p.dp(12), paint);
+          paint.setColor(0xffffffff);
+          paint.setStrokeWidth(p.dp(2));
+          canvas.drawLine(hx - p.dp(5), hy, hx + p.dp(5), hy, paint);
+          canvas.drawLine(hx, hy - p.dp(5), hx, hy + p.dp(5), paint);
+          paint.setStyle(Paint.Style.STROKE);
+        }
+      }
+      if (attachment.dragging && attachment.from != null) {
+        SceneObject source = scene.object(attachment.from);
+        paint.setColor(0xff865ca6);
+        paint.setStrokeWidth(p.dp(2));
+        paint.setPathEffect(new DashPathEffect(new float[] {p.dp(6), p.dp(4)}, 0));
+        canvas.drawLine(p.x(source.x), p.y(source.y), p.x(attachment.pointerX), p.y(attachment.pointerY), paint);
+        paint.setPathEffect(null);
+        String target = hitWorld(scene, attachment.pointerX, attachment.pointerY);
+        if (target != null && !target.equals(source.id)) {
+          SceneObject object = scene.object(target);
+          canvas.drawCircle(p.x(object.x), p.y(object.y), p.dp(18), paint);
+        }
+      }
       if (attachment.from != null) {
         SceneObject a;
         try { a = scene.object(attachment.from); } catch (IllegalArgumentException ignored) { return; }
@@ -284,6 +338,14 @@ public final class UnifiedUi implements LabUi {
         if (slice.objects.isEmpty()) continue;
         Handle hit = entry.getValue().renderer().hitHandle(slice, p, x, y);
         if (hit != null) return new Handle(entry.getKey() + ":" + hit.toolId, hit.handleId);
+      }
+      if (selectedObject != null && !selectedObject.startsWith("@connection:")) {
+        try {
+          SceneObject object = scene.object(selectedObject);
+          if ((object.typeId.equals("mechanics:spring") || isBody(object))
+              && Math.hypot(x - (p.x(object.x) + p.dp(30)), y - (p.y(object.y) - p.dp(30))) <= p.dp(20))
+            return new Handle("unified:attach", "attach:" + object.id);
+        } catch (IllegalArgumentException ignored) {}
       }
       return null;
     }
