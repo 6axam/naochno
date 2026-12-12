@@ -12,7 +12,7 @@ public class OpticsTest {
       assertEquals(light.x, ray.x1, 1e-9);
       assertEquals(light.y, ray.y1, 1e-9);
     }
-    assertEquals(.3, OpticsLab.object("lens", "converging", 0, 0).number("aperture"), 1e-9);
+    assertEquals(.03, OpticsLab.object("lens", "converging", 0, 0).number("aperture"), 1e-9);
   }
   @Test public void rotationSnapCanBeEnabledAndDisabled() {
     assertEquals(Math.PI / 8, RotationSnap.apply(Math.toRadians(24), true), 1e-12);

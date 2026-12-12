@@ -167,10 +167,10 @@ public final class OpticsUi implements LabUi {
           c.translate(x, y);
           c.rotate((float) Math.toDegrees(o.angle));
           if (type.equals("flashlight") || type.equals("laser")) {
-            float scale = .3f * p.pixelsPerMetre() / p.dp(40);
+            float scale = .01f * p.pixelsPerMetre() / p.dp(36);
             c.scale(scale, scale);
           } else if (type.equals("bulb")) {
-            float scale = .3f * p.pixelsPerMetre() / p.dp(36);
+            float scale = .01f * p.pixelsPerMetre() / p.dp(36);
             c.scale(scale, scale);
           }
           if (OpticsLab.isLens(type)) {
@@ -351,8 +351,8 @@ public final class OpticsUi implements LabUi {
               && localY <= tolerance)
             return o.id;
         } else if (o.typeId.equals("laser") || o.typeId.equals("flashlight")) {
-          if (localX >= -.34 - tolerance && localX <= tolerance
-              && Math.abs(localY) < Math.max(.1, tolerance))
+          if (localX >= -.012 - tolerance && localX <= tolerance
+              && Math.abs(localY) < Math.max(.005, tolerance))
             return o.id;
         } else if (Math.abs(localX) < Math.max(halfWidth, tolerance)
             && Math.abs(localY) < Math.max(h, tolerance))

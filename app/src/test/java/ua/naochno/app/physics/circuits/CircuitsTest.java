@@ -6,6 +6,15 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class CircuitsTest {
   final CircuitsLab lab = new CircuitsLab();
+  @Test public void smallComponentContactsFollowRotationAndGrid() {
+    SceneObject lamp = CircuitsLab.object("lamp", "lamp", .1, .2)
+        .transform(.1, .2, Math.PI / 2);
+    double[] a = CircuitGeometry.pin(lamp, "a"), b = CircuitGeometry.pin(lamp, "b");
+    assertEquals(.1, a[0], 1e-9);
+    assertEquals(.19, a[1], 1e-9);
+    assertEquals(.21, b[1], 1e-9);
+    assertEquals(.015, CircuitGeometry.snap(.014), 1e-9);
+  }
   @Test
   public void ohmSeriesParallelAndDivider() {
     double[] expected = {.09, .03, .09};

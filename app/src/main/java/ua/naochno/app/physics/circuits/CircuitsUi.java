@@ -26,7 +26,7 @@ public final class CircuitsUi implements LabUi {
     renderer.externalBodies = new HashSet<>(ids);
   }
   public double snapMetres() {
-    return .05;
+    return .005;
   }
   public List<DisplayOption> displayOptions() {
     return Collections.singletonList(new DisplayOption("current", "Напрям умовного струму", false));
@@ -160,7 +160,7 @@ public final class CircuitsUi implements LabUi {
         y = input.y;
         String pin = input.handleId != null && input.handleId.startsWith("pin:")
             ? input.handleId.substring(4)
-            : renderer.availablePin(session.scene(), x, y, .11);
+            : renderer.availablePin(session.scene(), x, y, .01);
         if (pending == null) {
           if (pin == null)
             return false;
@@ -177,7 +177,7 @@ public final class CircuitsUi implements LabUi {
       renderer.previewX = CircuitGeometry.snap(x);
       renderer.previewY = CircuitGeometry.snap(y);
       if (input.action == Input.Action.UP) {
-        String target = renderer.availablePin(session.scene(), x, y, .13);
+        String target = renderer.availablePin(session.scene(), x, y, .01);
         if (target != null && !target.equals(pending)) {
           final String a = pending, b = target;
           final List<double[]> route = new ArrayList<>(corners);
@@ -216,10 +216,10 @@ public final class CircuitsUi implements LabUi {
       if (in.action == Input.Action.DOWN) {
         x = in.x;
         y = in.y;
-        return CircuitGeometry.nearWire(session.scene(), x, y, .1) != null;
+        return CircuitGeometry.nearWire(session.scene(), x, y, .01) != null;
       }
       if (in.action == Input.Action.UP) {
-        String id = CircuitGeometry.nearWire(session.scene(), in.x, in.y, .1);
+        String id = CircuitGeometry.nearWire(session.scene(), in.x, in.y, .01);
         if (id != null)
           session.apply(s
               -> erase ? CircuitGeometry.removeWire(s, id)
@@ -311,8 +311,8 @@ public final class CircuitsUi implements LabUi {
         if (externalBodies.contains(o.id)) {
           continue;
         }
-        float x = p.x(o.x), y = p.y(o.y), half = .25f * p.pixelsPerMetre(),
-              body = .12f * p.pixelsPerMetre();
+        float x = p.x(o.x), y = p.y(o.y), half = .01f * p.pixelsPerMetre(),
+              body = .005f * p.pixelsPerMetre();
         paint.setColor(o.id.equals(selected) ? 0xff5a7eb5 : 0xff272b39);
         paint.setStrokeWidth(p.dp(o.id.equals(selected) ? 3 : 2));
         paint.setStyle(Paint.Style.STROKE);
@@ -333,10 +333,10 @@ public final class CircuitsUi implements LabUi {
           c.drawLine(-half, 0, -body, 0, paint);
           c.drawLine(body, 0, half, 0, paint);
           if (o.typeId.equals("source")) {
-            c.drawLine(-p.dp(5), -p.dp(18), -p.dp(5), p.dp(18), paint);
-            c.drawLine(p.dp(5), -p.dp(10), p.dp(5), p.dp(10), paint);
+            c.drawLine(-body*.35f, -body, -body*.35f, body, paint);
+            c.drawLine(body*.35f, -body*.6f, body*.35f, body*.6f, paint);
           } else if (o.typeId.equals("switch")) {
-            c.drawLine(-body, 0, body, (Boolean) o.properties.get("closed") ? 0 : -p.dp(20), paint);
+            c.drawLine(-body, 0, body, (Boolean) o.properties.get("closed") ? 0 : -body, paint);
           } else if (o.typeId.equals("lamp") || o.typeId.equals("ammeter")
               || o.typeId.equals("voltmeter")) {
             CircuitSolver.Reading r = solved.readings.get(o.id);
@@ -357,14 +357,14 @@ public final class CircuitsUi implements LabUi {
               c.drawText(o.typeId.equals("ammeter") ? "A" : "V", -p.dp(6), p.dp(6), paint);
             }
           } else if (o.typeId.equals("capacitor")) {
-            c.drawLine(-p.dp(5), -body, -p.dp(5), body, paint);
-            c.drawLine(p.dp(5), -body, p.dp(5), body, paint);
+            c.drawLine(-body*.35f, -body, -body*.35f, body, paint);
+            c.drawLine(body*.35f, -body, body*.35f, body, paint);
           } else if (o.typeId.equals("inductor")) {
             for (int j = 0; j < 4; j++)
               c.drawArc(-body + j * body * .5f, -body * .4f, -body + (j + 1) * body * .5f,
                   body * .4f, 180, 180, false, paint);
           } else
-            c.drawRect(-body, -p.dp(10), body, p.dp(10), paint);
+            c.drawRect(-body, -body, body, body, paint);
           paint.setStyle(Paint.Style.FILL);
           paint.setTextSize(p.dp(11));
           if (!o.typeId.equals("lamp")) {
@@ -402,9 +402,9 @@ public final class CircuitsUi implements LabUi {
       for (int i = 0; i < terminals.length; i++) {
         float x = p.x(terminals[i][0]), y = p.y(terminals[i][1]);
         paint.setStyle(Paint.Style.FILL); paint.setColor(Color.WHITE);
-        c.drawCircle(x, y, p.dp(7), paint);
+        c.drawCircle(x, y, p.dp(4), paint);
         paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.dp(2));
-        paint.setColor(0xff5a7eb5); c.drawCircle(x, y, p.dp(7), paint);
+        paint.setColor(0xff5a7eb5); c.drawCircle(x, y, p.dp(4), paint);
         paint.setStyle(Paint.Style.FILL); paint.setTextSize(p.dp(11));
         paint.setTextAlign(Paint.Align.CENTER); c.drawText(String.valueOf(i + 1), x, y + p.dp(19), paint);
         paint.setTextAlign(Paint.Align.LEFT);
@@ -414,7 +414,7 @@ public final class CircuitsUi implements LabUi {
     public String hitTest(Scene scene, Projection p, float x, float y) {
       for (int i = scene.objects.size() - 1; i >= 0; i--) {
         SceneObject o = scene.objects.get(i);
-        if (Math.hypot(x - p.x(o.x), y - p.y(o.y)) < Math.max(p.dp(24), p.pixelsPerMetre() * .2))
+        if (Math.hypot(x - p.x(o.x), y - p.y(o.y)) < Math.max(p.dp(18), p.pixelsPerMetre() * .01))
           return o.id;
       }
       return null;

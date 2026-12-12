@@ -141,11 +141,11 @@ public class UnifiedPhysicsTest {
     SceneObject lens = ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1, 1));
     double[] end = MechanicalAttachments.visibleSpringEnd(spring, lens);
     assertEquals(1, end[0], 1e-9);
-    assertEquals(.85, end[1], 1e-9);
+    assertEquals(.985, end[1], 1e-9);
     SceneObject prism = ScenePartition.qualify("optics", OpticsLab.object("prism", "prism", 1, 1));
     end = MechanicalAttachments.visibleSpringEnd(spring, prism);
     assertEquals(1, end[0], 1e-9);
-    assertEquals(.85, end[1], 1e-9);
+    assertEquals(.985, end[1], 1e-9);
     SceneObject rotated = lens.transform(1, 1, Math.PI / 2);
     end = MechanicalAttachments.visibleSpringEnd(spring, rotated);
     assertEquals(1, end[0], 1e-9);

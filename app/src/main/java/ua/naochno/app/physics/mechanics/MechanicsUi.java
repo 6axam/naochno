@@ -72,7 +72,7 @@ public final class MechanicsUi implements LabUi {
     for (int i = scene.objects.size() - 1; i >= 0; i--) {
       SceneObject o = scene.objects.get(i);
       if (MechanicsLab.isBody(o)
-          && Math.hypot(o.x - x, o.y - y) < Math.max(.14, o.number("radius")))
+          && Math.hypot(o.x - x, o.y - y) < Math.max(.02, o.number("radius")))
         return o.id;
     }
     return null;
@@ -143,7 +143,7 @@ public final class MechanicsUi implements LabUi {
       if (in.action == Input.Action.DOWN) {
         pendingBody = null;
         for (SceneObject o : session.scene().objects)
-          if (o.typeId.equals("spring") && Math.hypot(o.x - in.x, o.y - in.y) < .18) {
+          if (o.typeId.equals("spring") && Math.hypot(o.x - in.x, o.y - in.y) < .02) {
             from = o.id;
             renderer.connectionFrom = from;
             return true;

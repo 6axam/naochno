@@ -6,11 +6,11 @@ import ua.naochno.app.physics.core.*;
 public final class CircuitGeometry {
   private CircuitGeometry() {}
   public static double[] pin(SceneObject o, String port) {
-    double dx = CircuitSolver.onePin(o) ? 0 : (port.equals("a") ? -.25 : .25);
+    double dx = CircuitSolver.onePin(o) ? 0 : (port.equals("a") ? -.01 : .01);
     return new double[] {o.x + dx * Math.cos(o.angle), o.y + dx * Math.sin(o.angle)};
   }
   public static double snap(double x) {
-    return Math.rint(x / .05) * .05;
+    return Math.rint(x / .005) * .005;
   }
   public static String nearPin(Scene scene, double x, double y, double tolerance) {
     String hit = null;
@@ -41,7 +41,7 @@ public final class CircuitGeometry {
           points.add(new double[] {scene.state.get(key + "x"), scene.state.get(key + "y")});
       }
     } else if (Math.abs(a[1] - b[1]) < 1e-8) {
-      double offset = snap(a[1] + (c.fromPort.equals("a") ? -.1 : .1));
+      double offset = snap(a[1] + (c.fromPort.equals("a") ? -.015 : .015));
       points.add(new double[] {a[0], offset});
       points.add(new double[] {b[0], offset});
     } else if (Math.abs(a[1] - b[1]) > 1e-8) {

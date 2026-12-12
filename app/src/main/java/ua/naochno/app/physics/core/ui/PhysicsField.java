@@ -131,8 +131,10 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
     super.onSizeChanged(w, h, oldw, oldh);
     if (!cameraInitialized && w > 0 && h > 0) {
+      viewport.zoomAround(10f, 0, 0);
       viewport.panBy(w * .65f, h * .5f);
       cameraInitialized = true;
+      updateScale();
     }
   }
   void setMetresPerUnit(double value) {
@@ -153,13 +155,13 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   void resetCamera() {
     cancelAllTools();
     viewport.reset();
+    viewport.zoomAround(10f, 0, 0);
     viewport.panBy(getWidth() * .65f, getHeight() * .5f);
     updateScale();
     invalidate();
   }
   private void updateScale() {
-    scaleLabel = String.format(
-        java.util.Locale.ROOT, "%s · ×%.1f", Units.length(.2 * metresPerUnit), viewport.getScale());
+    scaleLabel = String.format(java.util.Locale.ROOT, "Масштаб ×%.2f", viewport.getScale());
   }
   void changed() {
     cancelTool();
@@ -285,19 +287,20 @@ final class PhysicsField extends View implements LabRenderer.Projection {
         c.drawLine(originX-dp(3), tick, originX+dp(3), tick, paint);
     paint.setStyle(Paint.Style.FILL);
     paint.setColor(0xff62758d);
-    paint.setTextSize(dp(11));
+    paint.setTextSize(dp(10));
     if (originX >= 0 && originX <= getWidth() && originY >= 0 && originY <= getHeight())
       c.drawText("0 · см",originX+dp(5),originY+dp(16),paint);
-    double displayed = labelStep;
-    while (getWidth() / (displayed * pixelsPerMetre()) > 1200) displayed *= 2;
     double left = worldX(0), right = worldX(getWidth());
+    double top = worldY(0), bottom = worldY(getHeight());
+    double largest = Math.max(Math.max(Math.abs(left), Math.abs(right)), Math.max(Math.abs(top), Math.abs(bottom)));
+    float minimumLabelSpacing = Math.max(dp(20), paint.measureText("−" + axisNumber(largest)) + dp(4));
+    double displayed = AxisSpacing.visibleInterval(labelStep, pixelsPerMetre(), minimumLabelSpacing);
     if (originY >= 0 && originY <= getHeight()) for (double value = Math.ceil(left / displayed) * displayed; value <= right; value += displayed) {
       if (Math.abs(value) < displayed * .001) continue;
       float px=x(value);
       c.drawLine(px, originY-dp(6), px, originY+dp(6), paint);
       c.drawText(axisNumber(value), px+dp(3), Math.min(getHeight()-dp(4), originY+dp(18)), paint);
     }
-    double top = worldY(0), bottom = worldY(getHeight());
     if (originX >= 0 && originX <= getWidth()) for (double value = Math.ceil(top / displayed) * displayed; value <= bottom; value += displayed) {
       if (Math.abs(value) < displayed * .001) continue;
       float py=y(value);
@@ -317,9 +320,6 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       } catch (IllegalArgumentException ignored) {}
     }
     paint.setColor(0xff272b39);
-    paint.setStrokeWidth(dp(2));
-    c.drawLine(dp(16), getHeight() - dp(40), dp(16) + dp(44) * viewport.getScale(),
-        getHeight() - dp(40), paint);
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(14));
     c.drawText(scaleLabel, dp(16), getHeight() - dp(16), paint);

@@ -22,7 +22,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final LabUi ui;
   private final List<LabTool> moduleTools;
   private final Map<LabTool, TextView> toolButtons = new LinkedHashMap<>();
-  private TextView toolMenuButton, gridButton, labelsButton, speedButton;
+  private TextView toolMenuButton, gridButton, labelsButton, speedButton, gridVisibilityButton;
   private double gridStep = .005, coordinateStep = .01;
   private final List<TextView> readings = new ArrayList<>();
   private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
@@ -201,7 +201,15 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tp.rightMargin = dp(6);
     canvas.addView(toolsScroll, tp);
     LinearLayout coordinateSettings = column();
-    coordinateSettings.addView(gridButton, new LinearLayout.LayoutParams(-1, dp(48)));
+    gridVisibilityButton = button("Сітка: увімкнена", () -> {
+      field.grid = !field.grid;
+      updateGridVisibilityButton();
+      field.invalidate();
+    });
+    coordinateSettings.addView(gridVisibilityButton, new LinearLayout.LayoutParams(-1, dp(48)));
+    LinearLayout.LayoutParams gridParams = new LinearLayout.LayoutParams(-1, dp(48));
+    gridParams.topMargin = dp(6);
+    coordinateSettings.addView(gridButton, gridParams);
     LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(-1, dp(48));
     labelsParams.topMargin = dp(6);
     coordinateSettings.addView(labelsButton, labelsParams);
@@ -302,6 +310,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     out.putDouble("speed", speed);
     out.putDouble("gridStep", gridStep);
     out.putDouble("coordinateStep", coordinateStep);
+    out.putBoolean("gridVisible", field.grid);
     for (Map.Entry<String, Boolean> option : displayValues.entrySet())
       out.putBoolean("overlay:" + option.getKey(), option.getValue());
     return out;
@@ -323,6 +332,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       speedButton.setText(format(speed) + "×");
       gridStep = saved.getDouble("gridStep", .005);
       coordinateStep = saved.getDouble("coordinateStep", .01);
+      field.grid = saved.getBoolean("gridVisible", true);
+      updateGridVisibilityButton();
       field.setSnap(gridStep);
       field.setLabelStep(coordinateStep);
       gridButton.setText("Сітка: " + spacingText(gridStep));
@@ -471,6 +482,9 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void adjustSpeed(double delta) {
     speed = Math.max(.25, Math.min(2, Math.round((speed + delta) * 4) / 4.0));
     speedButton.setText(format(speed) + "×");
+  }
+  private void updateGridVisibilityButton() {
+    gridVisibilityButton.setText(field.grid ? "Сітка: увімкнена" : "Сітка: вимкнена");
   }
   private String spacingText(double metres) {
     return metres < .01 ? format(metres * 1000) + " мм"
@@ -1119,9 +1133,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         .setTitle("Показати")
         .setMultiChoiceItems(labels, enabled,
             (a, n, b) -> {
-              if (n == 0)
+              if (n == 0) {
                 field.grid = b;
-              else if (n == 1)
+                updateGridVisibilityButton();
+              } else if (n == 1)
                 field.values = b;
               else {
                 String id = module.get(n - 2).id;
