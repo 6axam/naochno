@@ -43,6 +43,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final TextView play, undo, redo;
   private final FixedStepClock clock = new FixedStepClock();
   private String category = "Усі";
+  private final Set<String> expandedCatalogSections = new HashSet<>();
   private final Runnable exit;
   private long previousFrame;
   private Preset activePreset;
@@ -395,6 +396,28 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     int separator = spec.category.indexOf(" · ");
     return separator < 0 ? "" : spec.category.substring(separator + 3);
   }
+  private LinearLayout catalogSection(LinearLayout parent, String key, String title, boolean searching, boolean nested) {
+    LinearLayout content = column();
+    boolean expanded = searching || expandedCatalogSections.contains(key);
+    TextView heading = text((expanded ? "▾  " : "▸  ") + title, nested ? 13 : 16, true);
+    if (nested) heading.setTextColor(MUTED);
+    heading.setPadding(dp(nested ? 18 : 8), dp(10), dp(8), dp(10));
+    heading.setMinHeight(dp(48));
+    heading.setGravity(Gravity.CENTER_VERTICAL);
+    heading.setFocusable(true);
+    content.setVisibility(expanded ? VISIBLE : GONE);
+    heading.setContentDescription(title + (expanded ? ", згорнути" : ", розгорнути"));
+    heading.setOnClickListener(v -> {
+      boolean open = content.getVisibility() != VISIBLE;
+      content.setVisibility(open ? VISIBLE : GONE);
+      if (open) expandedCatalogSections.add(key); else expandedCatalogSections.remove(key);
+      heading.setText((open ? "▾  " : "▸  ") + title);
+      heading.setContentDescription(title + (open ? ", згорнути" : ", розгорнути"));
+    });
+    parent.addView(heading);
+    parent.addView(content);
+    return content;
+  }
   private void populateCatalog() {
     categories.removeAllViews();
     Set<String> names = new LinkedHashSet<>();
@@ -424,21 +447,18 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       if (!groups.containsKey(s.category)) groups.put(s.category, new ArrayList<>());
       groups.get(s.category).add(s);
     }
-    String previousTopic = "";
+    Map<String, LinearLayout> topicContents = new LinkedHashMap<>();
     for (List<ObjectSpec> group : groups.values()) {
       ObjectSpec first = group.get(0);
       String topic = catalogTopic(first), subcategory = catalogSubcategory(first);
-      if (!topic.equals(previousTopic)) {
-        TextView title = text(topic, 16, true);
-        title.setPadding(dp(8), dp(14), dp(8), dp(4));
-        items.addView(title);
-        previousTopic = topic;
+      LinearLayout topicContent = topicContents.get(topic);
+      if (topicContent == null) {
+        topicContent = catalogSection(items, "topic:" + topic, topic, !query.isEmpty(), false);
+        topicContents.put(topic, topicContent);
       }
+      LinearLayout groupContent = topicContent;
       if (!subcategory.isEmpty()) {
-        TextView heading = text(subcategory, 13, true);
-        heading.setTextColor(MUTED);
-        heading.setPadding(dp(8), dp(7), dp(8), dp(4));
-        items.addView(heading);
+        groupContent = catalogSection(topicContent, "group:" + first.category, subcategory, !query.isEmpty(), true);
       }
       for (ObjectSpec s : group) {
         LinearLayout entry = row();
@@ -475,7 +495,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         });
         LinearLayout.LayoutParams entryParams = new LinearLayout.LayoutParams(-1, -2);
         entryParams.bottomMargin = dp(4);
-        items.addView(entry, entryParams);
+        groupContent.addView(entry, entryParams);
       }
     }
     if (groups.isEmpty()) items.addView(text("Нічого не знайдено", 16, false));
