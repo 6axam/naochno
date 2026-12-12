@@ -22,6 +22,7 @@ public final class UnifiedSession extends BaseLabSession {
   private static Scene project(Scene scene, String id) {
     if (id.equals("mechanics")) return MechanicalAttachments.project(scene);
     if (id.equals("circuits")) return CircuitBridge.project(scene);
+    if (id.equals("magnetism")) return MagneticCircuit.project(scene);
     return ScenePartition.extract(scene, id);
   }
   private static Scene replace(Scene scene, String id, Scene part) {
@@ -69,12 +70,13 @@ public final class UnifiedSession extends BaseLabSession {
       boolean changed = false;
       for (SceneObject o : after.objects) {
         SceneObject old = before.object(o.id);
-        if (o.x != old.x || o.y != old.y || o.angle != old.angle) { changed = true; break; }
+        if (o.x != old.x || o.y != old.y || o.angle != old.angle || !o.properties.equals(old.properties)) { changed = true; break; }
       }
       if (changed) module.open(after);
       if (module.timeDependent() && !module.scene().objects.isEmpty()) module.step(dt);
       moved = replace(moved, id, module.scene());
     }
+    modules.get("circuits").open(project(moved, "circuits"));
     publish(moved);
   }
   public List<Measurement> measurements(String objectId) {

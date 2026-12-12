@@ -5,6 +5,30 @@ import java.util.*;
 import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class FluidsTest {
+  @Test public void branchesCanConnectVesselsAndPipesAndConserveLiquid() {
+    Scene scene = Scene.empty()
+        .add(FluidsLab.object("tank", "a", 0, 0, "volume", .04))
+        .add(FluidsLab.object("tank", "b", 1, 0, "volume", .01))
+        .add(FluidsLab.object("tank", "c", 2, 0, "volume", .02))
+        .add(FluidsLab.object("tank", "d", 3, 0, "volume", .015));
+    scene = PipeTopology.connect(scene, "a", "b", "ab");
+    scene = PipeTopology.connect(scene, "c", "d", "cd");
+    scene = PipeTopology.connect(scene, PipeTopology.PIPE + "ab", PipeTopology.PIPE + "cd", "branch");
+    assertEquals("branch:ab", scene.connections.get(2).fromPort);
+    assertEquals("branch:cd", scene.connections.get(2).toPort);
+    LabSession session = new FluidsLab().createSession();
+    session.open(scene);
+    double total = .085;
+    session.step(.01);
+    assertTrue(session.scene().object("a").number("volume") < .04);
+    assertTrue(session.scene().object("a").number("volume") > .085 / 4);
+    for (int i=0; i<600; i++) session.step(.01);
+    double sum = 0;
+    for (SceneObject vessel : session.scene().objects) sum += vessel.number("volume");
+    assertEquals(total, sum, 1e-10);
+    assertEquals(FluidsLab.level(session.scene(), session.scene().object("a")),
+        FluidsLab.level(session.scene(), session.scene().object("d")), 1e-5);
+  }
   @Test
   public void communicatingVesselsIncludeImmersionAndRebalanceAfterBodyMotion() {
     FluidsLab lab = new FluidsLab();
@@ -14,19 +38,23 @@ public class FluidsTest {
     session.open(initial);
     double total =
         initial.object("left").number("volume") + initial.object("right").number("volume");
+    double initialDifference = Math.abs(FluidsLab.level(initial, initial.object("left"))
+        - FluidsLab.level(initial, initial.object("right")));
     session.step(1.0 / 120);
-    assertEquals(.74, FluidsLab.level(session.scene(), session.scene().object("left")), 1e-10);
-    assertEquals(.74, FluidsLab.level(session.scene(), session.scene().object("right")), 1e-10);
+    double firstDifference = Math.abs(FluidsLab.level(session.scene(), session.scene().object("left"))
+        - FluidsLab.level(session.scene(), session.scene().object("right")));
+    assertTrue(firstDifference > 0 && firstDifference < initialDifference);
     session.apply(Commands.property("body", FluidsLab.spec("wood").property("released"), true));
     for (int i = 0; i < 120; i++) {
       session.step(1.0 / 120);
       Scene scene = session.scene();
-      assertEquals(FluidsLab.level(scene, scene.object("left")),
-          FluidsLab.level(scene, scene.object("right")), 1e-10);
       assertEquals(total,
           scene.object("left").number("volume") + scene.object("right").number("volume"), 1e-12);
     }
     assertTrue(session.scene().object("body").y < initial.object("body").y);
+    for (int i = 0; i < 720; i++) session.step(1.0 / 120);
+    assertEquals(FluidsLab.level(session.scene(), session.scene().object("left")),
+        FluidsLab.level(session.scene(), session.scene().object("right")), 1e-5);
   }
   @Test
   public void zeroGravityPreservesIndividualConnectedVesselVolumes() {

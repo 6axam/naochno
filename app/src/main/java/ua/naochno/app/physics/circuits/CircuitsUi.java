@@ -22,6 +22,7 @@ public final class CircuitsUi implements LabUi {
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
   /** Shared-scene proxies have their own visual body and no exposed circuit terminals. */
+  public void setOverlayBodies(Set<String> ids) { renderer.overlayBodies = new HashSet<>(ids); }
   public void setExternalBodies(Set<String> ids) {
     renderer.externalBodies = new HashSet<>(ids);
   }
@@ -239,6 +240,7 @@ public final class CircuitsUi implements LabUi {
     CircuitSolver.Result solved;
     boolean showCurrent;
     Set<String> externalBodies = Collections.emptySet();
+    Set<String> overlayBodies = Collections.emptySet();
     String availablePin(Scene scene, double x, double y, double tolerance) {
       if (externalBodies.isEmpty()) return CircuitGeometry.nearPin(scene, x, y, tolerance);
       List<SceneObject> visible = new ArrayList<>();
@@ -311,6 +313,14 @@ public final class CircuitsUi implements LabUi {
         if (externalBodies.contains(o.id)) {
           continue;
         }
+        if (overlayBodies.contains(o.id)) {
+          paint.setColor(0xff272b39); paint.setStyle(Paint.Style.FILL);
+          for (String port : new String[]{"a", "b"}) {
+            double[] pin = CircuitGeometry.pin(o, port);
+            c.drawCircle(p.x(pin[0]), p.y(pin[1]), p.dp(3), paint);
+          }
+          continue;
+        }
         float x = p.x(o.x), y = p.y(o.y), half = .01f * p.pixelsPerMetre(),
               body = .005f * p.pixelsPerMetre();
         paint.setColor(o.id.equals(selected) ? 0xff5a7eb5 : 0xff272b39);
@@ -330,8 +340,9 @@ public final class CircuitsUi implements LabUi {
             c.drawCircle(0, 0, p.dp(5), paint);
           }
         } else {
-          c.drawLine(-half, 0, -body, 0, paint);
-          c.drawLine(body, 0, half, 0, paint);
+          boolean light = o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight");
+          if (light) { c.drawLine(0, -half, 0, -body, paint); c.drawLine(0, body, 0, half, paint); }
+          else { c.drawLine(-half, 0, -body, 0, paint); c.drawLine(body, 0, half, 0, paint); }
           if (o.typeId.equals("source")) {
             c.drawLine(-body*.35f, -body, -body*.35f, body, paint);
             c.drawLine(body*.35f, -body*.6f, body*.35f, body*.6f, paint);
@@ -371,12 +382,13 @@ public final class CircuitsUi implements LabUi {
               c.drawArc(-body + j * body * .5f, -body * .4f, -body + (j + 1) * body * .5f,
                   body * .4f, 180, 180, false, paint);
           } else
-            c.drawRect(-body, -body, body, body, paint);
+            c.drawRect(-body, -body*.5f, body, body*.5f, paint);
           paint.setStyle(Paint.Style.FILL);
           paint.setTextSize(p.dp(11));
-          if (!o.typeId.equals("lamp") && !o.typeId.equals("laser") && !o.typeId.equals("flashlight")) {
-            c.drawText("a", -half - p.dp(4), -p.dp(10), paint);
-            c.drawText("b", half - p.dp(4), -p.dp(10), paint);
+          if (o.typeId.equals("source")) {
+            boolean positiveA = o.number("voltage") >= 0;
+            c.drawText(positiveA ? "+" : "−", -half - p.dp(4), -p.dp(10), paint);
+            c.drawText(positiveA ? "−" : "+", half - p.dp(4), -p.dp(10), paint);
           }
         }
         if (showCurrent && !CircuitSolver.onePin(o)) {
@@ -395,8 +407,11 @@ public final class CircuitsUi implements LabUi {
         paint.setStyle(Paint.Style.FILL);
         paint.setTextSize(p.dp(14));
         paint.setColor(0xff272b39);
-        if (values)
-          c.drawText(labels.get(o.id), x + p.dp(10), y - p.dp(32), paint);
+        if (values) {
+          paint.setTextAlign(Paint.Align.CENTER);
+          c.drawText(labels.get(o.id), x, y - Math.max(p.dp(24), body + p.dp(16)), paint);
+          paint.setTextAlign(Paint.Align.LEFT);
+        }
         if (o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight")) lampTerminals(c, p, pins.get(o.id));
         else for (int pinIndex = 0; pinIndex < pins.get(o.id).length; pinIndex++) {
           double[] v = pins.get(o.id)[pinIndex];
@@ -413,7 +428,7 @@ public final class CircuitsUi implements LabUi {
         paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.dp(2));
         paint.setColor(0xff5a7eb5); c.drawCircle(x, y, p.dp(4), paint);
         paint.setStyle(Paint.Style.FILL); paint.setTextSize(p.dp(11));
-        paint.setTextAlign(Paint.Align.CENTER); c.drawText(String.valueOf(i + 1), x, y + p.dp(19), paint);
+        paint.setTextAlign(Paint.Align.CENTER); c.drawText(i == 0 ? "+" : "−", x + p.dp(10), y + p.dp(4), paint);
         paint.setTextAlign(Paint.Align.LEFT);
       }
     }

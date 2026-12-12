@@ -22,7 +22,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final LabUi ui;
   private final List<LabTool> moduleTools;
   private final Map<LabTool, TextView> toolButtons = new LinkedHashMap<>();
-  private TextView toolMenuButton, gridButton, labelsButton, speedButton, gridVisibilityButton;
+  private TextView toolMenuButton, gridButton, labelsButton, speedButton, gridVisibilityButton, axesButton;
   private double gridStep = .005, coordinateStep = .01;
   private final List<TextView> readings = new ArrayList<>();
   private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
@@ -206,11 +206,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       updateGridVisibilityButton();
       field.invalidate();
     });
-    coordinateSettings.addView(gridVisibilityButton, new LinearLayout.LayoutParams(-1, dp(48)));
-    LinearLayout.LayoutParams gridParams = new LinearLayout.LayoutParams(-1, dp(48));
+    coordinateSettings.addView(gridVisibilityButton, new LinearLayout.LayoutParams(-1, dp(40)));
+    axesButton = button("Осі: увімкнені", () -> { field.axes = !field.axes; updateAxesButton(); field.invalidate(); });
+    LinearLayout.LayoutParams axesParams = new LinearLayout.LayoutParams(-1, dp(40)); axesParams.topMargin = dp(6);
+    coordinateSettings.addView(axesButton, axesParams);
+    LinearLayout.LayoutParams gridParams = new LinearLayout.LayoutParams(-1, dp(40));
     gridParams.topMargin = dp(6);
     coordinateSettings.addView(gridButton, gridParams);
-    LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(-1, dp(48));
+    LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(-1, dp(40));
     labelsParams.topMargin = dp(6);
     coordinateSettings.addView(labelsButton, labelsParams);
     LayoutParams coordinatesParams = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
@@ -311,6 +314,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     out.putDouble("gridStep", gridStep);
     out.putDouble("coordinateStep", coordinateStep);
     out.putBoolean("gridVisible", field.grid);
+    out.putBoolean("axesVisible", field.axes);
     for (Map.Entry<String, Boolean> option : displayValues.entrySet())
       out.putBoolean("overlay:" + option.getKey(), option.getValue());
     return out;
@@ -334,6 +338,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       coordinateStep = saved.getDouble("coordinateStep", .01);
       field.grid = saved.getBoolean("gridVisible", true);
       updateGridVisibilityButton();
+      field.axes = saved.getBoolean("axesVisible", true);
+      updateAxesButton();
       field.setSnap(gridStep);
       field.setLabelStep(coordinateStep);
       gridButton.setText("Сітка: " + spacingText(gridStep));
@@ -486,6 +492,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void updateGridVisibilityButton() {
     gridVisibilityButton.setText(field.grid ? "Сітка: увімкнена" : "Сітка: вимкнена");
   }
+  private void updateAxesButton() { axesButton.setText(field.axes ? "Осі: увімкнені" : "Осі: вимкнені"); }
   private String spacingText(double metres) {
     return metres < .01 ? format(metres * 1000) + " мм"
         : metres < 1 ? format(metres * 100) + " см" : format(metres) + " м";
@@ -765,6 +772,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       description.setPadding(dp(12), dp(12), dp(12), dp(12));
       description.setBackground(shape(BLUE, 12));
       inspectorBody.addView(description);
+      TextView detail = text(PhysicsDescriptions.detailed(spec), 15, false);
+      detail.setPadding(dp(12), dp(12), dp(12), dp(12));
+      detail.setBackground(shape(BLUE, 12));
+      LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(-1, -2);
+      detailParams.topMargin = dp(8); inspectorBody.addView(detail, detailParams);
       inspector.setVisibility(VISIBLE);
       return;
     }

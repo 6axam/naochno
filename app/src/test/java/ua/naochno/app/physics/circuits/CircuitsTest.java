@@ -10,9 +10,10 @@ public class CircuitsTest {
     SceneObject lamp = CircuitsLab.object("lamp", "lamp", .1, .2)
         .transform(.1, .2, Math.PI / 2);
     double[] a = CircuitGeometry.pin(lamp, "a"), b = CircuitGeometry.pin(lamp, "b");
-    assertEquals(.1, a[0], 1e-9);
-    assertEquals(.19, a[1], 1e-9);
-    assertEquals(.21, b[1], 1e-9);
+    assertEquals(.11, a[0], 1e-9);
+    assertEquals(.2, a[1], 1e-9);
+    assertEquals(.09, b[0], 1e-9);
+    assertEquals(.2, b[1], 1e-9);
     assertEquals(.015, CircuitGeometry.snap(.014), 1e-9);
   }
   @Test

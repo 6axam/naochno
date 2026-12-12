@@ -89,10 +89,14 @@ public final class FluidsUi implements LabUi {
           for (SceneObject o : session.scene().objects)
             if (FluidsLab.isTank(o)
                 && Math.hypot(o.x + o.number("width") / 2 - in.x, o.y + o.number("height") - in.y)
-                    < .2) {
+                    < renderer.portTolerance()) {
               pending = o.id;
               break;
             }
+        if (pending == null) {
+          String pipe = renderer.pipeAt(session.scene(), in.x, in.y);
+          if (pipe != null) pending = PipeTopology.PIPE + pipe;
+        }
         return true;
       }
       if (in.action == Input.Action.UP && pending != null) {
@@ -101,16 +105,7 @@ public final class FluidsUi implements LabUi {
           renderer.first = first;
         } else if (!first.equals(pending)) {
           String a = first, b = pending;
-          SceneObject left = session.scene().object(a), right = session.scene().object(b);
-          if (Math.abs(left.number("rho") - right.number("rho")) > .01) {
-            cancel();
-            return true;
-          }
-          session.apply(scene -> {
-            List<Scene.Connection> links = new ArrayList<>(scene.connections);
-            links.add(new Scene.Connection(UUID.randomUUID().toString(), a, "bottom", b, "bottom"));
-            return new Scene(scene.objects, links, scene.state);
-          });
+          session.apply(scene -> PipeTopology.connect(scene, a, b, UUID.randomUUID().toString()));
           cancel();
         }
         pending = null;
@@ -129,6 +124,37 @@ public final class FluidsUi implements LabUi {
     private final RectF rect = new RectF();
     boolean scale = true, forces = true;
     String first;
+    private Projection projection;
+    double portTolerance() { return projection == null ? .01 : projection.dp(20) / projection.pixelsPerMetre(); }
+    String pipeAt(Scene scene, double x, double y) {
+      return projection == null ? null : hitConnection(scene, projection, projection.x(x), projection.y(y));
+    }
+    private float[] port(SceneObject object, Projection p) {
+      return new float[] {p.x(object.x + object.number("width") / 2), p.y(object.y + object.number("height"))};
+    }
+    private float[] nearest(float[][] route, float x, float y) {
+      float best = Float.POSITIVE_INFINITY, bx = x, by = y;
+      for (int i = 1; i < route.length; i++) {
+        float[] a=route[i-1], b=route[i]; float dx=b[0]-a[0], dy=b[1]-a[1], d=dx*dx+dy*dy;
+        float t=d == 0 ? 0 : Math.max(0, Math.min(1, ((x-a[0])*dx+(y-a[1])*dy)/d));
+        float px=a[0]+dx*t, py=a[1]+dy*t, distance=(px-x)*(px-x)+(py-y)*(py-y);
+        if (distance < best) { best=distance; bx=px; by=py; }
+      }
+      return new float[] {bx, by};
+    }
+    private float[][] route(Scene scene, Scene.Connection link, Projection p, int depth) {
+      float[] a=port(scene.object(link.fromId),p), b=port(scene.object(link.toId),p);
+      if (depth < 12 && link.fromPort.startsWith(PipeTopology.BRANCH)) {
+        Scene.Connection parent=PipeTopology.find(scene, link.fromPort.substring(PipeTopology.BRANCH.length()));
+        if (parent != null && parent != link) a=nearest(route(scene,parent,p,depth+1),b[0],b[1]);
+      }
+      if (depth < 12 && link.toPort.startsWith(PipeTopology.BRANCH)) {
+        Scene.Connection parent=PipeTopology.find(scene, link.toPort.substring(PipeTopology.BRANCH.length()));
+        if (parent != null && parent != link) b=nearest(route(scene,parent,p,depth+1),a[0],a[1]);
+      }
+      float bottom=Math.max(a[1],b[1])+p.dp(25);
+      return new float[][] {a, {a[0],bottom}, {b[0],bottom}, b};
+    }
     private void text(Canvas c, Projection p, String value, float x, float y, int color) {
       paint.setColor(color);
       paint.setStyle(Paint.Style.FILL);
@@ -136,6 +162,7 @@ public final class FluidsUi implements LabUi {
       c.drawText(value, x, y, paint);
     }
     public void draw(Canvas c, Scene scene, Projection p, String selected, boolean values) {
+      projection = p;
       for (int i = 0; i < scene.connections.size(); i++) {
         Scene.Connection link = scene.connections.get(i);
         SceneObject a = scene.object(link.fromId), b = scene.object(link.toId);
@@ -144,13 +171,10 @@ public final class FluidsUi implements LabUi {
         paint.setColor((Boolean) a.properties.get("open") && (Boolean) b.properties.get("open")
                 ? 0xff5a7eb5
                 : 0xff777d8f);
-        float ax = p.x(a.x + a.number("width") / 2), ay = p.y(a.y + a.number("height")),
-              bx = p.x(b.x + b.number("width") / 2), by = p.y(b.y + b.number("height"));
+        float[][] points = route(scene, link, p, 0);
         vessel.reset();
-        vessel.moveTo(ax, ay);
-        vessel.lineTo(ax, Math.max(ay, by) + p.dp(25));
-        vessel.lineTo(bx, Math.max(ay, by) + p.dp(25));
-        vessel.lineTo(bx, by);
+        vessel.moveTo(points[0][0], points[0][1]);
+        for (int point=1; point<points.length; point++) vessel.lineTo(points[point][0], points[point][1]);
         if (selectedLink(selected, link.id))
           paint.setColor(0xff272b39);
         c.drawPath(vessel, paint);
@@ -286,11 +310,9 @@ public final class FluidsUi implements LabUi {
     public String hitConnection(Scene scene, Projection p, float x, float y) {
       for (int i = scene.connections.size() - 1; i >= 0; i--) {
         Scene.Connection c = scene.connections.get(i);
-        SceneObject a = scene.object(c.fromId), b = scene.object(c.toId);
-        if (LinkGeometry.pipeHit(x, y, p.x(a.x + a.number("width") / 2),
-                p.y(a.y + a.number("height")), p.x(b.x + b.number("width") / 2),
-                p.y(b.y + b.number("height")), p.dp(25), p.dp(24)))
-          return c.id;
+        float[][] points=route(scene,c,p,0);
+        float[] hit=nearest(points,x,y);
+        if (Math.hypot(hit[0]-x,hit[1]-y) <= p.dp(14)) return c.id;
       }
       return null;
     }

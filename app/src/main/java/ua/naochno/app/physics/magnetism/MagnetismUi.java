@@ -14,8 +14,8 @@ public final class MagnetismUi implements LabUi {
     return renderer;
   }
   public List<DisplayOption> displayOptions() {
-    return Arrays.asList(new DisplayOption("vectors", "Вектори B", true),
-        new DisplayOption("lines", "Лінії сумарного поля", false));
+    return Arrays.asList(new DisplayOption("vectors", "Вектори B", false),
+        new DisplayOption("lines", "Лінії сумарного поля", true));
   }
   public void setDisplayOption(String id, boolean enabled) {
     if (id.equals("vectors"))
@@ -77,7 +77,7 @@ public final class MagnetismUi implements LabUi {
     final double[] b = new double[3];
     final float[] gridX = new float[240], gridY = new float[240], bx = new float[240],
                   by = new float[240];
-    final float[] fieldLines = new float[8 * 180 * 4];
+    final float[] fieldLines = new float[16 * 2 * 180 * 4];
     int lineSize;
     final Map<String, String> labels = new LinkedHashMap<>();
     Scene labelScene, sourceScene;
@@ -85,7 +85,7 @@ public final class MagnetismUi implements LabUi {
     float oldScale;
     double oldLeft, oldTop;
     int oldWidth, oldHeight;
-    boolean vectors = true, lines;
+    boolean vectors, lines = true;
     void refresh(Scene scene, Projection p, int width, int height) {
       boolean sameObjects = labelScene != null && labelScene.objects.size() == scene.objects.size();
       if (sameObjects)
@@ -128,25 +128,33 @@ public final class MagnetismUi implements LabUi {
         }
       lineSize = 0;
       if (lines) {
-        for (int seed = 0; seed < 8; seed++) {
-          double x = p.worldX(width * (seed + .5f) / 8), y = p.worldY(height * .18f);
+        SceneObject source = null;
+        for (SceneObject object : scene.objects)
+          if (MagneticField.isSource(object)) { source = object; break; }
+        for (int seed = 0; seed < 16 && source != null; seed++) for (int sign : new int[] {-1, 1}) {
+          double seedAngle = 2 * Math.PI * seed / 16;
+          double seedRadius = Math.max(.01, p.dp(20) / p.pixelsPerMetre());
+          double startX = source.x + seedRadius * Math.cos(seedAngle), startY = source.y + seedRadius * Math.sin(seedAngle);
+          double x = startX, y = startY, delta = sign * p.dp(5) / p.pixelsPerMetre();
           for (int step = 0; step < 180; step++) {
             field.sample(x, y, null, b);
             double magnitude = Math.hypot(b[0], b[1]);
             if (magnitude < 1e-15)
               break;
-            double midX = x + .01 * b[0] / magnitude, midY = y + .01 * b[1] / magnitude;
+            double midX = x + delta*.5 * b[0] / magnitude, midY = y + delta*.5 * b[1] / magnitude;
             field.sample(midX, midY, null, b);
             magnitude = Math.hypot(b[0], b[1]);
             if (magnitude < 1e-15)
               break;
-            double nextX = x + .02 * b[0] / magnitude, nextY = y + .02 * b[1] / magnitude;
+            double nextX = x + delta * b[0] / magnitude, nextY = y + delta * b[1] / magnitude;
             fieldLines[lineSize++] = p.x(x);
             fieldLines[lineSize++] = p.y(y);
             fieldLines[lineSize++] = p.x(nextX);
             fieldLines[lineSize++] = p.y(nextY);
             x = nextX;
             y = nextY;
+            if (p.x(x) < -p.dp(10) || p.x(x) > width+p.dp(10) || p.y(y) < -p.dp(10) || p.y(y) > height+p.dp(10)
+                || (step > 12 && Math.hypot(x-startX, y-startY) < Math.abs(delta))) break;
           }
         }
       }
@@ -235,7 +243,7 @@ public final class MagnetismUi implements LabUi {
           }
         } else if (type.equals("galvanometer")) {
           c.drawArc(-p.dp(26), -p.dp(26), p.dp(26), p.dp(26), 190, 160, false, paint);
-          double current = 0;
+          double current = scene.state.containsKey(o.id + ".circuitCurrent") ? scene.state.get(o.id + ".circuitCurrent") : 0;
           for (Scene.Connection link : scene.connections)
             if (link.toId.equals(o.id)) {
               Double emf = scene.state.get(link.fromId + ".emf");

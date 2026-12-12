@@ -18,7 +18,7 @@ public final class PhysicsObjectSizing {
         return object.property("width", .03).property("height", .03)
             .property("depth", .03).property("volume", .0000135);
       if (nativeType.equals("wood") || nativeType.equals("metal") || nativeType.equals("shell"))
-        return object.property("mass", object.number("mass") * .027).property("volume", .000027);
+        return object.property("mass", object.number("mass") * .001).property("volume", .000001);
     }
     if (group.equals("electrostatics")) {
       if (nativeType.equals("plates")) return object.property("separation", .01).property("height", .03);

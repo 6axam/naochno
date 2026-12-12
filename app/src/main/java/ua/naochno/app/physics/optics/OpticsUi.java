@@ -178,10 +178,17 @@ public final class OpticsUi implements LabUi {
           }
           if (OpticsLab.isLens(type)) {
             float h = (float) o.number("aperture") * p.pixelsPerMetre() * .5f;
+            float width = Math.min(p.dp(14), Math.max(p.dp(3), h*.45f));
             path.reset();
-            path.moveTo(0, -h);
-            path.quadTo(type.equals("converging") ? p.dp(14) : -p.dp(8), 0, 0, h);
-            path.quadTo(type.equals("converging") ? -p.dp(14) : p.dp(8), 0, 0, -h);
+            if (type.equals("converging")) {
+              path.moveTo(0, -h); path.quadTo(width*2, 0, 0, h);
+              path.quadTo(-width*2, 0, 0, -h);
+            } else {
+              path.moveTo(-width, -h); path.quadTo(-width*.05f, 0, -width, h);
+              path.lineTo(width, h); path.quadTo(width*.05f, 0, width, -h); path.close();
+            }
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0x445a9ed1); c.drawPath(path, paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0xff5a7eb5);
             c.drawPath(path, paint);
             if (axis) {
               paint.setPathEffect(dashed);

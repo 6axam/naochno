@@ -6,8 +6,11 @@ import ua.naochno.app.physics.core.*;
 public final class CircuitGeometry {
   private CircuitGeometry() {}
   public static double[] pin(SceneObject o, String port) {
-    double dx = CircuitSolver.onePin(o) ? 0 : (port.equals("a") ? -.01 : .01);
-    return new double[] {o.x + dx * Math.cos(o.angle), o.y + dx * Math.sin(o.angle)};
+    double offset = CircuitSolver.onePin(o) ? 0 : (port.equals("a") ? -.01 : .01);
+    boolean light = o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight");
+    double dx = light ? 0 : offset, dy = light ? offset : 0;
+    return new double[] {o.x + dx * Math.cos(o.angle) - dy * Math.sin(o.angle),
+        o.y + dx * Math.sin(o.angle) + dy * Math.cos(o.angle)};
   }
   public static double snap(double x) {
     return Math.rint(x / .005) * .005;

@@ -224,13 +224,17 @@ public final class UnifiedUi implements LabUi {
       last = scene;
       parts.clear();
       for (String lab : modules.keySet()) parts.put(lab, lab.equals("circuits")
-          ? CircuitBridge.project(scene) : ScenePartition.extract(scene, lab));
+          ? CircuitBridge.project(scene) : lab.equals("magnetism") ? MagneticCircuit.project(scene) : ScenePartition.extract(scene, lab));
       Set<String> opticalBulbs = new HashSet<>();
       Set<String> electricalSources = new HashSet<>();
-      for (SceneObject object : scene.objects)
+      Set<String> magneticDevices = new HashSet<>();
+      for (SceneObject object : scene.objects) {
         if (object.typeId.equals("optics:bulb")) opticalBulbs.add(object.id);
-        else if (object.typeId.equals("circuits:laser") || object.typeId.equals("circuits:flashlight")) electricalSources.add(object.id);
+        if (object.typeId.equals("circuits:laser") || object.typeId.equals("circuits:flashlight")) electricalSources.add(object.id);
+        if (CircuitBridge.isMagneticDevice(object)) magneticDevices.add(object.id);
+      }
       ((CircuitsUi) modules.get("circuits")).setExternalBodies(opticalBulbs);
+      ((CircuitsUi) modules.get("circuits")).setOverlayBodies(magneticDevices);
       ((OpticsUi) modules.get("optics")).setHiddenSourceBodies(electricalSources);
       Set<String> attachedSprings = new HashSet<>();
       for (Scene.Connection link : scene.connections)

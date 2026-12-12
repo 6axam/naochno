@@ -17,6 +17,19 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void magneticCoilUsesCurrentFromConnectedCircuit() throws Exception {
+    Scene scene = Scene.empty()
+        .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", 0, 0)))
+        .add(ScenePartition.qualify("magnetism", ua.naochno.app.physics.magnetism.MagnetismLab.object("coil", "solenoid", .1, 0)));
+    scene = link(scene, "one", "battery", "a", "coil", "a");
+    scene = link(scene, "two", "battery", "b", "coil", "b");
+    LabSession session = new UnifiedLab().createSession();
+    session.open(SceneJson.decode("unified", SceneJson.encode("unified", scene)));
+    assertTrue(Math.abs(MagneticCircuit.project(session.scene()).object("coil").number("current")) > .01);
+    session.step(.01);
+    session.apply(Commands.removeConnection("two"));
+    assertEquals(0, MagneticCircuit.project(session.scene()).object("coil").number("current"), 1e-8);
+  }
   @Test public void newPhysicalObjectsFitSmallWorkspaceAndRemainValid() {
     String[] types = {"mechanics:floor", "mechanics:spring", "fluids:tank", "fluids:wood", "electrostatics:plates", "electrostatics:ruler",
         "magnetism:loop", "magnetism:solenoid", "magnetism:pickup", "waves:string"};
@@ -32,7 +45,7 @@ public class UnifiedPhysicsTest {
       if (type.equals("mechanics:floor")) assertEquals(.03, object.number("length"), 1e-12);
       if (type.equals("mechanics:spring")) assertEquals(.03, object.number("rest"), 1e-12);
       if (type.equals("fluids:wood")) {
-        assertEquals(.03, Math.cbrt(object.number("volume")), 1e-12);
+        assertEquals(.01, Math.cbrt(object.number("volume")), 1e-12);
         assertEquals(500, object.number("mass") / object.number("volume"), 1e-9);
       }
       if (type.equals("magnetism:loop")) assertEquals(.015, object.number("radius"), 1e-12);

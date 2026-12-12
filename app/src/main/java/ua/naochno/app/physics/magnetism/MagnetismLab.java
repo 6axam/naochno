@@ -175,6 +175,7 @@ public final class MagnetismLab implements PhysicsLab {
       return scene().state.containsKey(id + ".emf") ? scene().state.get(id + ".emf") : 0;
     }
     public double meterCurrent(String id) {
+      if (scene().state.containsKey(id + ".circuitCurrent")) return scene().state.get(id + ".circuitCurrent");
       for (Scene.Connection c : scene().connections)
         if (c.toId.equals(id))
           return emf(c.fromId)

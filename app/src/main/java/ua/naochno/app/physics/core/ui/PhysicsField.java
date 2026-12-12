@@ -38,7 +38,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private boolean rotationChanged, consumeMultiTouch;
   String selectedId;
   LabTool tool = LabTool.SELECT;
-  boolean grid = true, values = true;
+  boolean grid = true, values = true, axes = true;
   private boolean multiple, moved;
   private float downX, downY, lastX, lastY;
   private float panStartX, panStartY;
@@ -277,6 +277,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     float originX=x(0), originY=y(0);
     paint.setColor(0xff9daabc);
     paint.setStrokeWidth(dp(1.5f));
+    if (axes) {
     c.drawLine(0,originY,getWidth(),originY,paint);
     c.drawLine(originX,0,originX,getHeight(),paint);
     if (originY >= 0 && originY <= getHeight())
@@ -306,6 +307,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       float py=y(value);
       c.drawLine(originX-dp(6), py, originX+dp(6), py, paint);
       c.drawText(axisNumber(value), Math.min(getWidth()-dp(35), originX+dp(8)), py-dp(3), paint);
+    }
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);

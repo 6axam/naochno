@@ -25,7 +25,7 @@ public final class FluidsLab implements PhysicsLab {
   private static ObjectSpec body(String id, String label, double mass) {
     return new ObjectSpec(id, label, "Тіла", "m", "Занурюване кубічне тіло",
         "дерево метал порожнисте плавання архімед",
-        Arrays.asList(p("mass", "Маса", "кг", .001, 100, mass, .1, 1),
+        Arrays.asList(p("mass", "Маса", "кг", .0001, 100, mass, .001, 1),
             p("volume", "Об’єм тіла", "л", .000001, .02, .001, .0001, 1000),
             new PropertySpec("released", "Відпустити до рівноваги", false)),
         EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
@@ -211,7 +211,7 @@ public final class FluidsLab implements PhysicsLab {
         throw new IllegalArgumentException("dt");
       Scene scene = scene();
       List<SceneObject> next = new ArrayList<>(scene.objects);
-      rebalance(next, scene.connections);
+      rebalance(next, scene.connections, dt * .5);
       Scene connected = new Scene(next, scene.connections, scene.state);
       for (SceneObject o : connected.objects)
         if (isBody(o) && (Boolean) o.properties.get("released") && !o.locked) {
@@ -224,13 +224,13 @@ public final class FluidsLab implements PhysicsLab {
                  y = o.y + (target - o.y) * (1 - Math.exp(-3 * dt));
           replace(next, o.transform(o.x, y, o.angle));
         }
-      rebalance(next, scene.connections);
+      rebalance(next, scene.connections, dt * .5);
       Map<String, Double> state = new LinkedHashMap<>(scene.state);
       Double time = state.get("time");
       state.put("time", (time == null ? 0 : time) + dt);
       publish(new Scene(next, scene.connections, state));
     }
-    private void rebalance(List<SceneObject> objects, List<Scene.Connection> connections) {
+    private void rebalance(List<SceneObject> objects, List<Scene.Connection> connections, double dt) {
       List<Hydrostatics.Body> bodies = new ArrayList<>();
       for (SceneObject o : objects)
         if (isBody(o))
@@ -264,8 +264,12 @@ public final class FluidsLab implements PhysicsLab {
         List<Hydrostatics.Tank> geometry = new ArrayList<>();
         for (SceneObject t : group) geometry.add(tank(t));
         double[] volumes = Hydrostatics.communicate(geometry, bodies);
-        for (int i = 0; i < group.size(); i++)
-          replace(objects, group.get(i).property("volume", volumes[i]));
+        double fraction = 1 - Math.exp(-2 * dt);
+        for (int i = 0; i < group.size(); i++) {
+          SceneObject vessel = group.get(i);
+          double current = vessel.number("volume");
+          replace(objects, vessel.property("volume", current + (volumes[i] - current) * fraction));
+        }
       }
     }
     private SceneObject lookup(List<SceneObject> objects, String id) {
