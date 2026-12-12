@@ -176,6 +176,7 @@ public final class MechanicsUi implements LabUi {
   public static final class Renderer implements LabRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
+    private final Rect visible = new Rect();
     boolean vectors = true, trajectories = true, preview;
     double sx, sy, ex, ey;
     String connectionFrom;
@@ -204,6 +205,7 @@ public final class MechanicsUi implements LabUi {
       c.drawText(label, bx + p.dp(4), by - p.dp(4), paint);
     }
     public void draw(Canvas c, Scene scene, Projection p, String selected, boolean values) {
+      c.getClipBounds(visible);
       Double tv = scene.state.get("time");
       double t = tv == null ? 0 : tv;
       if (t < lastTime)
@@ -268,28 +270,15 @@ public final class MechanicsUi implements LabUi {
             if (link.fromId.equals(o.id)) {
               connected = true;
               SceneObject b = scene.object(link.toId);
-              float bx = p.x(b.x), by = p.y(b.y), dx = bx - x, dy = by - y,
-                    len = (float) Math.hypot(dx, dy);
-              path.reset();
-              path.moveTo(x, y);
-              for (int j = 1; j <= 16; j++) {
-                float q = j / 16f, offset = j == 16 ? 0 : (j % 2 == 0 ? 1 : -1) * p.dp(7);
-                path.lineTo(x + dx * q + (len > 0 ? -dy / len * offset : 0),
-                    y + dy * q + (len > 0 ? dx / len * offset : 0));
-              }
+              float bx = p.x(b.x), by = p.y(b.y);
               paint.setColor(selectedLink(selected, link.id) ? 0xff272b39 : 0xff5a7eb5);
               paint.setStrokeWidth(p.dp(selectedLink(selected, link.id) ? 4 : 2));
-              c.drawPath(path, paint);
+              SpringGlyph.draw(c, paint, x, y, bx, by, p.dp(7));
             }
           }
           if (!connected) {
-            float length = Math.max(p.dp(40), Math.min(p.dp(80), (float) o.number("rest") * p.pixelsPerMetre()));
-            path.reset(); path.moveTo(x, y);
-            for (int j = 1; j <= 16; j++) {
-              float offset = j == 16 ? 0 : (j % 2 == 0 ? 1 : -1) * p.dp(7);
-              path.lineTo(x + offset, y + length * j / 16f);
-            }
-            c.drawPath(path, paint);
+            float endY = freeSpringEnd(y, o, p);
+            SpringGlyph.draw(c, paint, x, y, x, endY, p.dp(7));
           }
           if (o.id.equals(connectionFrom))
             c.drawCircle(x, y, p.dp(16), paint);
@@ -313,6 +302,11 @@ public final class MechanicsUi implements LabUi {
       return selected != null && selected.length() == 12 + id.length()
           && selected.startsWith("@connection:") && selected.regionMatches(12, id, 0, id.length());
     }
+    private float freeSpringEnd(float y, SceneObject object, Projection p) {
+      float length = Math.max(p.dp(40), Math.min(p.dp(80), (float) object.number("rest") * p.pixelsPerMetre()));
+      return y + length > visible.bottom - p.dp(12) && y - length >= visible.top + p.dp(12)
+          ? y - length : y + length;
+    }
     public String hitTest(Scene scene, Projection p, float x, float y) {
       for (int i = scene.objects.size() - 1; i >= 0; i--) {
         SceneObject o = scene.objects.get(i);
@@ -322,10 +316,10 @@ public final class MechanicsUi implements LabUi {
               < Math.max(o.number("radius"), p.dp(24) / p.pixelsPerMetre()))
             return o.id;
         } else if (o.typeId.equals("spring")) {
-          float length = Math.max(p.dp(40), Math.min(p.dp(80), (float) o.number("rest") * p.pixelsPerMetre()));
+          float endY = freeSpringEnd(p.y(o.y), o, p);
           if (Math.hypot(o.x - wx, o.y - wy) < p.dp(24) / p.pixelsPerMetre()
               || (!externalSprings.contains(o.id) && LinkGeometry.springHit(x, y, p.x(o.x), p.y(o.y),
-                  p.x(o.x), p.y(o.y) + length, p.dp(7), p.dp(12))))
+                  p.x(o.x), endY, p.dp(7), p.dp(12))))
             return o.id;
         } else {
           double dx = wx - o.x, dy = wy - o.y,

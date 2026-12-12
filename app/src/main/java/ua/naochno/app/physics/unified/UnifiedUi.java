@@ -18,6 +18,7 @@ import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.core.ui.*;
 import ua.naochno.app.physics.circuits.CircuitsUi;
 import ua.naochno.app.physics.mechanics.MechanicsUi;
+import ua.naochno.app.physics.mechanics.SpringGlyph;
 
 /** Combines the existing native tools and renderers in a single workspace. */
 public final class UnifiedUi implements LabUi {
@@ -220,15 +221,7 @@ public final class UnifiedUi implements LabUi {
         paint.setStrokeWidth(p.dp(("@connection:" + link.id).equals(selected) ? 4 : 2));
         if (a.typeId.equals("mechanics:spring") && link.fromPort.equals("anchor")) {
           paint.setPathEffect(null);
-          float ax = p.x(a.x), ay = p.y(a.y), dx = p.x(b.x) - ax, dy = p.y(b.y) - ay;
-          float length = (float) Math.hypot(dx, dy), px = ax, py = ay;
-          for (int j = 1; j <= 16; j++) {
-            float offset = j == 16 ? 0 : (j % 2 == 0 ? 1 : -1) * p.dp(7);
-            float nx = ax + dx * j / 16f + (length > 0 ? -dy / length * offset : 0);
-            float ny = ay + dy * j / 16f + (length > 0 ? dx / length * offset : 0);
-            canvas.drawLine(px, py, nx, ny, paint);
-            px = nx; py = ny;
-          }
+          SpringGlyph.draw(canvas, paint, p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), p.dp(7));
           paint.setPathEffect(new DashPathEffect(new float[] {p.dp(6), p.dp(4)}, 0));
         } else canvas.drawLine(p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), paint);
       }
