@@ -260,8 +260,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     float originX=x(0), originY=y(0);
     paint.setColor(0xff9daabc);
     paint.setStrokeWidth(dp(1.5f));
-    c.drawLine(originX-dp(8),originY,originX+dp(8),originY,paint);
-    c.drawLine(originX,originY-dp(8),originX,originY+dp(8),paint);
+    c.drawLine(0,originY,getWidth(),originY,paint);
+    c.drawLine(originX,0,originX,getHeight(),paint);
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(12));
     c.drawText("0, 0",originX+dp(5),originY+dp(16),paint);

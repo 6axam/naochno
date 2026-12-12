@@ -15,11 +15,12 @@ import ua.naochno.app.physics.unified.ScenePartition;
 
 /** Shared native host. No module calculation or module object drawing belongs here. */
 public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.Listener {
-  private static final int BG = 0xffeff5fd, INK = 0xff272b39, MUTED = 0xff777d8f, BLUE = 0xffc8dcf9,
+  private static final int BG = 0xffc8dcf9, INK = 0xff272b39, MUTED = 0xff777d8f, BLUE = 0xffeff5fd,
                            ACCENT = 0xff5a7eb5;
   private final PhysicsLab lab;
   private final LabUi ui;
   private final List<LabTool> moduleTools;
+  private final Map<LabTool, TextView> toolButtons = new LinkedHashMap<>();
   private final List<TextView> readings = new ArrayList<>();
   private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
   private long lastReading;
@@ -109,17 +110,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     catalog.setContentDescription("Відкрити каталог");
     catalog.setBackground(shape(BLUE, 12));
     catalog.setOnClickListener(v -> toggleDrawer());
-    header.addView(catalog, new LinearLayout.LayoutParams(-2, dp(48)));
-    TextView title = text(lab.title(), 19, true);
-    title.setSingleLine(true);
-    title.setEllipsize(TextUtils.TruncateAt.END);
-    header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+    LinearLayout.LayoutParams catalogParams = new LinearLayout.LayoutParams(-2, dp(48));
+    catalogParams.leftMargin = dp(6);
+    header.addView(catalog, catalogParams);
+    header.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1));
     addButton(header, "Досліди", this::presets);
     play = button("Пуск", () -> {
       clock.running(!clock.running());
       playState();
     });
-    header.addView(play, new LinearLayout.LayoutParams(-2, dp(48)));
+    addSpaced(header, play);
     play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
     addButton(header, "Скинути", () -> {
       pause();
@@ -142,39 +142,42 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     select.setOnClickListener(v -> {
       field.cancelAllTools();
       field.tool = LabTool.SELECT;
-      select.setTextColor(ACCENT);
-      pan.setTextColor(MUTED);
+      refreshToolButtons();
     });
     pan.setOnClickListener(v -> {
       field.cancelAllTools();
       field.tool = LabTool.PAN;
-      pan.setTextColor(ACCENT);
-      select.setTextColor(MUTED);
+      refreshToolButtons();
     });
-    select.setTextColor(ACCENT);
-    tools.addView(select);
-    tools.addView(pan);
+    toolButtons.put(LabTool.SELECT, select);
+    toolButtons.put(LabTool.PAN, pan);
+    addSpaced(tools, select);
+    addSpaced(tools, pan);
     undo = button("↶", () -> {
       field.cancelAllTools();
       session.undo();
       changed();
     });
     undo.setContentDescription("Скасувати");
-    tools.addView(undo);
+    addSpaced(tools, undo);
     redo = button("↷", () -> {
       field.cancelAllTools();
       session.redo();
       changed();
     });
     redo.setContentDescription("Повторити");
-    tools.addView(redo);
-    for (LabTool tool : moduleTools)
-      tools.addView(button(tool.label(), () -> {
+    addSpaced(tools, redo);
+    for (LabTool tool : moduleTools) {
+      TextView toolButton = button(tool.label(), () -> {
         field.cancelAllTools();
         field.tool = tool;
-        select.setTextColor(MUTED);
-        pan.setTextColor(MUTED);
-      }));
+        refreshToolButtons();
+        Toast.makeText(getContext(), toolHint(tool.label()), Toast.LENGTH_SHORT).show();
+      });
+      toolButtons.put(tool, toolButton);
+      addSpaced(tools, toolButton);
+    }
+    refreshToolButtons();
     LayoutParams tp = new LayoutParams(-2, dp(48), Gravity.TOP | Gravity.LEFT);
     tp.setMargins(dp(6), dp(6), 0, 0);
     HorizontalScrollView toolsScroll = new HorizontalScrollView(context);
@@ -356,6 +359,31 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     p.leftMargin = dp(6);
     row.addView(b, p);
   }
+  private void addSpaced(LinearLayout row, View button) {
+    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, dp(48));
+    if (row.getChildCount() > 0) p.leftMargin = dp(6);
+    row.addView(button, p);
+  }
+  private void refreshToolButtons() {
+    for (Map.Entry<LabTool, TextView> entry : toolButtons.entrySet()) {
+      boolean active = entry.getKey() == field.tool;
+      entry.getValue().setBackground(shape(active ? 0xff82aee5 : BLUE, 12));
+      entry.getValue().setTextColor(active ? 0xff173c6b : INK);
+    }
+  }
+  private String toolHint(String label) {
+    switch (label) {
+      case "Кріплення": return "Торкніться двох об’єктів для кріплення";
+      case "Швидкість": return "Проведіть від тіла, щоб задати швидкість";
+      case "Сила": return "Проведіть від тіла, щоб задати силу";
+      case "З’єднати": return "Торкніться пружини, потім механічного тіла";
+      case "Провід": return "З’єднайте два електричні контакти";
+      case "T-вузол": return "Торкніться проводу, щоб додати вузол";
+      case "Стерти провід": return "Торкніться проводу, щоб видалити його";
+      case "Кут": return "Перетягніть позначку кута оптичного об’єкта";
+      default: return "Оберіть об’єкт на полі: " + label;
+    }
+  }
   private void toggleDrawer() {
     if (graphPanel != null)
       graphPanel.setVisibility(GONE);
@@ -531,6 +559,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     field.changed();
     undo.setEnabled(session.canUndo());
     redo.setEnabled(session.canRedo());
+    undo.setAlpha(session.canUndo() ? 1f : .4f);
+    redo.setAlpha(session.canRedo() ? 1f : .4f);
     if (graphPanel != null) {
       lastPlotTime = -1;
       recordPlots();

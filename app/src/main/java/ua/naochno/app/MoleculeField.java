@@ -140,7 +140,7 @@ final class MoleculeField extends View {
         super.onDraw(canvas);if(destroying){drawSparks(canvas);drawTrash(canvas);return;}if(stage>=0){drawReaction(canvas);return;}
         float ox=viewport.worldToScreenX(0),oy=viewport.worldToScreenY(0);
         paint.setShader(null);paint.setStyle(Paint.Style.STROKE);paint.setColor(Color.rgb(184,163,160));paint.setStrokeWidth(dp(1.5f));
-        canvas.drawLine(ox-dp(8),oy,ox+dp(8),oy,paint);canvas.drawLine(ox,oy-dp(8),ox,oy+dp(8),paint);
+        canvas.drawLine(0,oy,getWidth(),oy,paint);canvas.drawLine(ox,0,ox,getHeight(),paint);
         paint.setStyle(Paint.Style.FILL);paint.setTextAlign(Paint.Align.LEFT);paint.setTextSize(dp(12));canvas.drawText("0, 0",ox+dp(5),oy+dp(16),paint);
         canvas.save();canvas.translate(viewport.getPanX(),viewport.getPanY());canvas.scale(viewport.getScale(),viewport.getScale());
         if(assembling){for(Particle part:particles)if(part!=assemblyFirst&&part!=assemblySecond)drawParticle(canvas,part);float x=(assemblyFirst.x+assemblySecond.x)/2,y=(assemblyFirst.y+assemblySecond.y)/2;drawParticle(canvas,new Particle(assemblyFirst.atom,assemblyFirst.substance,assemblyFirst.atoms,mix(assemblyFirst.x,x,assemblyProgress),mix(assemblyFirst.y,y,assemblyProgress)));drawParticle(canvas,new Particle(assemblySecond.atom,assemblySecond.substance,assemblySecond.atoms,mix(assemblySecond.x,x,assemblyProgress),mix(assemblySecond.y,y,assemblyProgress)));}

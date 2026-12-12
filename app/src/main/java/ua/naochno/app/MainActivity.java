@@ -43,10 +43,10 @@ import java.util.Random;
 public final class MainActivity extends Activity {
     private static final int INK=Color.rgb(39,43,57), MUTED=Color.rgb(119,125,143), BG=Color.rgb(249,249,247);
     private static final int WHITE=Color.WHITE, BORDER=Color.rgb(232,234,236);
-    private static final int BLUE=Color.rgb(200,220,249), BLUE_DARK=Color.rgb(55,100,165);
-    private static final int ROSE=Color.rgb(248,207,199), ROSE_DARK=Color.rgb(157,86,76);
-    private static final int GREEN=Color.rgb(205,231,198), GREEN_DARK=Color.rgb(69,125,69);
-    private static final int SAND=Color.rgb(247,224,166), SAND_DARK=Color.rgb(139,105,45);
+    private static final int BLUE=Color.rgb(232,240,252), BLUE_DARK=Color.rgb(55,100,165);
+    private static final int ROSE=Color.rgb(253,235,231), ROSE_DARK=Color.rgb(157,86,76);
+    private static final int GREEN=Color.rgb(235,247,231), GREEN_DARK=Color.rgb(69,125,69);
+    private static final int SAND=Color.rgb(253,242,214), SAND_DARK=Color.rgb(139,105,45);
     private static final int[] GRADES={7,8,9,10,11};
     private enum Screen { HOME, GRADES, TOPICS, SANDBOX, CHEMISTRY_SANDBOX, PHYSICS_CATALOG, PHYSICS_LAB, LESSON }
     private Screen screen=Screen.HOME;
@@ -143,7 +143,7 @@ public final class MainActivity extends Activity {
         catch(android.content.pm.PackageManager.NameNotFoundException ignored){return "";}
     }
     private int tint(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?BLUE:s==Curriculum.Subject.CHEMISTRY?ROSE:GREEN;}
-    private int subjectBackground(){return subject==Curriculum.Subject.PHYSICS?Color.rgb(239,245,253):subject==Curriculum.Subject.CHEMISTRY?Color.rgb(253,241,238):Color.rgb(240,248,238);}
+    private int subjectBackground(){return subject==Curriculum.Subject.PHYSICS?Color.rgb(200,220,249):subject==Curriculum.Subject.CHEMISTRY?Color.rgb(248,207,199):Color.rgb(205,231,198);}
     private int accent(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?BLUE_DARK:s==Curriculum.Subject.CHEMISTRY?ROSE_DARK:GREEN_DARK;}
     private int icon(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?0:s==Curriculum.Subject.CHEMISTRY?1:2;}
     private ScrollView base(LinearLayout[] content){
@@ -229,7 +229,7 @@ public final class MainActivity extends Activity {
         screen=Screen.PHYSICS_CATALOG;showPhysicsCatalog();
     }
     private void showPhysicsCatalog(){
-        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(Color.rgb(239,245,253));LinearLayout c=ref[0];
+        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(Color.rgb(200,220,249));LinearLayout c=ref[0];
         c.addView(topBar(true,"Фізичні лабораторії",()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}));gap(c,16);
         String subtitle=physicsFromTopic?Curriculum.topics(Curriculum.Subject.PHYSICS,grade).get(physicsTopicIndex):"Оберіть лабораторію, вільний дослід або готову сцену.";
         c.addView(text(subtitle,16,MUTED,false));gap(c,16);

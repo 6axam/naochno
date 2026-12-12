@@ -34,8 +34,8 @@ import java.util.Map;
 
 /** Chemistry workspace and searchable library. */
 final class ChemistrySandbox extends FrameLayout {
-    private static final int BG = Color.rgb(253, 241, 238), INK = Color.rgb(39, 43, 57),
-            MUTED = Color.rgb(119, 125, 143), ROSE = Color.rgb(248, 207, 199),
+    private static final int BG = Color.rgb(248, 207, 199), INK = Color.rgb(39, 43, 57),
+            MUTED = Color.rgb(119, 125, 143), ROSE = Color.rgb(253, 241, 238),
             ACCENT = Color.rgb(162, 102, 94);
     private static final String ASSEMBLY_DESCRIPTION =
             "Усі об’єкти на полі буде об’єднано в умовну модель. Це не хімічна реакція.";
