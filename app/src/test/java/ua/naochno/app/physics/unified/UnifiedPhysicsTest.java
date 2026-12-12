@@ -17,6 +17,24 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void perObjectGridSettingSurvivesSceneChangesAndSave() throws Exception {
+    Scene scene = Scene.empty().add(ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1, 1)));
+    LabSession session = new UnifiedLab().createSession();
+    session.open(scene);
+    session.apply(s -> {
+      java.util.Map<String, Double> state = new java.util.LinkedHashMap<>(s.state);
+      state.put("ui.snap.off.lens", 1d);
+      return new Scene(s.objects, s.connections, state);
+    });
+    session.apply(Commands.move("lens", 1.123, 1.456, 0));
+    Scene restored = SceneJson.decode("unified", SceneJson.encode("unified", session.scene()));
+    assertEquals(1d, restored.state.get("ui.snap.off.lens"), 0);
+    assertEquals(1.123, restored.object("lens").x, 1e-9);
+    assertTrue(session.undo());
+    assertTrue(session.scene().state.containsKey("ui.snap.off.lens"));
+    assertTrue(session.undo());
+    assertFalse(session.scene().state.containsKey("ui.snap.off.lens"));
+  }
   private static Scene demo() {
     for (Preset preset : new UnifiedLab().presets())
       if (preset.id.equals("shared-light")) return preset.scene;

@@ -21,6 +21,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final LabUi ui;
   private final List<LabTool> moduleTools;
   private final Map<LabTool, TextView> toolButtons = new LinkedHashMap<>();
+  private TextView toolMenuButton, gridButton, labelsButton, speedButton;
+  private double gridStep = .005, coordinateStep = .01;
   private final List<TextView> readings = new ArrayList<>();
   private final Map<String, TextView> propertyValues = new LinkedHashMap<>();
   private long lastReading;
@@ -30,6 +32,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final Map<String, PlotBuffer> plotBuffers = new LinkedHashMap<>();
   private final List<PlotSpec> plotSpecs;
   private ScrollView graphPanel;
+  private ScrollView toolDrawer;
   private PlotView plotView;
   private TextView graphSelection;
   private int selectedPlot;
@@ -98,7 +101,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     addView(base, new LayoutParams(-1, -1));
     field = new PhysicsField(context, session, ui.renderer(), moduleTools, this);
     field.setMetresPerUnit(lab.metresPerWorldUnit());
-    field.setSnap(ui.snapMetres() > 0 ? ui.snapMetres() : .1 * lab.metresPerWorldUnit());
+    field.setSnap(gridStep);
+    field.setLabelStep(coordinateStep);
     field.setBackground(shape(0xffffffff, 20));
     field.setClipToOutline(true);
     LinearLayout header = row();
@@ -167,16 +171,21 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     });
     redo.setContentDescription("Повторити");
     addSpaced(tools, redo);
-    for (LabTool tool : moduleTools) {
-      TextView toolButton = button(tool.label(), () -> {
-        field.cancelAllTools();
-        field.tool = tool;
-        refreshToolButtons();
-        Toast.makeText(getContext(), toolHint(tool.label()), Toast.LENGTH_SHORT).show();
-      });
-      toolButtons.put(tool, toolButton);
-      addSpaced(tools, toolButton);
-    }
+    toolMenuButton = button("Інструменти", () -> {
+      if (field.tool != LabTool.SELECT && field.tool != LabTool.PAN) {
+        field.cancelAllTools(); field.tool = LabTool.SELECT; refreshToolButtons();
+      } else showToolMenu();
+    });
+    addSpaced(tools, toolMenuButton);
+    gridButton = button("Сітка: 5 мм", () -> chooseSpacing(true));
+    labelsButton = button("Підписи: 1 см", () -> chooseSpacing(false));
+    addSpaced(tools, gridButton);
+    addSpaced(tools, labelsButton);
+    addSpaced(tools, button("◀", () -> adjustSpeed(-.25)));
+    speedButton = button("1×", () -> {});
+    speedButton.setContentDescription("Швидкість часу");
+    addSpaced(tools, speedButton);
+    addSpaced(tools, button("▶", () -> adjustSpeed(.25)));
     refreshToolButtons();
     LayoutParams tp = new LayoutParams(-2, dp(48), Gravity.TOP | Gravity.LEFT);
     tp.setMargins(dp(6), dp(6), 0, 0);
@@ -278,6 +287,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     out.putString("search", search.getText().toString());
     out.putDouble("time", simulationTime);
     out.putDouble("speed", speed);
+    out.putDouble("gridStep", gridStep);
+    out.putDouble("coordinateStep", coordinateStep);
     for (Map.Entry<String, Boolean> option : displayValues.entrySet())
       out.putBoolean("overlay:" + option.getKey(), option.getValue());
     return out;
@@ -296,6 +307,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       resetPlots();
       simulationTime = saved.getDouble("time", 0);
       speed = saved.getDouble("speed", 1);
+      speedButton.setText(format(speed) + "×");
+      gridStep = saved.getDouble("gridStep", .005);
+      coordinateStep = saved.getDouble("coordinateStep", .01);
+      field.setSnap(gridStep);
+      field.setLabelStep(coordinateStep);
+      gridButton.setText("Сітка: " + spacingText(gridStep));
+      labelsButton.setText("Підписи: " + spacingText(coordinateStep));
       for (DisplayOption option : ui.displayOptions()) {
         boolean enabled = saved.getBoolean("overlay:" + option.id, option.defaultEnabled);
         displayValues.put(option.id, enabled);
@@ -370,6 +388,80 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       entry.getValue().setBackground(shape(active ? 0xff82aee5 : BLUE, 12));
       entry.getValue().setTextColor(active ? 0xff173c6b : INK);
     }
+    if (toolMenuButton != null) {
+      boolean active = field.tool != LabTool.SELECT && field.tool != LabTool.PAN;
+      toolMenuButton.setText(active ? field.tool.label() : "Інструменти");
+      toolMenuButton.setBackground(shape(active ? 0xff82aee5 : BLUE, 12));
+    }
+  }
+  private String toolGroup(LabTool tool) {
+    String id = tool.id();
+    if (id.startsWith("unified:")) return "Спільні";
+    if (id.startsWith("mechanics:")) return "Механіка";
+    if (id.startsWith("circuits:")) return "Електрика";
+    if (id.startsWith("optics:")) return "Оптика";
+    int split = id.indexOf(':');
+    return split > 0 ? id.substring(0, split) : lab.title();
+  }
+  private void showToolMenu() {
+    if (toolDrawer != null && toolDrawer.getVisibility() == VISIBLE) {
+      toolDrawer.setVisibility(GONE); return;
+    }
+    drawer.setVisibility(GONE);
+    inspector.setVisibility(GONE);
+    if (graphPanel != null) graphPanel.setVisibility(GONE);
+    if (toolDrawer != null) removeView(toolDrawer);
+    LinearLayout content = column();
+    content.setPadding(dp(16), dp(8), dp(16), dp(12));
+    toolDrawer = new ScrollView(getContext());
+    toolDrawer.setFillViewport(true);
+    toolDrawer.setBackground(shape(BG, 20));
+    toolDrawer.setElevation(dp(9));
+    toolDrawer.addView(content);
+    LayoutParams params = new LayoutParams(Math.min(dp(380),
+        (int)(getResources().getDisplayMetrics().widthPixels * .55f)), -1, Gravity.LEFT | Gravity.TOP);
+    params.setMargins(dp(16), dp(74), 0, dp(12));
+    addView(toolDrawer, params);
+    LinearLayout heading = row();
+    heading.addView(text("Інструменти", 19, true), new LinearLayout.LayoutParams(0, -2, 1));
+    addButton(heading, "×", () -> toolDrawer.setVisibility(GONE));
+    content.addView(heading);
+    Map<String, List<LabTool>> groups = new LinkedHashMap<>();
+    for (LabTool tool : moduleTools) {
+      String group = toolGroup(tool);
+      if (!groups.containsKey(group)) groups.put(group, new ArrayList<>());
+      groups.get(group).add(tool);
+    }
+    for (Map.Entry<String, List<LabTool>> group : groups.entrySet()) {
+      TextView title = text(group.getKey(), 16, true);
+      title.setPadding(dp(8), dp(12), dp(8), dp(6));
+      content.addView(title);
+      for (LabTool tool : group.getValue()) {
+        TextView choice = button(tool.label(), () -> {
+          field.cancelAllTools(); field.tool = tool; refreshToolButtons(); toolDrawer.setVisibility(GONE);
+          Toast.makeText(getContext(), toolHint(tool.label()), Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(48));
+        p.bottomMargin = dp(6); content.addView(choice, p);
+      }
+    }
+  }
+  private void chooseSpacing(boolean gridSpacing) {
+    String[] names = {"5 мм", "1 см", "2 см", "5 см", "10 см", "20 см", "50 см", "1 м"};
+    double[] values = {.005, .01, .02, .05, .1, .2, .5, 1};
+    new AlertDialog.Builder(getContext()).setTitle(gridSpacing ? "Розмір клітинки" : "Інтервал підписів")
+        .setItems(names, (dialog, index) -> {
+          if (gridSpacing) { gridStep = values[index]; field.setSnap(gridStep); gridButton.setText("Сітка: " + names[index]); }
+          else { coordinateStep = values[index]; field.setLabelStep(coordinateStep); labelsButton.setText("Підписи: " + names[index]); }
+        }).setNegativeButton("Скасувати", null).show();
+  }
+  private void adjustSpeed(double delta) {
+    speed = Math.max(.25, Math.min(2, Math.round((speed + delta) * 4) / 4.0));
+    speedButton.setText(format(speed) + "×");
+  }
+  private String spacingText(double metres) {
+    return metres < .01 ? format(metres * 1000) + " мм"
+        : metres < 1 ? format(metres * 100) + " см" : format(metres) + " м";
   }
   private String toolHint(String label) {
     switch (label) {
@@ -385,12 +477,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
   }
   private void toggleDrawer() {
+    if (toolDrawer != null) toolDrawer.setVisibility(GONE);
     if (graphPanel != null)
       graphPanel.setVisibility(GONE);
     inspector.setVisibility(GONE);
     drawer.setVisibility(drawer.getVisibility() == VISIBLE ? GONE : VISIBLE);
   }
   public boolean closePanel() {
+    if (toolDrawer != null && toolDrawer.getVisibility() == VISIBLE) {
+      toolDrawer.setVisibility(GONE);
+      return true;
+    }
     if (graphPanel != null && graphPanel.getVisibility() == VISIBLE) {
       graphPanel.setVisibility(GONE);
       return true;
@@ -618,6 +715,27 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     addButton(heading, "×", () -> inspector.setVisibility(GONE));
     inspectorBody.addView(heading);
     inspectorBody.addView(text(spec.labelUk, 16, true));
+    LinearLayout tabs = row();
+    LinearLayout.LayoutParams tabsParams = new LinearLayout.LayoutParams(-1, dp(48));
+    tabsParams.topMargin = dp(10);
+    tabsParams.bottomMargin = dp(10);
+    inspectorBody.addView(tabs, tabsParams);
+    boolean snapEnabled = field.snapsObject(o.id);
+    TextView snapToggle = button(snapEnabled ? "Сітка ✓" : "Сітка ○", () -> edit(scene -> {
+      Map<String, Double> state = new LinkedHashMap<>(scene.state);
+      String key = "ui.snap.off." + o.id;
+      if (state.containsKey(key)) state.remove(key); else state.put(key, 1d);
+      return new Scene(scene.objects, scene.connections, state);
+    }));
+    snapToggle.setContentDescription("Прив’язка об’єкта до сітки: " + (snapEnabled ? "увімкнена" : "вимкнена"));
+    tabs.addView(snapToggle, new LinearLayout.LayoutParams(0, dp(48), 1));
+    for (int i = 0; i < 3; i++) {
+      TextView placeholder = button("—", () -> {});
+      placeholder.setEnabled(false); placeholder.setAlpha(.45f);
+      placeholder.setContentDescription("Місце для майбутньої функції");
+      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+      p.leftMargin = dp(5); tabs.addView(placeholder, p);
+    }
     for (PropertySpec p : spec.properties) {
       if (!ui.showProperty(o, p))
         continue;
@@ -632,9 +750,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         continue;
       }
       Units.Unit unit = unitFor(o, p);
-      TextView unitLabel = button(p.labelUk + " · " + unit.symbol, () -> chooseUnit(o, p));
+      TextView unitLabel = button(propertyLabel(p) + " · " + unit.symbol, () -> chooseUnit(o, p));
       unitLabel.setGravity(Gravity.CENTER_VERTICAL);
-      inspectorBody.addView(unitLabel);
+      LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(-1, dp(48));
+      labelParams.topMargin = dp(10);
+      inspectorBody.addView(unitLabel, labelParams);
       LinearLayout controls = row();
       TextView minus = button("−", () -> adjustProperty(o.id, p, -p.step));
       minus.setTag("decrement:" + p.id);
@@ -646,13 +766,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       value.setTag("property:" + p.id);
       propertyValues.put(p.id, value);
       value.setEnabled(!o.locked && p.editable);
-      controls.addView(value, new LinearLayout.LayoutParams(0, dp(48), 1));
+      LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(0, dp(48), 1);
+      valueParams.leftMargin = dp(5); valueParams.rightMargin = dp(5);
+      controls.addView(value, valueParams);
       TextView plus = button("+", () -> adjustProperty(o.id, p, p.step));
       plus.setTag("increment:" + p.id);
       plus.setContentDescription("Збільшити " + p.labelUk);
       plus.setEnabled(!o.locked && p.editable);
       controls.addView(plus);
-      inspectorBody.addView(controls);
+      LinearLayout.LayoutParams controlParams = new LinearLayout.LayoutParams(-1, dp(48));
+      controlParams.topMargin = dp(5); inspectorBody.addView(controls, controlParams);
       inspectorBody.addView(
           text(format(unit.fromSI(p.min)) + "…" + format(unit.fromSI(p.max)) + " " + unit.symbol,
               14, false));
@@ -689,6 +812,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     remove.setEnabled(!o.locked);
     inspectorBody.addView(remove);
     inspector.setVisibility(VISIBLE);
+  }
+  private String propertyLabel(PropertySpec property) {
+    switch (property.id) {
+      case "mass": return property.labelUk + " (інертність)";
+      case "g": return property.labelUk + " (вниз)";
+      case "k": return property.labelUk + " (пружина)";
+      case "rest": return property.labelUk + " (без навантаження)";
+      case "focal": return property.labelUk + " (фокус)";
+      default: return property.labelUk;
+    }
   }
   public void editing() {
     if (clock.running())
@@ -911,6 +1044,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
                                          : 2,
                         (a, n) -> {
                           speed = new double[] {.25, 1, 2}[n];
+                          speedButton.setText(format(speed) + "×");
                           a.dismiss();
                         })
                     .setNegativeButton("Закрити", null)

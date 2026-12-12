@@ -28,6 +28,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private final float density;
   private double metresPerUnit = 1;
   private double snap;
+  private double labelStep = .01;
+  private boolean cameraInitialized;
   private Scene preview;
   private SceneObject moving;
   private SceneObject rotationCandidate, rotating;
@@ -114,12 +116,23 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   void setSnap(double step) {
     snap = step;
+    invalidate();
   }
+  void setLabelStep(double step) { labelStep = step; invalidate(); }
+  boolean snapsObject(String id) { return !session.scene().state.containsKey("ui.snap.off." + id); }
   double snap(double value) {
     return snap > 0 ? Math.rint(value / snap) * snap : value;
   }
   double snap(double value, String typeId) {
     return snap(value);
+  }
+  double snapObject(double value, String id) { return snapsObject(id) ? snap(value) : value; }
+  @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+    super.onSizeChanged(w, h, oldw, oldh);
+    if (!cameraInitialized && w > 0 && h > 0) {
+      viewport.panBy(w * .65f, h * .5f);
+      cameraInitialized = true;
+    }
   }
   void setMetresPerUnit(double value) {
     if (!Numbers.finite(value) || value < 1e-18 || value > 1e20)
@@ -139,6 +152,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   void resetCamera() {
     cancelAllTools();
     viewport.reset();
+    viewport.panBy(getWidth() * .65f, getHeight() * .5f);
     updateScale();
     invalidate();
   }
@@ -252,6 +266,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setColor(0xffe8eaec);
     if (grid) {
       float step = (float)(dp(220) * viewport.getScale() * (snap > 0 ? snap / metresPerUnit : .1));
+      while (step < dp(8)) step *= 2;
       for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
         c.drawLine(x, 0, x, getHeight(), paint);
       for (float y = viewport.getPanY() % step; y < getHeight(); y += step)
@@ -265,6 +280,20 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(12));
     c.drawText("0, 0",originX+dp(5),originY+dp(16),paint);
+    double displayed = labelStep;
+    while (displayed * pixelsPerMetre() < dp(45)) displayed *= 2;
+    double left = worldX(0), right = worldX(getWidth());
+    for (double value = Math.ceil(left / displayed) * displayed; value <= right; value += displayed) {
+      if (Math.abs(value) < displayed * .001) continue;
+      c.drawText(String.format(java.util.Locale.ROOT, "%.3g", value * 100), x(value) + dp(3),
+          Math.max(dp(14), Math.min(getHeight()-dp(4), originY + dp(15))), paint);
+    }
+    double top = worldY(0), bottom = worldY(getHeight());
+    for (double value = Math.ceil(top / displayed) * displayed; value <= bottom; value += displayed) {
+      if (Math.abs(value) < displayed * .001) continue;
+      c.drawText(String.format(java.util.Locale.ROOT, "%.3g", value * 100),
+          Math.max(dp(2), Math.min(getWidth()-dp(35), originX + dp(5))), y(value)-dp(3), paint);
+    }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
     paint.setColor(0xff272b39);
@@ -364,8 +393,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
               if (!moving.locked && listener.movable(moving)) {
                 try {
                   preview = session.scene().replace(
-                      moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre(), moving.typeId),
-                          snap(moving.y + (y - downY) / pixelsPerMetre(), moving.typeId), moving.angle));
+                      moving.transform(snapObject(moving.x + (x - downX) / pixelsPerMetre(), moving.id),
+                          snapObject(moving.y + (y - downY) / pixelsPerMetre(), moving.id), moving.angle));
                 } catch (IllegalArgumentException ignored) {
                   cancelPreview();
                   multiple = true;
