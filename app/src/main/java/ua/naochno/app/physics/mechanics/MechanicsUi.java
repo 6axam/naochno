@@ -288,6 +288,15 @@ public final class MechanicsUi implements LabUi {
           float endX = p.x(o.x + o.number("length") * Math.cos(o.angle)),
                 endY = p.y(o.y + o.number("length") * Math.sin(o.angle));
           line(c, x, y, endX, endY, 0xff777d8f, p.dp(5));
+          float dx=endX-x, dy=endY-y, distance=(float)Math.hypot(dx,dy);
+          if (distance > 0) {
+            float ux=dx/distance, uy=dy/distance, nx=-uy, ny=ux;
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.dp(1.3f)); paint.setColor(0xff777d8f);
+            for (float offset=p.dp(4); offset<distance; offset+=p.dp(10)) {
+              float sx=x+ux*offset, sy=y+uy*offset;
+              c.drawLine(sx, sy, sx+(nx-ux*.5f)*p.dp(7), sy+(ny-uy*.5f)*p.dp(7), paint);
+            }
+          }
         }
         if (values) {
           paint.setStyle(Paint.Style.FILL);

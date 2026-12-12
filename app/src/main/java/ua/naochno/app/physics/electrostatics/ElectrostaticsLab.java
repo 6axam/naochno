@@ -29,10 +29,10 @@ public final class ElectrostaticsLab implements PhysicsLab {
       spec("plates", "Плоский конденсатор", "Електроди", "+││−",
           "Нескінченні пластини: без крайових ефектів",
           n("voltage", "Напруга між пластинами", "В", -10000, 10000, 100, 10, 1),
-          n("separation", "Відстань", "см", .05, 2, .5, .05, 100),
-          n("height", "Видима висота", "см", .2, 3, 1, .1, 100)),
+          n("separation", "Відстань", "см", .005, 2, .5, .005, 100),
+          n("height", "Видима висота", "см", .005, 3, 1, .005, 100)),
       spec("ruler", "Лінійка", "Прилади", "↔", "Порівняння відстаней",
-          n("length", "Довжина", "см", .1, 3, 1, .1, 100))));
+          n("length", "Довжина", "см", .005, 3, 1, .005, 100))));
   public static ObjectSpec specification(String type) {
     for (ObjectSpec s : OBJECTS)
       if (s.typeId.equals(type))

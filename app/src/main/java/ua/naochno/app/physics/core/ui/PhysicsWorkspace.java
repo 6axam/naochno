@@ -577,7 +577,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     categories.removeAllViews();
     Set<String> names = new LinkedHashSet<>();
     names.add("Усі");
-    for (ObjectSpec s : lab.catalog()) names.add(catalogTopic(s));
+    for (ObjectSpec s : lab.catalog()) if (visibleInCatalog(s)) names.add(catalogTopic(s));
     // Restore selections saved before the shared catalogue gained topic tabs.
     if (!names.contains(category)) {
       int separator = category.indexOf(" · ");
@@ -596,6 +596,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     String query = search.getText().toString().toLowerCase(Locale.ROOT).trim();
     Map<String, List<ObjectSpec>> groups = new LinkedHashMap<>();
     for (ObjectSpec s : lab.catalog()) {
+      if (!visibleInCatalog(s)) continue;
       if (!category.equals("Усі") && !category.equals(catalogTopic(s))) continue;
       if (!(s.labelUk + " " + s.synonyms + " " + s.category + " " + s.description)
                .toLowerCase(Locale.ROOT).contains(query)) continue;
@@ -651,10 +652,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
     if (groups.isEmpty()) items.addView(text("Нічого не знайдено", 16, false));
   }
+  private boolean visibleInCatalog(ObjectSpec spec) {
+    return CatalogVisibility.visible(lab.id(), spec.typeId);
+  }
   private void add(ObjectSpec spec, double x, double y) {
     try {
       String id = UUID.randomUUID().toString();
-      session.apply(Commands.add(lab.createObject(spec, id, field.snap(x, spec.typeId), field.snap(y, spec.typeId))));
+      SceneObject created = lab.createObject(spec, id, field.snap(x, spec.typeId), field.snap(y, spec.typeId));
+      session.apply(Commands.add(PhysicsObjectSizing.forNewObject(lab.id(), created)));
       field.selectedId = id;
       changed();
     } catch (IllegalArgumentException ex) {
@@ -756,7 +761,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     sectionParams.topMargin = dp(8); sectionParams.bottomMargin = dp(8);
     inspectorBody.addView(sections, sectionParams);
     if (inspectorDescription) {
-      TextView description = text(spec.description, 16, false);
+      TextView description = text(PhysicsDescriptions.describe(spec), 16, false);
       description.setPadding(dp(12), dp(12), dp(12), dp(12));
       description.setBackground(shape(BLUE, 12));
       inspectorBody.addView(description);

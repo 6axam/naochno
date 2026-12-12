@@ -14,6 +14,27 @@ public class OpticsTest {
     }
     assertEquals(.03, OpticsLab.object("lens", "converging", 0, 0).number("aperture"), 1e-9);
   }
+  @Test public void parallelBeamStartsWithFiveParallelRays() {
+    SceneObject beam = OpticsLab.object("beam", "beam", 0, 0);
+    OpticsSolver.Result result = new OpticsSolver().trace(Scene.empty().add(beam));
+    assertEquals(5, result.rays);
+    for (OpticsSolver.Segment segment : result.segments)
+      assertEquals(segment.y1, segment.y2, 1e-9);
+  }
+  @Test public void refractingSurfaceChangesRayDirection() {
+    Scene scene = Scene.empty()
+        .add(OpticsLab.object("laser", "laser", .01, .01).transform(.01, .01, Math.PI / 6))
+        .add(OpticsLab.object("surface", "interface", .03, .022).property("aperture", .1));
+    OpticsSolver.Result result = new OpticsSolver().trace(scene);
+    boolean bent = false;
+    for (int i = 1; i < result.segments.size(); i++) {
+      OpticsSolver.Segment a = result.segments.get(i - 1), b = result.segments.get(i);
+      if ("surface".equals(a.hitObject) && a.sourceId.equals(b.sourceId)
+          && Math.abs(Math.atan2(a.y2-a.y1, a.x2-a.x1) - Math.atan2(b.y2-b.y1, b.x2-b.x1)) > .01)
+        bent = true;
+    }
+    assertTrue(bent);
+  }
   @Test public void rotationSnapCanBeEnabledAndDisabled() {
     assertEquals(Math.PI / 8, RotationSnap.apply(Math.toRadians(24), true), 1e-12);
     assertEquals(Math.toRadians(24), RotationSnap.apply(Math.toRadians(24), false), 1e-12);

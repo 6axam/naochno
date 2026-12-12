@@ -230,7 +230,12 @@ public final class OpticsUi implements LabUi {
           } else if (type.equals("point")) {
             c.drawCircle(0, 0, p.dp(6), paint);
           } else if (type.equals("beam")) {
-            for (int k = -1; k <= 1; k++) c.drawLine(-p.dp(18), k * p.dp(8), 0, k * p.dp(8), paint);
+            int count = Math.max(3, Math.min(9, (int)o.number("rays")));
+            float width = (float)o.number("width") * p.pixelsPerMetre();
+            for (int k = 0; k < count; k++) {
+              float yy = width * (k / (float)(count - 1) - .5f);
+              c.drawLine(-p.dp(18), yy, 0, yy, paint);
+            }
           } else if (type.equals("arrow")) {
             float h = (float) o.number("height") * p.pixelsPerMetre();
             c.drawLine(0, 0, 0, -h, paint);
@@ -267,6 +272,9 @@ public final class OpticsUi implements LabUi {
               for (float yy = -h; yy < h; yy += p.dp(12))
                 c.drawLine(0, yy, p.dp(7), yy - p.dp(7), paint);
             if (type.equals("interface")) {
+              paint.setStyle(Paint.Style.FILL); paint.setColor(0x335a9ed1);
+              c.drawRect(0, -h, p.dp(12), h, paint);
+              paint.setStyle(Paint.Style.STROKE);
               paint.setPathEffect(dashed);
               paint.setColor(0xff777d8f);
               c.drawLine(-p.dp(45), 0, p.dp(45), 0, paint);

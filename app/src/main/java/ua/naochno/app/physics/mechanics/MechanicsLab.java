@@ -26,7 +26,7 @@ public final class MechanicsLab implements PhysicsLab {
   private static ObjectSpec surface(String id, String label, double angle) {
     return new ObjectSpec(id, label, "Поверхні", "N", "Опорний відрізок; вільний бік над поверхнею",
         "підлога стіна нахил площина",
-        Arrays.asList(p("length", "Довжина", "м", .2, 10, 2, .1),
+        Arrays.asList(p("length", "Довжина", "м", .005, 10, 2, .005),
             p("friction", "Тертя μ", "", 0, 1, .2, .05)),
         EnumSet.allOf(ObjectSpec.Capability.class));
   }
@@ -37,7 +37,7 @@ public final class MechanicsLab implements PhysicsLab {
           new ObjectSpec("spring", "Пружина", "З’єднання", "k",
               "Закріплена пружина: з’єднайте з тілом", "гук пружність spring",
               Arrays.asList(p("k", "Жорсткість", "Н/м", 1, 1000, 50, 5),
-                  p("rest", "Природна довжина", "м", .05, 3, .5, .05),
+                  p("rest", "Природна довжина", "м", .005, 3, .5, .005),
                   p("damping", "Демпфування", "кг/с", 0, 20, .5, .1)),
               EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.DUPLICATE,
                   ObjectSpec.Capability.LOCK))));

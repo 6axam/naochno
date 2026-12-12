@@ -11,9 +11,9 @@ public final class FluidsLab implements PhysicsLab {
   private static ObjectSpec tank(String id, String label, String category, double density) {
     return new ObjectSpec(id, label, category, "h", "Прямокутна відкрита посудина з рідиною",
         "стакан циліндр резервуар вода олія гліцерин",
-        Arrays.asList(p("width", "Ширина", "м", .2, 2, .7, .1, 1),
-            p("height", "Висота", "м", .2, 2, .9, .1, 1),
-            p("depth", "Глибина посудини", "м", .02, 1, .1, .02, 1),
+        Arrays.asList(p("width", "Ширина", "м", .005, 2, .7, .005, 1),
+            p("height", "Висота", "м", .005, 2, .9, .005, 1),
+            p("depth", "Глибина посудини", "м", .005, 1, .1, .005, 1),
             p("volume", "Об’єм рідини", "л", 0, 1, .025, .001, 1000),
             p("rho", "Густина рідини", "кг/м³", 100, 20000, density, 10, 1),
             p("g", "Прискорення g", "м/с²", 0, 20, 9.81, .1, 1),

@@ -17,6 +17,40 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void newPhysicalObjectsFitSmallWorkspaceAndRemainValid() {
+    String[] types = {"mechanics:floor", "mechanics:spring", "fluids:tank", "fluids:wood", "electrostatics:plates", "electrostatics:ruler",
+        "magnetism:loop", "magnetism:solenoid", "magnetism:pickup", "waves:string"};
+    UnifiedLab lab = new UnifiedLab();
+    for (String type : types) {
+      ua.naochno.app.physics.core.ObjectSpec spec = null;
+      for (ua.naochno.app.physics.core.ObjectSpec item : lab.catalog()) if (item.typeId.equals(type)) spec = item;
+      assertNotNull(type, spec);
+      SceneObject object = ua.naochno.app.physics.core.PhysicsObjectSizing.forNewObject(
+          "unified", lab.createObject(spec, "item", .1, .1));
+      lab.createSession().open(Scene.empty().add(object));
+      if (type.equals("fluids:tank")) assertEquals(.03, object.number("height"), 1e-12);
+      if (type.equals("mechanics:floor")) assertEquals(.03, object.number("length"), 1e-12);
+      if (type.equals("mechanics:spring")) assertEquals(.03, object.number("rest"), 1e-12);
+      if (type.equals("fluids:wood")) {
+        assertEquals(.03, Math.cbrt(object.number("volume")), 1e-12);
+        assertEquals(500, object.number("mass") / object.number("volume"), 1e-9);
+      }
+      if (type.equals("magnetism:loop")) assertEquals(.015, object.number("radius"), 1e-12);
+      if (type.equals("waves:string")) assertEquals(.03, object.number("length"), 1e-12);
+    }
+  }
+  @Test public void hiddenDuplicatesRemainSupportedInSavedScenes() throws Exception {
+    assertFalse(ua.naochno.app.physics.core.CatalogVisibility.visible("unified", "optics:bulb"));
+    assertFalse(ua.naochno.app.physics.core.CatalogVisibility.visible("unified", "mechanics:bar"));
+    assertFalse(ua.naochno.app.physics.core.CatalogVisibility.visible("unified", "mechanics:weight"));
+    assertTrue(ua.naochno.app.physics.core.CatalogVisibility.visible("unified", "circuits:lamp"));
+    Scene scene = Scene.empty().add(ScenePartition.qualify("optics", OpticsLab.object("old-bulb", "bulb", 0, 0)))
+        .add(ScenePartition.qualify("mechanics", MechanicsLab.object("bar", "old-bar", .1, .1)))
+        .add(ScenePartition.qualify("mechanics", MechanicsLab.object("weight", "old-weight", .2, .2)));
+    LabSession session = new UnifiedLab().createSession();
+    session.open(SceneJson.decode("unified", SceneJson.encode("unified", scene)));
+    assertEquals(3, session.scene().objects.size());
+  }
   @Test public void electricalDirectionalLightsRequireClosedCircuitButOpticalOnesDoNot() {
     for (String type : new String[] {"laser", "flashlight"}) {
       Scene scene = Scene.empty()

@@ -32,7 +32,7 @@ public final class WaveLab implements PhysicsLab {
   public static final ObjectSpec STRING = new ObjectSpec("string", "Струна", "Середовище", "∿",
       "Закріплені кінці, власні моди", "стояча вузол струна",
       Arrays.asList(p("amplitude", "Амплітуда", "м", .001, .2, .08, .01),
-          p("speed", "Швидкість", "м/с", .1, 20, 2, .1), p("length", "Довжина", "м", .5, 3, 2, .1),
+          p("speed", "Швидкість", "м/с", .1, 20, 2, .1), p("length", "Довжина", "м", .005, 3, 2, .005),
           p("harmonic", "Номер гармоніки", "", 1, 8, 2, 1),
           p("phase", "Фаза", "рад", 0, Math.PI * 2, 0, .1)),
       EnumSet.of(ObjectSpec.Capability.MOVE, ObjectSpec.Capability.LOCK));
