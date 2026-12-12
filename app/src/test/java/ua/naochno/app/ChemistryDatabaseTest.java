@@ -141,6 +141,14 @@ public class ChemistryDatabaseTest {
     }
 
     @Test
+    public void phaseMetadataIsReadFromProducts() throws Exception {
+        JSONObject source=loadSource();
+        source.getJSONArray("reactions").getJSONObject(0).getJSONArray("products").getJSONObject(0).put("phase", "gas");
+        ChemistryDatabase.Reaction reaction=ChemistryDatabase.fromJson(source.toString()).reaction("R001");
+        assertEquals("↑",ReactionMetadata.marks(reaction).get(reaction.products.get(0).substanceId));
+    }
+
+    @Test
     public void rejectsUnbalancedEquationsAndUnsupportedIdentities() throws Exception {
         JSONObject source = loadSource();
         JSONObject firstReaction = source.getJSONArray("reactions").getJSONObject(0);

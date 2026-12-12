@@ -21,13 +21,16 @@ import java.util.Map;
 final class MoleculeField extends View {
     private static final int INK=Color.rgb(39,43,57), RED=Color.rgb(216,56,57), GREY=Color.rgb(112,118,125);
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Shader warmGlow=new RadialGradient(0,0,1,new int[]{0xfffffff0,0xfff1b430,Color.TRANSPARENT},null,Shader.TileMode.CLAMP);
+    private final Shader coolGlow=new RadialGradient(0,0,1,new int[]{0xfff0ffff,0xff50b0eb,Color.TRANSPARENT},null,Shader.TileMode.CLAMP);
     private final List<Particle> particles=new ArrayList<>(),reactants=new ArrayList<>();
     private final List<AtomTrack> tracks=new ArrayList<>();
     private final List<AtomGroup> inputs=new ArrayList<>(),outputs=new ArrayList<>();
     private final float density;
     private Particle moving;
     private float grabX,grabY,downX,downY,anim=1;
-    private final SandboxViewport viewport=new SandboxViewport();
+    private final SandboxViewport viewport=new SandboxViewport(.15f,3f);
+    private float sceneScale=1;
     private final ScaleGestureDetector zoomDetector;
     private boolean panning,ignoreSingle,trashPressed,destroying;
     private float lastX,lastY,shatterProgress;
@@ -37,6 +40,7 @@ final class MoleculeField extends View {
     private int stage=-1;
     private ChemistryDatabase.Reaction reaction;
     private Map<String,String> phaseMarks=Collections.emptyMap();
+    private String reactionConditions="";
     private boolean assembling; private float assemblyProgress; private Particle assemblyFirst,assemblySecond;
     private static final class Particle {
         final String atom; final ChemistryDatabase.Substance substance; final List<String> atoms; final String phase; float x,y;
@@ -45,8 +49,8 @@ final class MoleculeField extends View {
         String formula(){return substance==null?atom:pretty(substance.formula)+phase;}
         String name(){return substance==null?atom:substance.nameUk;}
     }
-    private static final class AtomTrack {final String element;final float sx,sy,tx,ty;AtomTrack(String e,float x,float y,float a,float b){element=e;sx=x;sy=y;tx=a;ty=b;}}
-    private static final class AtomGroup {final ChemistryDatabase.Substance substance;final float x,y;final List<Integer> indices=new ArrayList<>();AtomGroup(ChemistryDatabase.Substance s,float x,float y){substance=s;this.x=x;this.y=y;}}
+    private static final class AtomTrack {final String element;final float sx,sy,tx,ty;float arcX,arcY,phaseShift,cx,cy,dx,dy,angle,px,py,ratio=1;AtomTrack(String e,float x,float y,float a,float b){element=e;sx=x;sy=y;tx=a;ty=b;}}
+    private static final class AtomGroup {final ChemistryDatabase.Substance substance;final float x,y;final List<Integer> indices=new ArrayList<>();ReactionGeometry geometry;AtomGroup(ChemistryDatabase.Substance s,float x,float y){substance=s;this.x=x;this.y=y;}}
     MoleculeField(Context context){super(context);density=getResources().getDisplayMetrics().density;setFocusable(true);setContentDescription("Робоче поле хімічної пісочниці");
         zoomDetector=new ScaleGestureDetector(context,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
             @Override public boolean onScaleBegin(ScaleGestureDetector d){if(stage>=0||assembling||destroying)return false;moving=null;panning=false;ignoreSingle=true;return true;}
@@ -76,7 +80,7 @@ final class MoleculeField extends View {
     private Map<String,Integer> quantities(List<Particle> values){Map<String,Integer> result=new HashMap<>();for(Particle part:values){ChemistryDatabase.Substance substance=chemicalIdentity(part);if(substance!=null){String id=substance.id;Integer count=result.get(id);result.put(id,count==null?1:count+1);}}return result;}
     private boolean startMatching(List<Particle> candidates){
         if(candidates.isEmpty())return false;List<ChemistryDatabase.Reaction> matches=ChemistryDatabase.get().matchReactants(quantities(candidates));if(matches.isEmpty())return false;
-        flattenViewport();reaction=matches.get(0);phaseMarks=ReactionMetadata.marks(reaction);reactants.clear();
+        flattenViewport();reaction=matches.get(0);phaseMarks=ReactionMetadata.marks(reaction);reactionConditions=ReactionMetadata.conditions(reaction);reactants.clear();
         for(Particle part:candidates){ChemistryDatabase.Substance substance=chemicalIdentity(part);if(part.substance==null){Particle normalized=new Particle(null,substance,substance.atomSymbols(),part.x,part.y);int index=particles.indexOf(part);particles.set(index,normalized);reactants.add(normalized);}else reactants.add(part);}
         prepareTracks();stage=2;animateStep();return true;
     }
@@ -213,43 +217,83 @@ final class MoleculeField extends View {
         for(int i:order)atom(c,sites.get(i).element,part.x+(xs[i]-cx)*scale,part.y+(ys[i]-cy)*scale,dp(n>25?5:8));
         text(c,part.formula(),part.x,part.y+dp(83),13,INK);text(c,part.name(),part.x,part.y+dp(98),10,INK);text(c,cell.note.isEmpty()?(fragment?"Фрагмент ґратки · пунктир: сусіди":"Приклад комірки · пунктир: сусіди"):(cell.note+(fragment?" · фрагмент":"")),part.x,part.y+dp(111),9,INK);
     }
-    private void advance(){if(anim<1)return;if(stage<2){stage++;animateStep();return;}particles.removeAll(reactants);int index=0;for(ChemistryDatabase.Term term:reaction.products)for(int i=0;i<term.coefficient;i++){AtomGroup group=outputs.get(index++);particles.add(new Particle(null,term.substance,term.substance.atomSymbols(),group.x,group.y,phaseMarks.containsKey(term.substanceId)?phaseMarks.get(term.substanceId):""));}stage=-1;invalidate();}
+    private void advance(){if(anim<1)return;particles.removeAll(reactants);float cx=getWidth()*.5f,cy=getHeight()*.58f;for(Particle part:particles){part.x=cx+(part.x-cx)/sceneScale;part.y=cy+(part.y-cy)/sceneScale;}int index=0;for(ChemistryDatabase.Term term:reaction.products)for(int i=0;i<term.coefficient;i++){AtomGroup group=outputs.get(index++);particles.add(new Particle(null,term.substance,term.substance.atomSymbols(),group.x,group.y,phaseMarks.containsKey(term.substanceId)?phaseMarks.get(term.substanceId):""));}viewport.zoomAround(sceneScale,cx,cy);stage=-1;invalidate();}
     private void animateStep(){anim=0;ValueAnimator a=ValueAnimator.ofFloat(0,1);a.setDuration(3600);a.setInterpolator(new android.view.animation.LinearInterpolator());a.addUpdateListener(v->{anim=(float)v.getAnimatedValue();invalidate();});a.start();}
     private float mix(float a,float b,float t){return a+(b-a)*t;}
-    private float[] groupCenter(int index,int total,boolean product){int columns=Math.max(1,Math.min(total,(int)(getWidth()/dp(120))));int rows=(total+columns-1)/columns;int row=index/columns,col=index%columns,inRow=Math.min(columns,total-row*columns);float x=getWidth()*(col+1f)/(inRow+1f);float spacing=Math.min(dp(110),getHeight()*.46f/Math.max(1,rows-1));return new float[]{x,getHeight()*.57f+(row-(rows-1)/2f)*spacing};}
+    private int layoutColumns(int total){float usableW=Math.max(dp(120),getWidth()-dp(36)),usableH=Math.max(dp(100),getHeight()-dp(130));return Math.max(1,Math.min(total,Math.round((float)Math.sqrt(total*usableW/usableH*230f/210f))));}
+    private float layoutScale(int total){int cols=layoutColumns(total),rows=(total+cols-1)/cols;return Math.min(1,Math.min((getWidth()-dp(36))/(cols*dp(210)),(getHeight()-dp(130))/(rows*dp(230))));}
+    private float[] groupCenter(int index,int total,boolean product){int columns=layoutColumns(total),rows=(total+columns-1)/columns;int row=index/columns,col=index%columns,inRow=Math.min(columns,total-row*columns);float horizontal=product?210:165,vertical=product?230:185;return new float[]{getWidth()*.5f+(col-(inRow-1)/2f)*dp(horizontal),getHeight()*.58f+(row-(rows-1)/2f)*dp(vertical)};}
     private static final class TrackBond {int a,b,order;String stereo;TrackBond(int a,int b,int order,String stereo){this.a=a;this.b=b;this.order=order;this.stereo=stereo;}}
     private final List<TrackBond> oldBonds=new ArrayList<>(),newBonds=new ArrayList<>();
     private void collectBonds(AtomGroup group,List<TrackBond> target){
-        MolecularStructures.Structure structure=MolecularStructures.get(group.substance.id);if(structure==null)return;
-        for(MolecularStructures.Bond b:structure.bonds)target.add(new TrackBond(group.indices.get(structure.atomToFormula[b.a]),group.indices.get(structure.atomToFormula[b.b]),b.order,b.stereo));
+        for(ReactionGeometry.Edge b:group.geometry.bonds)target.add(new TrackBond(group.indices.get(b.a),group.indices.get(b.b),b.order,b.stereo));
     }
     private static boolean sameBond(TrackBond a,TrackBond b){return a.a==b.a&&a.b==b.b||a.a==b.b&&a.b==b.a;}
     private int scoreMapping(){int score=0;for(TrackBond a:oldBonds)for(TrackBond b:newBonds)if(sameBond(a,b))score+=10+(a.order==b.order?1:0);return score;}
     private void prepareTracks(){
         tracks.clear();inputs.clear();outputs.clear();oldBonds.clear();newBonds.clear();Map<String,java.util.ArrayDeque<Integer>> available=new HashMap<>();
-        for(int i=0;i<reactants.size();i++){Particle part=reactants.get(i);float[] center=groupCenter(i,reactants.size(),false);AtomGroup group=new AtomGroup(part.substance,center[0],center[1]);inputs.add(group);
-            for(int j=0;j<part.atoms.size();j++){String element=part.atoms.get(j);float[] off=moleculeOffset(part.substance,part.atoms,j,dp(22));int id=tracks.size();tracks.add(new AtomTrack(element,group.x+off[0],group.y+off[1],0,0));group.indices.add(id);available.computeIfAbsent(element,k->new java.util.ArrayDeque<>()).add(id);}collectBonds(group,oldBonds);}
-        int total=0;for(ChemistryDatabase.Term term:reaction.products)total+=term.coefficient;int position=0;
-        for(ChemistryDatabase.Term term:reaction.products)for(int i=0;i<term.coefficient;i++){float[] center=groupCenter(position++,total,true);String phase=phaseMarks.get(term.substanceId);if("↓".equals(phase))center[1]=Math.min(getHeight()-dp(65),center[1]+dp(45));if("↑".equals(phase))center[1]=Math.max(dp(140),center[1]-dp(45));AtomGroup group=new AtomGroup(term.substance,center[0],center[1]);outputs.add(group);for(String element:term.substance.atomSymbols()){java.util.ArrayDeque<Integer> q=available.get(element);if(q==null||q.isEmpty())throw new IllegalStateException("Unbalanced reaction "+reaction.id);group.indices.add(q.removeFirst());}collectBonds(group,newBonds);}
+        for(int i=0;i<reactants.size();i++){Particle part=reactants.get(i);float[] center=groupCenter(i,reactants.size(),false);AtomGroup group=new AtomGroup(part.substance,center[0],center[1]);inputs.add(group);group.geometry=new ReactionGeometry(part.substance,density);
+            for(int j=0;j<part.atoms.size();j++){String element=part.atoms.get(j);float[] off={group.geometry.x[j],group.geometry.y[j]};int id=tracks.size();tracks.add(new AtomTrack(element,group.x+off[0],group.y+off[1],0,0));group.indices.add(id);java.util.ArrayDeque<Integer> queue=available.get(element);if(queue==null){queue=new java.util.ArrayDeque<>();available.put(element,queue);}queue.add(id);}collectBonds(group,oldBonds);}
+        int total=0;for(ChemistryDatabase.Term term:reaction.products)total+=term.coefficient;sceneScale=Math.max(.15f,Math.min(layoutScale(total),layoutScale(reactants.size())));int position=0;
+        for(ChemistryDatabase.Term term:reaction.products)for(int i=0;i<term.coefficient;i++){float[] center=groupCenter(position++,total,true);String phase=phaseMarks.get(term.substanceId);AtomGroup group=new AtomGroup(term.substance,center[0],center[1]);outputs.add(group);group.geometry=new ReactionGeometry(term.substance,density);for(String element:term.substance.atomSymbols()){java.util.ArrayDeque<Integer> q=available.get(element);if(q==null||q.isEmpty())throw new IllegalStateException("Unbalanced reaction "+reaction.id);group.indices.add(q.removeFirst());}collectBonds(group,newBonds);}
         for(java.util.ArrayDeque<Integer> q:available.values())if(!q.isEmpty())throw new IllegalStateException("Unbalanced reaction "+reaction.id);
         // Improve the element-preserving assignment by retaining known bonds. Bounded passes keep setup responsive.
         for(int pass=0;pass<3;pass++){boolean improved=false;int base=scoreMapping();for(int a=0;a<tracks.size();a++)for(int b=a+1;b<tracks.size();b++){if(!tracks.get(a).element.equals(tracks.get(b).element))continue;swapProducts(a,b);int score=scoreMapping();if(score>base){base=score;improved=true;}else swapProducts(a,b);}if(!improved)break;}
-        for(AtomGroup group:outputs){List<String> atoms=group.substance.atomSymbols();for(int j=0;j<atoms.size();j++){int id=group.indices.get(j);AtomTrack prev=tracks.get(id);float[] off=moleculeOffset(group.substance,atoms,j,dp(22));tracks.set(id,new AtomTrack(prev.element,prev.sx,prev.sy,group.x+off[0],group.y+off[1]));}}
+        for(AtomGroup group:outputs){List<String> atoms=group.substance.atomSymbols();for(int j=0;j<atoms.size();j++){int id=group.indices.get(j);AtomTrack prev=tracks.get(id);float[] off={group.geometry.x[j],group.geometry.y[j]};AtomTrack next=new AtomTrack(prev.element,prev.sx,prev.sy,group.x+off[0],group.y+off[1]);String mark=phaseMarks.get(group.substance.id);next.phaseShift="↑".equals(mark)?dp(30):"↓".equals(mark)?-dp(30):0;tracks.set(id,next);}}
+        prepareCurves();
     }
     private void swapProducts(int a,int b){for(AtomGroup group:outputs)for(int i=0;i<group.indices.size();i++){int n=group.indices.get(i);if(n==a)group.indices.set(i,b);else if(n==b)group.indices.set(i,a);}for(TrackBond edge:newBonds){if(edge.a==a)edge.a=b;else if(edge.a==b)edge.a=a;if(edge.b==a)edge.b=b;else if(edge.b==b)edge.b=a;}}
+    private void prepareCurves(){
+        int n=tracks.size();int[] component=new int[n];for(int i=0;i<n;i++)component[i]=i;
+        for(TrackBond a:oldBonds)for(TrackBond b:newBonds)if(sameBond(a,b)){int x=root(component,a.a),y=root(component,a.b);component[x]=y;}
+        float[] sx=new float[n],sy=new float[n],tx=new float[n],ty=new float[n],count=new float[n],ax=new float[n],ay=new float[n];
+        for(int i=0;i<n;i++){int k=root(component,i);AtomTrack a=tracks.get(i);sx[k]+=a.sx;sy[k]+=a.sy;tx[k]+=a.tx;ty[k]+=a.ty;count[k]++;}
+        for(int k=0;k<n;k++)if(count[k]>0){sx[k]/=count[k];sy[k]/=count[k];tx[k]/=count[k];ty[k]/=count[k];float dx=tx[k]-sx[k],dy=ty[k]-sy[k],length=(float)Math.hypot(dx,dy);if(length>1){ax[k]=-dy/length*dp(18);ay[k]=dx/length*dp(18);}}
+        // Repel fragment paths at several moments, while every atom in a retained fragment shares its bend.
+        for(int pass=0;pass<5;pass++)for(int i=0;i<n;i++)if(count[i]>0)for(int j=i+1;j<n;j++)if(count[j]>0)for(int step=1;step<=3;step++){
+            float t=step/4f,w=4*t*(1-t),dx=mix(sx[i],tx[i],t)+ax[i]*w-mix(sx[j],tx[j],t)-ax[j]*w,dy=mix(sy[i],ty[i],t)+ay[i]*w-mix(sy[j],ty[j],t)-ay[j]*w;float d=(float)Math.hypot(dx,dy),min=dp(24);if(d<min){if(d<.01f){dx=((i+j)%2==0?1:-1);dy=0;d=1;}float push=(min-d)*.14f;ax[i]+=dx/d*push;ay[i]+=dy/d*push;ax[j]-=dx/d*push;ay[j]-=dy/d*push;}}
+        float[] dot=new float[n],cross=new float[n],sourceRadius=new float[n],targetRadius=new float[n];
+        for(int i=0;i<n;i++){int k=root(component,i);AtomTrack a=tracks.get(i);float x=a.sx-sx[k],y=a.sy-sy[k],u=a.tx-tx[k],v=a.ty-ty[k];dot[k]+=x*u+y*v;cross[k]+=x*v-y*u;sourceRadius[k]+=x*x+y*y;targetRadius[k]+=u*u+v*v;}
+        for(int i=0;i<n;i++){int k=root(component,i);AtomTrack a=tracks.get(i);a.arcX=ax[k];a.arcY=ay[k];a.cx=sx[k];a.cy=sy[k];a.dx=tx[k];a.dy=ty[k];if(sourceRadius[k]>.01f){a.angle=(float)Math.atan2(cross[k],dot[k]);a.ratio=(float)Math.sqrt(targetRadius[k]/sourceRadius[k]);}}
+    }
+    private int root(int[] parent,int n){while(parent[n]!=n){parent[n]=parent[parent[n]];n=parent[n];}return n;}
     private String equation(int state){StringBuilder result=new StringBuilder();for(ChemistryDatabase.Term term:reaction.reactants){if(result.length()>0)result.append(" + ");if(term.coefficient>1)result.append(term.coefficient);result.append(pretty(term.substance.formula));}if(state==0)return result.toString();result.append(" →");if(state==1)return result.toString();for(int i=0;i<reaction.products.size();i++){ChemistryDatabase.Term t=reaction.products.get(i);if(i>0)result.append(" +");result.append(' ');if(t.coefficient>1)result.append(t.coefficient);result.append(pretty(t.substance.formula));if(phaseMarks.containsKey(t.substanceId))result.append(phaseMarks.get(t.substanceId));}return result.toString();}
     private float equationWidth(String value){paint.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));paint.setTextSize(dp(20));return Math.min(getWidth()-dp(28),paint.measureText(value)+dp(32));}
     private float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
-    private float trackX(AtomTrack a,float t){float p=smooth((t-.20f)/.65f);return mix(a.sx,a.tx,p)+(a.ty-a.sy)*.12f*(float)Math.sin(Math.PI*p);}
-    private float trackY(AtomTrack a,float t){float p=smooth((t-.20f)/.65f);return mix(a.sy,a.ty,p)-(a.tx-a.sx)*.12f*(float)Math.sin(Math.PI*p);}
+    private float trackCoordinate(AtomTrack a,float t,boolean horizontal){
+        float p=smooth((t-.20f)/.65f),angle=a.angle*p,cos=(float)Math.cos(angle),sin=(float)Math.sin(angle),x=a.sx-a.cx,y=a.sy-a.cy,scale=mix(1,a.ratio,p);
+        float rotatedX=(x*cos-y*sin)*scale,rotatedY=(x*sin+y*cos)*scale,finalCos=(float)Math.cos(a.angle),finalSin=(float)Math.sin(a.angle);
+        float endX=(x*finalCos-y*finalSin)*a.ratio,endY=(x*finalSin+y*finalCos)*a.ratio;
+        float vibration=t>.6f?(float)(Math.sin((t-.6f)*42)*Math.exp(-(t-.6f)*9)*Math.sin(Math.PI*(t-.6f)/.4f)):0;
+        if(horizontal)return mix(a.cx,a.dx,p)+rotatedX+(a.tx-a.dx-endX)*p+a.arcX*((float)Math.sin(Math.PI*p)+.12f*vibration);
+        return mix(a.cy,a.dy,p)+rotatedY+(a.ty-a.dy-endY)*p+a.arcY*((float)Math.sin(Math.PI*p)+.12f*vibration)+a.phaseShift*smooth((t-.48f)/.2f)*(1-smooth((t-.70f)/.30f));
+    }
+    private float trackX(AtomTrack a,float t){return a.px;}
+    private float trackY(AtomTrack a,float t){return a.py;}
+    private float proximity(TrackBond b,float t){AtomTrack a=tracks.get(b.a),d=tracks.get(b.b);float length=(float)Math.hypot(a.tx-d.tx,a.ty-d.ty),distance=(float)Math.hypot(trackX(a,t)-trackX(d,t),trackY(a,t)-trackY(d,t));return smooth((Math.max(dp(20),length)*2.2f-distance)/Math.max(dp(15),length));}
     private void drawEdge(Canvas c,TrackBond b,float t,float alpha){AtomTrack a=tracks.get(b.a),d=tracks.get(b.b);chemicalBond(c,trackX(a,t),trackY(a,t),trackX(d,t),trackY(d,t),b.order,b.stereo,alpha);}
-    private void drawEnergy(Canvas c,float t){if(reaction.energy.isEmpty())return;float x=getWidth()*.5f,y=getHeight()*.55f,p=smooth((t-.35f)/.5f);boolean release=reaction.energy.equals("release"), light=reaction.energy.equals("light");int color=release?Color.rgb(241,180,48):Color.rgb(80,176,235);text(c,release?"Енергія виділяється":light?"Світлова енергія":"Енергія поглинається",x,dp(99),12,color);if(t<.3f||t>.94f)return;float fade=(float)Math.sin(Math.PI*(t-.3f)/.64f);paint.setStyle(Paint.Style.FILL);paint.setShader(null);for(int i=0;i<18;i++){double a=i*2.39996;float d=dp(20+100*(release?p:1-p));paint.setColor(Color.argb((int)(180*fade),Color.red(color),Color.green(color),Color.blue(color)));c.drawCircle(x+(float)Math.cos(a)*d,y+(float)Math.sin(a)*d,dp(2.5f+2*fade),paint);}if(release){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));paint.setColor(Color.argb((int)(110*fade),241,180,48));c.drawCircle(x,y,dp(20+110*p),paint);}if(light){paint.setColor(Color.argb((int)(80*fade),80,176,235));c.drawCircle(x,y,dp(60*fade),paint);}}
+    private void drawIonCharges(Canvas c,List<AtomGroup> groups,float t,float opacity){
+        if(opacity<=0)return;for(AtomGroup group:groups)for(ReactionGeometry.Ion ion:group.geometry.ions){float x=0,y=0;for(int idx:ion.atoms){AtomTrack a=tracks.get(group.indices.get(idx));x+=trackX(a,t);y+=trackY(a,t);}x/=ion.atoms.length;y/=ion.atoms.length;int color=Color.argb((int)(255*opacity),39,43,57);text(c,(Math.abs(ion.charge)>1?Integer.toString(Math.abs(ion.charge)):"")+(ion.charge>0?"⁺":"⁻"),x+dp(12),y-dp(14),10,color);}
+    }
+    private void drawEnergy(Canvas c,float t){
+        if(reaction.energy.isEmpty())return;float x=getWidth()*.5f,y=getHeight()*.55f,p=smooth((t-.30f)/.60f);boolean release=reaction.energy.equals("release"),light=reaction.energy.equals("light");int color=release?Color.rgb(241,180,48):Color.rgb(80,176,235);text(c,release?"Енергія виділяється":light?"Світлова енергія":"Енергія поглинається",x,dp(99),12,color);if(t<.30f||t>.94f)return;
+        float fade=(float)Math.sin(Math.PI*(t-.30f)/.64f);paint.setStyle(Paint.Style.FILL);
+        for(int i=0;i<16;i++){double angle=i*2.39996;float travel=release?p:1-p,dist=dp(14+(65+(i%5)*15)*travel),px=x+(float)Math.cos(angle)*dist,py=y+(float)Math.sin(angle)*dist,r=dp(5+(i%3));paint.setShader(release?warmGlow:coolGlow);paint.setAlpha((int)(180*fade));c.save();c.translate(px,py);c.scale(r,r);c.drawCircle(0,0,1,paint);c.restore();}
+        paint.setShader(null);paint.setAlpha(255);if(release){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.5f));for(int i=0;i<3;i++){float wave=(p+i*.32f)%1;paint.setColor(Color.argb((int)(90*fade*(1-wave)),241,180,48));c.drawCircle(x,y,dp(15+125*wave),paint);}}
+        if(light){float radius=dp(85*fade);paint.setStyle(Paint.Style.FILL);paint.setShader(new RadialGradient(x,y,Math.max(1,radius),new int[]{Color.argb((int)(90*fade),200,235,255),Color.TRANSPARENT},null,Shader.TileMode.CLAMP));c.drawCircle(x,y,radius,paint);paint.setShader(null);}
+    }
     private void drawReaction(Canvas c){float center=getWidth()*.5f;String eq=equation(2);float width=equationWidth(eq);paint.setShader(null);paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);c.drawRoundRect(center-width/2,dp(12),center+width/2,dp(54),dp(12),dp(12),paint);text(c,eq,center,dp(33),20,INK);
-        text(c,"Умовна модель перегрупування атомів · не механізм реакції",center,dp(69),12,INK);if(!reaction.conditions.isEmpty())text(c,reaction.conditions,center,dp(84),11,INK);else text(c,"Умови реакції потрібно перевірити",center,dp(84),11,INK);drawEnergy(c,anim);
+        text(c,"Умовна модель перегрупування атомів · не механізм реакції",center,dp(69),12,INK);if(!reactionConditions.isEmpty())text(c,reactionConditions,center,dp(84),11,INK);else text(c,"Умови реакції потрібно перевірити",center,dp(84),11,INK);drawEnergy(c,anim);
         for(Particle part:particles)if(!reactants.contains(part))drawParticle(c,part);
-        if(anim<.20f){float p=smooth(anim/.20f);for(int i=0;i<reactants.size();i++){Particle original=reactants.get(i);AtomGroup to=inputs.get(i);drawParticle(c,new Particle(null,original.substance,original.atoms,mix(original.x,to.x,p),mix(original.y,to.y,p)));}return;}
+        float cx=getWidth()*.5f,cy=getHeight()*.58f,currentScale=mix(1,sceneScale,smooth(anim/.20f));c.save();c.translate(cx,cy);c.scale(currentScale,currentScale);c.translate(-cx,-cy);
+        if(anim<.20f){float p=smooth(anim/.20f);for(int i=0;i<reactants.size();i++){Particle original=reactants.get(i);AtomGroup to=inputs.get(i);drawParticle(c,new Particle(null,original.substance,original.atoms,mix(cx+(original.x-cx)/currentScale,to.x,p),mix(cy+(original.y-cy)/currentScale,to.y,p)));}c.restore();return;}
+        for(AtomTrack a:tracks){a.px=trackCoordinate(a,anim,true);a.py=trackCoordinate(a,anim,false);}
+        float modelFade=smooth((anim-.20f)/.06f)*(1-smooth((anim-.90f)/.10f));
+        c.saveLayerAlpha(null,(int)(255*modelFade));
         for(TrackBond b:oldBonds){TrackBond match=null;for(TrackBond n:newBonds)if(sameBond(b,n)){match=n;break;}if(match==null){float fade=1-smooth((anim-.24f)/.30f);drawEdge(c,b,anim,fade);if(fade>0&&anim>.24f){AtomTrack a=tracks.get(b.a),d=tracks.get(b.b);paint.setShader(null);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));paint.setColor(Color.argb((int)(150*fade),240,160,70));c.drawLine(trackX(a,anim),trackY(a,anim),trackX(d,anim),trackY(d,anim),paint);}}else if(match.order==b.order)drawEdge(c,b,anim,1);else{float p=smooth((anim-.35f)/.4f);drawEdge(c,b,anim,1-p);drawEdge(c,match,anim,p);}}
-        for(TrackBond b:newBonds){boolean found=false;for(TrackBond old:oldBonds)if(sameBond(b,old)){found=true;break;}if(!found){float p=smooth((anim-.52f)/.24f);drawEdge(c,b,anim,p);if(p>0&&p<1){AtomTrack a=tracks.get(b.a),d=tracks.get(b.b);paint.setStyle(Paint.Style.STROKE);paint.setShader(null);paint.setStrokeWidth(dp(2));paint.setColor(Color.argb((int)(150*(1-p)),246,200,90));c.drawCircle((trackX(a,anim)+trackX(d,anim))/2,(trackY(a,anim)+trackY(d,anim))/2,dp(5+12*p),paint);}}}
-        if(anim<1){c.saveLayerAlpha(0,0,getWidth(),getHeight(),(int)(255*(1-smooth((anim-.94f)/.06f))));for(AtomTrack a:tracks)atom(c,a.element,trackX(a,anim),trackY(a,anim),dp(8));c.restore();}if(anim>=.94f){c.saveLayerAlpha(0,0,getWidth(),getHeight(),(int)(255*smooth((anim-.94f)/.06f)));for(AtomGroup group:outputs)drawParticle(c,new Particle(null,group.substance,group.substance.atomSymbols(),group.x,group.y,phaseMarks.getOrDefault(group.substance.id,"")));c.restore();}if(anim>=1)text(c,"Натисніть на поле, щоб продовжити",center,getHeight()-dp(30),12,INK);
+        for(TrackBond b:newBonds){boolean found=false;for(TrackBond old:oldBonds)if(sameBond(b,old)){found=true;break;}if(!found){float p=smooth((anim-.52f)/.24f)*proximity(b,anim);drawEdge(c,b,anim,p);if(p>0&&p<1){AtomTrack a=tracks.get(b.a),d=tracks.get(b.b);paint.setStyle(Paint.Style.STROKE);paint.setShader(null);paint.setStrokeWidth(dp(2));paint.setColor(Color.argb((int)(150*(1-p)),246,200,90));c.drawCircle((trackX(a,anim)+trackX(d,anim))/2,(trackY(a,anim)+trackY(d,anim))/2,dp(5+12*p),paint);}}}
+        drawIonCharges(c,inputs,anim,1-smooth((anim-.42f)/.20f));drawIonCharges(c,outputs,anim,smooth((anim-.42f)/.20f));for(AtomTrack a:tracks)atom(c,a.element,trackX(a,anim),trackY(a,anim),dp(8));c.restore();
+        if(anim<.26f){c.saveLayerAlpha(null,(int)(255*(1-smooth((anim-.20f)/.06f))));for(AtomGroup group:inputs)drawParticle(c,new Particle(null,group.substance,group.substance.atomSymbols(),group.x,group.y));c.restore();}
+        if(anim>=.90f){c.saveLayerAlpha(null,(int)(255*smooth((anim-.90f)/.10f)));for(AtomGroup group:outputs)drawParticle(c,new Particle(null,group.substance,group.substance.atomSymbols(),group.x,group.y,phaseMarks.containsKey(group.substance.id)?phaseMarks.get(group.substance.id):""));c.restore();}c.restore();if(anim>=1)text(c,"Натисніть на поле, щоб продовжити",center,getHeight()-dp(30),12,INK);
     }
 }

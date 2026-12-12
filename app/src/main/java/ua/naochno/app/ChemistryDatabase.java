@@ -137,7 +137,7 @@ final class ChemistryDatabase {
 
     static final class Term {
         final Substance substance;
-        final String substanceId;
+        final String substanceId, phase;
         final int coefficient;
 
         private Term(JSONObject entry, Map<String, Substance> substances) throws JSONException {
@@ -147,6 +147,8 @@ final class ChemistryDatabase {
                 throw new JSONException("Unknown substance ID " + substanceId);
             }
             coefficient = readPositiveInt(entry, "coefficient");
+            phase = entry.optString("phase", "");
+            if (!phase.isEmpty() && !phase.equals("gas") && !phase.equals("precipitate")) throw new JSONException("Unsupported phase");
         }
     }
 
