@@ -88,8 +88,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
 
     setBackgroundColor(BG);
+    setOnApplyWindowInsetsListener((view, insets) -> {
+      view.setPadding(0, insets.getSystemWindowInsetTop(), 0, 0);
+      return insets;
+    });
     LinearLayout base = column();
-    base.setPadding(dp(16), dp(10), dp(16), dp(12));
+    base.setPadding(dp(16), dp(16), dp(16), dp(12));
     addView(base, new LayoutParams(-1, -1));
     field = new PhysicsField(context, session, ui.renderer(), moduleTools, this);
     field.setMetresPerUnit(lab.metresPerWorldUnit());
@@ -211,7 +215,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     });
     int width = Math.min(dp(380), (int) (getResources().getDisplayMetrics().widthPixels * .55f));
     LayoutParams drawerParams = new LayoutParams(width, -1, Gravity.LEFT | Gravity.TOP);
-    drawerParams.setMargins(dp(16), dp(68), 0, dp(12));
+    drawerParams.setMargins(dp(16), dp(74), 0, dp(12));
     addView(drawer, drawerParams);
     inspector = new ScrollView(context);
     inspector.setBackground(shape(BG, 20));
@@ -223,7 +227,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     LayoutParams ip = new LayoutParams(
         Math.min(dp(340), (int) (getResources().getDisplayMetrics().widthPixels * .65f)), -1,
         Gravity.RIGHT | Gravity.TOP);
-    ip.setMargins(0, dp(68), dp(16), dp(12));
+    ip.setMargins(0, dp(74), dp(16), dp(12));
     addView(inspector, ip);
     field.setOnDragListener((v, e) -> {
       if (e.getAction() == DragEvent.ACTION_DRAG_STARTED)
