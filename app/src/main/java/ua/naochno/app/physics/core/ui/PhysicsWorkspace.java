@@ -392,16 +392,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     int separator = spec.category.indexOf(" · ");
     return separator < 0 ? spec.category : spec.category.substring(0, separator);
   }
-  private String catalogSubcategory(ObjectSpec spec) {
-    int separator = spec.category.indexOf(" · ");
-    return separator < 0 ? "" : spec.category.substring(separator + 3);
-  }
-  private LinearLayout catalogSection(LinearLayout parent, String key, String title, boolean searching, boolean nested) {
+  private LinearLayout catalogSection(LinearLayout parent, String key, String title, boolean searching) {
     LinearLayout content = column();
     boolean expanded = searching || expandedCatalogSections.contains(key);
-    TextView heading = text((expanded ? "▾  " : "▸  ") + title, nested ? 13 : 16, true);
-    if (nested) heading.setTextColor(MUTED);
-    heading.setPadding(dp(nested ? 18 : 8), dp(10), dp(8), dp(10));
+    TextView heading = text((expanded ? "▾  " : "▸  ") + title, 16, true);
+    heading.setPadding(dp(8), dp(10), dp(8), dp(10));
     heading.setMinHeight(dp(48));
     heading.setGravity(Gravity.CENTER_VERTICAL);
     heading.setFocusable(true);
@@ -450,15 +445,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     Map<String, LinearLayout> topicContents = new LinkedHashMap<>();
     for (List<ObjectSpec> group : groups.values()) {
       ObjectSpec first = group.get(0);
-      String topic = catalogTopic(first), subcategory = catalogSubcategory(first);
+      String topic = catalogTopic(first);
       LinearLayout topicContent = topicContents.get(topic);
       if (topicContent == null) {
-        topicContent = catalogSection(items, "topic:" + topic, topic, !query.isEmpty(), false);
+        topicContent = catalogSection(items, "topic:" + topic, topic, !query.isEmpty());
         topicContents.put(topic, topicContent);
-      }
-      LinearLayout groupContent = topicContent;
-      if (!subcategory.isEmpty()) {
-        groupContent = catalogSection(topicContent, "group:" + first.category, subcategory, !query.isEmpty(), true);
       }
       for (ObjectSpec s : group) {
         LinearLayout entry = row();
@@ -495,7 +486,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         });
         LinearLayout.LayoutParams entryParams = new LinearLayout.LayoutParams(-1, -2);
         entryParams.bottomMargin = dp(4);
-        groupContent.addView(entry, entryParams);
+        topicContent.addView(entry, entryParams);
       }
     }
     if (groups.isEmpty()) items.addView(text("Нічого не знайдено", 16, false));
