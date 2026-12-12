@@ -10,6 +10,9 @@ import ua.naochno.app.physics.core.ui.*;
 
 public final class MechanicsUi implements LabUi {
   private final Renderer renderer = new Renderer();
+  public void setExternallyConnectedSprings(Set<String> ids) {
+    renderer.externalSprings = new HashSet<>(ids);
+  }
   private final List<LabTool> tools =
       Arrays.asList(new VectorTool(false), new VectorTool(true), new ConnectTool());
   public LabRenderer renderer() {
@@ -176,6 +179,7 @@ public final class MechanicsUi implements LabUi {
     boolean vectors = true, trajectories = true, preview;
     double sx, sy, ex, ey;
     String connectionFrom;
+    Set<String> externalSprings = Collections.emptySet();
     private final double[][] trailX = new double[64][256], trailY = new double[64][256];
     private final int[] trailN = new int[64];
     private final String[] trailId = new String[64];
@@ -258,9 +262,11 @@ public final class MechanicsUi implements LabUi {
           paint.setStyle(Paint.Style.STROKE);
           paint.setStrokeWidth(p.dp(2));
           c.drawCircle(x, y, p.dp(8), paint);
+          boolean connected = externalSprings.contains(o.id);
           for (int linkIndex = 0; linkIndex < scene.connections.size(); linkIndex++) {
             Scene.Connection link = scene.connections.get(linkIndex);
             if (link.fromId.equals(o.id)) {
+              connected = true;
               SceneObject b = scene.object(link.toId);
               float bx = p.x(b.x), by = p.y(b.y), dx = bx - x, dy = by - y,
                     len = (float) Math.hypot(dx, dy);
@@ -275,6 +281,15 @@ public final class MechanicsUi implements LabUi {
               paint.setStrokeWidth(p.dp(selectedLink(selected, link.id) ? 4 : 2));
               c.drawPath(path, paint);
             }
+          }
+          if (!connected) {
+            float length = Math.max(p.dp(40), Math.min(p.dp(80), (float) o.number("rest") * p.pixelsPerMetre()));
+            path.reset(); path.moveTo(x, y);
+            for (int j = 1; j <= 16; j++) {
+              float offset = j == 16 ? 0 : (j % 2 == 0 ? 1 : -1) * p.dp(7);
+              path.lineTo(x + offset, y + length * j / 16f);
+            }
+            c.drawPath(path, paint);
           }
           if (o.id.equals(connectionFrom))
             c.drawCircle(x, y, p.dp(16), paint);
@@ -307,7 +322,10 @@ public final class MechanicsUi implements LabUi {
               < Math.max(o.number("radius"), p.dp(24) / p.pixelsPerMetre()))
             return o.id;
         } else if (o.typeId.equals("spring")) {
-          if (Math.hypot(o.x - wx, o.y - wy) < p.dp(24) / p.pixelsPerMetre())
+          float length = Math.max(p.dp(40), Math.min(p.dp(80), (float) o.number("rest") * p.pixelsPerMetre()));
+          if (Math.hypot(o.x - wx, o.y - wy) < p.dp(24) / p.pixelsPerMetre()
+              || (!externalSprings.contains(o.id) && LinkGeometry.springHit(x, y, p.x(o.x), p.y(o.y),
+                  p.x(o.x), p.y(o.y) + length, p.dp(7), p.dp(12))))
             return o.id;
         } else {
           double dx = wx - o.x, dy = wy - o.y,

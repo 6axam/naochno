@@ -213,12 +213,25 @@ public final class OpticsUi implements LabUi {
             for (int k = 0; k <= 10; k++)
               c.drawLine(length * k / 10, 0, length * k / 10, p.dp(k % 5 == 0 ? 10 : 5), paint);
           } else if (type.equals("protractor")) {
-            c.drawArc(-p.dp(42), -p.dp(42), p.dp(42), p.dp(42), 180, 180, false, paint);
-            for (int k = 0; k <= 6; k++) {
-              double a = k * Math.PI / 6;
-              c.drawLine(
-                  0, 0, (float) Math.cos(a) * p.dp(42), -(float) Math.sin(a) * p.dp(42), paint);
+            float radius = p.dp(70);
+            c.drawArc(-radius, -radius, radius, radius, 180, 180, false, paint);
+            c.drawLine(-radius, 0, radius, 0, paint);
+            paint.setTextSize(p.dp(9));
+            paint.setTextAlign(Paint.Align.CENTER);
+            for (int degrees = 0; degrees <= 180; degrees += 10) {
+              double a = Math.toRadians(degrees);
+              float cos = (float) Math.cos(a), sin = (float) Math.sin(a);
+              float inner = radius - p.dp(degrees % 30 == 0 ? 9 : 5);
+              c.drawLine(cos * inner, -sin * inner, cos * radius, -sin * radius, paint);
+              if (degrees % 30 == 0) {
+                paint.setStyle(Paint.Style.FILL);
+                c.drawText(degrees + "°", cos * (radius - p.dp(19)),
+                    -sin * (radius - p.dp(19)) + p.dp(degrees == 0 || degrees == 180 ? -4 : 3), paint);
+                paint.setStyle(Paint.Style.STROKE);
+              }
             }
+            c.drawCircle(0, 0, p.dp(2), paint);
+            paint.setTextAlign(Paint.Align.LEFT);
           } else {
             float h = (float) o.number("aperture") * p.pixelsPerMetre() * .5f;
             c.drawLine(0, -h, 0, h, paint);
@@ -300,7 +313,11 @@ public final class OpticsUi implements LabUi {
         double halfWidth = (o.typeId.equals("plate") || o.typeId.equals("prism"))
             ? o.number("width") / 2
             : tolerance;
-        if (o.typeId.equals("ruler")) {
+        if (o.typeId.equals("protractor")) {
+          double radius = p.dp(70) / p.pixelsPerMetre();
+          if (localY <= tolerance && Math.hypot(localX, localY) <= radius + tolerance)
+            return o.id;
+        } else if (o.typeId.equals("ruler")) {
           if (localX >= -tolerance && localX <= o.number("length") + tolerance
               && Math.abs(localY) < tolerance)
             return o.id;

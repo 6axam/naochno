@@ -17,6 +17,7 @@ import java.util.UUID;
 import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.core.ui.*;
 import ua.naochno.app.physics.circuits.CircuitsUi;
+import ua.naochno.app.physics.mechanics.MechanicsUi;
 
 /** Combines the existing native tools and renderers in a single workspace. */
 public final class UnifiedUi implements LabUi {
@@ -187,6 +188,11 @@ public final class UnifiedUi implements LabUi {
       for (SceneObject object : scene.objects)
         if (object.typeId.equals("optics:bulb")) opticalBulbs.add(object.id);
       ((CircuitsUi) modules.get("circuits")).setExternalBodies(opticalBulbs);
+      Set<String> attachedSprings = new HashSet<>();
+      for (Scene.Connection link : scene.connections)
+        if (scene.object(link.fromId).typeId.equals("mechanics:spring") && cross(scene, link))
+          attachedSprings.add(link.fromId);
+      ((MechanicsUi) modules.get("mechanics")).setExternallyConnectedSprings(attachedSprings);
       optical = ElectricLight.opticalScene(scene);
     }
     private Scene part(String lab) { return parts.get(lab); }
@@ -212,7 +218,19 @@ public final class UnifiedUi implements LabUi {
         SceneObject a = scene.object(link.fromId), b = scene.object(link.toId);
         paint.setColor(0xff865ca6);
         paint.setStrokeWidth(p.dp(("@connection:" + link.id).equals(selected) ? 4 : 2));
-        canvas.drawLine(p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), paint);
+        if (a.typeId.equals("mechanics:spring") && link.fromPort.equals("anchor")) {
+          paint.setPathEffect(null);
+          float ax = p.x(a.x), ay = p.y(a.y), dx = p.x(b.x) - ax, dy = p.y(b.y) - ay;
+          float length = (float) Math.hypot(dx, dy), px = ax, py = ay;
+          for (int j = 1; j <= 16; j++) {
+            float offset = j == 16 ? 0 : (j % 2 == 0 ? 1 : -1) * p.dp(7);
+            float nx = ax + dx * j / 16f + (length > 0 ? -dy / length * offset : 0);
+            float ny = ay + dy * j / 16f + (length > 0 ? dx / length * offset : 0);
+            canvas.drawLine(px, py, nx, ny, paint);
+            px = nx; py = ny;
+          }
+          paint.setPathEffect(new DashPathEffect(new float[] {p.dp(6), p.dp(4)}, 0));
+        } else canvas.drawLine(p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), paint);
       }
       paint.setPathEffect(null);
       if (attachment.from != null) {

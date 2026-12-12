@@ -302,10 +302,18 @@ public final class CircuitsUi implements LabUi {
       for (int n = 0; n < scene.objects.size(); n++) {
         SceneObject o = scene.objects.get(n);
         if (externalBodies.contains(o.id)) {
-          paint.setStyle(Paint.Style.FILL);
+          float cx = p.x(o.x), cy = p.y(o.y);
+          paint.setStyle(Paint.Style.STROKE);
+          paint.setStrokeWidth(p.dp(2));
           paint.setColor(0xff5a7eb5);
-          for (double[] terminal : pins.get(o.id))
-            c.drawCircle(p.x(terminal[0]), p.y(terminal[1]), p.dp(4), paint);
+          for (double[] terminal : pins.get(o.id)) {
+            float tx = p.x(terminal[0]), ty = p.y(terminal[1]);
+            float distance = (float) Math.hypot(tx - cx, ty - cy);
+            if (distance > p.dp(18))
+              c.drawLine(cx + (tx - cx) * p.dp(18) / distance,
+                  cy + (ty - cy) * p.dp(18) / distance, tx, ty, paint);
+          }
+          lampTerminals(c, p, pins.get(o.id));
           continue;
         }
         float x = p.x(o.x), y = p.y(o.y), half = .25f * p.pixelsPerMetre(),
@@ -364,8 +372,10 @@ public final class CircuitsUi implements LabUi {
             c.drawRect(-body, -p.dp(10), body, p.dp(10), paint);
           paint.setStyle(Paint.Style.FILL);
           paint.setTextSize(p.dp(11));
-          c.drawText("a", -half - p.dp(4), -p.dp(10), paint);
-          c.drawText("b", half - p.dp(4), -p.dp(10), paint);
+          if (!o.typeId.equals("lamp")) {
+            c.drawText("a", -half - p.dp(4), -p.dp(10), paint);
+            c.drawText("b", half - p.dp(4), -p.dp(10), paint);
+          }
         }
         if (showCurrent && !CircuitSolver.onePin(o)) {
           CircuitSolver.Reading reading = solved.readings.get(o.id);
@@ -385,11 +395,24 @@ public final class CircuitsUi implements LabUi {
         paint.setColor(0xff272b39);
         if (values)
           c.drawText(labels.get(o.id), x + p.dp(10), y - p.dp(32), paint);
-        for (int pinIndex = 0; pinIndex < pins.get(o.id).length; pinIndex++) {
+        if (o.typeId.equals("lamp")) lampTerminals(c, p, pins.get(o.id));
+        else for (int pinIndex = 0; pinIndex < pins.get(o.id).length; pinIndex++) {
           double[] v = pins.get(o.id)[pinIndex];
           paint.setColor(0xff5a7eb5);
           c.drawCircle(p.x(v[0]), p.y(v[1]), p.dp(4), paint);
         }
+      }
+    }
+    private void lampTerminals(Canvas c, Projection p, double[][] terminals) {
+      for (int i = 0; i < terminals.length; i++) {
+        float x = p.x(terminals[i][0]), y = p.y(terminals[i][1]);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(Color.WHITE);
+        c.drawCircle(x, y, p.dp(7), paint);
+        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.dp(2));
+        paint.setColor(0xff5a7eb5); c.drawCircle(x, y, p.dp(7), paint);
+        paint.setStyle(Paint.Style.FILL); paint.setTextSize(p.dp(11));
+        paint.setTextAlign(Paint.Align.CENTER); c.drawText(String.valueOf(i + 1), x, y + p.dp(19), paint);
+        paint.setTextAlign(Paint.Align.LEFT);
       }
     }
     static final String[] SINGLE = {"a"}, PAIR = {"a", "b"};
