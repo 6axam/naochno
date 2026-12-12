@@ -245,7 +245,9 @@ public final class MechanicsUi implements LabUi {
             paint.setStyle(Paint.Style.STROKE);
             paint.setColor(0xff5a7eb5);
             c.drawCircle(x, y - r - p.dp(4), p.dp(4), paint);
-          } else
+          } else if (o.typeId.equals("block"))
+            c.drawRoundRect(x - r, y - r, x + r, y + r, p.dp(3), p.dp(3), paint);
+          else
             c.drawRoundRect(x - r, y - r * .8f, x + r, y + r * .8f, p.dp(3), p.dp(3), paint);
           paint.setStyle(Paint.Style.STROKE);
           paint.setColor(o.id.equals(selected) ? 0xff5a7eb5 : 0xff777d8f);
@@ -312,7 +314,10 @@ public final class MechanicsUi implements LabUi {
         SceneObject o = scene.objects.get(i);
         double wx = p.worldX(x), wy = p.worldY(y);
         if (MechanicsLab.isBody(o)) {
-          if (Math.hypot(o.x - wx, o.y - wy)
+          if (o.typeId.equals("block") && Math.abs(o.x - wx) <= Math.max(o.number("radius"), p.dp(24) / p.pixelsPerMetre())
+              && Math.abs(o.y - wy) <= Math.max(o.number("radius"), p.dp(24) / p.pixelsPerMetre()))
+            return o.id;
+          if (!o.typeId.equals("block") && Math.hypot(o.x - wx, o.y - wy)
               < Math.max(o.number("radius"), p.dp(24) / p.pixelsPerMetre()))
             return o.id;
         } else if (o.typeId.equals("spring")) {
