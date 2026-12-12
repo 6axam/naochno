@@ -188,10 +188,10 @@ public class PhysicsTouchTest {
     });
   }
   @Test
-  public void pinchCancelsPendingObjectDragAndZoomsWithoutEdits() {
+  public void pinchOnEmptySpaceZoomsWithoutEdits() {
     instrumentation.runOnMainSync(() -> {
       Scene initial = session.scene();
-      float x = field.x(.55), y = field.y(.65), scale = field.pixelsPerMetre();
+      float x = field.x(1.8), y = field.y(.15), scale = field.pixelsPerMetre();
       event(MotionEvent.ACTION_DOWN, x, y);
       event(MotionEvent.ACTION_MOVE, x + 20, y);
       event(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,

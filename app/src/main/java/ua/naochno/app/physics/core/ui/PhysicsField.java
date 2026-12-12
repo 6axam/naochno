@@ -118,6 +118,10 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   double snap(double value) {
     return snap > 0 ? Math.rint(value / snap) * snap : value;
   }
+  double snap(double value, String typeId) {
+    if (typeId.startsWith("circuits:")) return Math.rint(value / .05) * .05;
+    return snap(value);
+  }
   void setMetresPerUnit(double value) {
     if (!Numbers.finite(value) || value < 1e-18 || value > 1e20)
       throw new IllegalArgumentException("Invalid physical scale");
@@ -179,7 +183,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private double touchAngle(MotionEvent event, int a, int b) {
     return Math.atan2(event.getY(b) - event.getY(a), event.getX(b) - event.getX(a));
   }
-  /** A gesture begun on an object can rotate it while preserving pinch-to-zoom. */
+  /** A gesture begun on an object rotates it; pinching empty space zooms the field. */
   private boolean rotateTouch(MotionEvent event) {
     int action = event.getActionMasked();
     if (action == MotionEvent.ACTION_POINTER_DOWN && rotating == null && !multiple
@@ -290,10 +294,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   public boolean onTouchEvent(MotionEvent e) {
     float x = e.getX(), y = e.getY();
     try {
-      if (rotateTouch(e)) {
-        zoom.onTouchEvent(e);
-        return true;
-      }
+      if (rotateTouch(e)) return true;
       zoom.onTouchEvent(e);
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
@@ -355,8 +356,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
               if (!moving.locked && listener.movable(moving)) {
                 try {
                   preview = session.scene().replace(
-                      moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre()),
-                          snap(moving.y + (y - downY) / pixelsPerMetre()), moving.angle));
+                      moving.transform(snap(moving.x + (x - downX) / pixelsPerMetre(), moving.typeId),
+                          snap(moving.y + (y - downY) / pixelsPerMetre(), moving.typeId), moving.angle));
                 } catch (IllegalArgumentException ignored) {
                   cancelPreview();
                   multiple = true;

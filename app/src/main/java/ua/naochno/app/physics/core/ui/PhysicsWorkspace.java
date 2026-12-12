@@ -494,7 +494,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void add(ObjectSpec spec, double x, double y) {
     try {
       String id = UUID.randomUUID().toString();
-      session.apply(Commands.add(lab.createObject(spec, id, field.snap(x), field.snap(y))));
+      session.apply(Commands.add(lab.createObject(spec, id, field.snap(x, spec.typeId), field.snap(y, spec.typeId))));
       field.selectedId = id;
       changed();
     } catch (IllegalArgumentException ex) {
