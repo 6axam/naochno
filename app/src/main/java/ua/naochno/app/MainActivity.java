@@ -249,8 +249,10 @@ public final class MainActivity extends Activity {
         setPage(root);
     }
     private void showSandbox(){
-        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,"Пісочниця",()->{screen=Screen.HOME;render();}));c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
-        LinearLayout cards=row();cards.setBaselineAligned(false);Curriculum.Subject[] subjects=Curriculum.Subject.values();int height=Math.max(compact()?145:190,getResources().getConfiguration().screenHeightDp-(compact()?100:130));for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);setPage(root);
+        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,"Пісочниця",()->{screen=Screen.HOME;render();}));
+        TextView intro=text("У пісочниці ти можеш перевіряти те, що тебе цікавить, або просто перевіряти ідеї.",compact()?14:16,MUTED,false);intro.setGravity(Gravity.CENTER);LinearLayout.LayoutParams introParams=new LinearLayout.LayoutParams(-1,-2);introParams.topMargin=dp(compact()?8:12);introParams.bottomMargin=dp(compact()?8:12);c.addView(intro,introParams);
+        c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
+        LinearLayout cards=row();cards.setBaselineAligned(false);Curriculum.Subject[] subjects=Curriculum.Subject.values();int height=Math.max(compact()?145:190,getResources().getConfiguration().screenHeightDp-(compact()?145:175));for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);setPage(root);
     }
     private static final class SpaceView extends View {SpaceView(Activity a){super(a);}}
     /** Low-cost, local background animation; a fresh arrangement for each visit. */
