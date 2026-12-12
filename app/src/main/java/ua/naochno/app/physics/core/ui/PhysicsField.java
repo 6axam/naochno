@@ -13,6 +13,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     void changed();
     void error(String message);
     boolean movable(SceneObject object);
+    boolean rotatable(SceneObject object);
     void editing();
   }
   private final LabSession session;
@@ -29,6 +30,10 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private double snap;
   private Scene preview;
   private SceneObject moving;
+  private SceneObject rotationCandidate, rotating;
+  private int rotationPointerA, rotationPointerB;
+  private double previousTouchAngle, totalTouchAngle;
+  private boolean rotationChanged, consumeMultiTouch;
   String selectedId;
   LabTool tool = LabTool.SELECT;
   boolean grid = true, values = true;
@@ -45,12 +50,13 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     this.listener = listener;
     density = getResources().getDisplayMetrics().density;
     setContentDescription(
-        "Поле фізичного досліду. Два пальці — масштаб. Об’єкт — вибір і перетягування.");
+        "Поле фізичного досліду. Два пальці на об’єкті — поворот з кроком 45 градусів; "
+        + "на порожньому полі — масштаб. Один палець — вибір і перетягування.");
     setFocusable(true);
     zoom =
         new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
           public boolean onScaleBegin(ScaleGestureDetector detector) {
-            cancelAllTools();
+            if (!consumeMultiTouch) cancelAllTools();
             multiple = true;
             return true;
           }
@@ -122,6 +128,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     cancelTool();
     for (LabTool tool : moduleTools) tool.cancel();
     cancelPreview();
+    rotationCandidate = null;
+    rotating = null;
+    consumeMultiTouch = false;
     invalidate();
   }
   void resetCamera() {
@@ -166,6 +175,71 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   private boolean overTrash(float x, float y) {
     return x > getWidth() - dp(90) && y > getHeight() - dp(70);
+  }
+  private double touchAngle(MotionEvent event, int a, int b) {
+    return Math.atan2(event.getY(b) - event.getY(a), event.getX(b) - event.getX(a));
+  }
+  /** A gesture begun on an object can rotate it while preserving pinch-to-zoom. */
+  private boolean rotateTouch(MotionEvent event) {
+    int action = event.getActionMasked();
+    if (action == MotionEvent.ACTION_POINTER_DOWN && rotating == null && !multiple
+        && event.getPointerCount() == 2 && tool == LabTool.SELECT && rotationCandidate != null
+        && !rotationCandidate.locked && listener.rotatable(rotationCandidate)) {
+      SceneObject target = rotationCandidate;
+      cancelAllTools();
+      rotating = target;
+      rotationPointerA = event.getPointerId(0);
+      rotationPointerB = event.getPointerId(1);
+      previousTouchAngle = touchAngle(event, 0, 1);
+      totalTouchAngle = 0;
+      rotationChanged = false;
+      consumeMultiTouch = true;
+      multiple = true;
+      selectedId = target.id;
+      listener.editing();
+      invalidate();
+      return true;
+    }
+    if (!consumeMultiTouch) return false;
+    if (rotating != null && action == MotionEvent.ACTION_MOVE) {
+      int a = event.findPointerIndex(rotationPointerA), b = event.findPointerIndex(rotationPointerB);
+      if (a < 0 || b < 0 || event.getPointerCount() != 2) {
+        rotating = null;
+        cancelPreview();
+      } else {
+        double angle = touchAngle(event, a, b);
+        double change = angle - previousTouchAngle;
+        totalTouchAngle += Math.atan2(Math.sin(change), Math.cos(change));
+        previousTouchAngle = angle;
+        if (Math.abs(totalTouchAngle) >= Math.toRadians(5)) {
+          double step = Math.PI / 4;
+          double snapped = Math.round((rotating.angle + totalTouchAngle) / step) * step;
+          preview = session.scene().replace(rotating.transform(rotating.x, rotating.y, snapped));
+          rotationChanged = true;
+        }
+      }
+      invalidate();
+    } else if (rotating != null && action == MotionEvent.ACTION_POINTER_UP) {
+      if (rotationChanged && preview != null) {
+        SceneObject object = preview.object(rotating.id);
+        if (object.angle != rotating.angle)
+          session.apply(Commands.move(object.id, object.x, object.y, object.angle));
+      }
+      rotating = null;
+      cancelPreview();
+      listener.changed();
+      invalidate();
+    } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
+      rotating = null;
+      cancelPreview();
+      invalidate();
+    }
+    if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+      consumeMultiTouch = false;
+      rotationCandidate = null;
+      multiple = false;
+    }
+    return true;
   }
   @Override
   protected void onDraw(Canvas c) {
@@ -214,11 +288,20 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   @Override
   public boolean onTouchEvent(MotionEvent e) {
-    zoom.onTouchEvent(e);
     float x = e.getX(), y = e.getY();
     try {
+      if (rotateTouch(e)) {
+        zoom.onTouchEvent(e);
+        return true;
+      }
+      zoom.onTouchEvent(e);
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
+          rotationCandidate = null;
+          if (tool == LabTool.SELECT) {
+            String id = renderer.hitTest(session.scene(), this, x, y);
+            if (id != null) rotationCandidate = session.scene().object(id);
+          }
           multiple = false;
           moved = false;
           downX = lastX = x;
@@ -329,6 +412,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     } catch (IllegalArgumentException | IllegalStateException error) {
       cancelTool();
       cancelPreview();
+      rotating = null;
+      consumeMultiTouch = false;
       multiple = true;
       listener.error(error.getMessage());
       invalidate();

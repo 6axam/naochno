@@ -31,7 +31,8 @@ public final class UpdateCheckService extends JobService {
 
     static void schedule(Context context){
         JobScheduler scheduler=(JobScheduler)context.getSystemService(JOB_SCHEDULER_SERVICE);
-        if(scheduler.getPendingJob(JOB_ID)!=null)return;
+        for(JobInfo pending:scheduler.getAllPendingJobs())
+            if(pending.getId()==JOB_ID)return;
         scheduler.schedule(new JobInfo.Builder(JOB_ID,new ComponentName(context,UpdateCheckService.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPeriodic(12L*60*60*1000).setPersisted(true).build());

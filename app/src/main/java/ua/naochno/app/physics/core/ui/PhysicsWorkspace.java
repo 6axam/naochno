@@ -668,6 +668,9 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   public boolean movable(SceneObject object) {
     return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.MOVE);
   }
+  public boolean rotatable(SceneObject object) {
+    return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.ROTATE);
+  }
   private void refreshReadings() {
     if (inspector.getVisibility() != VISIBLE || field.selectedId == null
         || field.selectedId.startsWith("@connection:"))
