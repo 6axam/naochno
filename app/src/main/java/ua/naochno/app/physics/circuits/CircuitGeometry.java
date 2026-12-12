@@ -40,8 +40,12 @@ public final class CircuitGeometry {
         if (scene.state.containsKey(key + "x") && scene.state.containsKey(key + "y"))
           points.add(new double[] {scene.state.get(key + "x"), scene.state.get(key + "y")});
       }
+    } else if (Math.abs(a[1] - b[1]) < 1e-8) {
+      double offset = snap(a[1] + (c.fromPort.equals("a") ? -.1 : .1));
+      points.add(new double[] {a[0], offset});
+      points.add(new double[] {b[0], offset});
     } else if (Math.abs(a[1] - b[1]) > 1e-8) {
-      double mid = (a[0] + b[0]) * .5;
+      double mid = snap((a[0] + b[0]) * .5);
       points.add(new double[] {mid, a[1]});
       points.add(new double[] {mid, b[1]});
     }
@@ -83,8 +87,8 @@ public final class CircuitGeometry {
     Map<String, Double> state = new LinkedHashMap<>(linked.state);
     state.put(id + ".count", (double) corners.size());
     for (int n = 0; n < corners.size(); n++) {
-      state.put(id + "." + n + "x", corners.get(n)[0]);
-      state.put(id + "." + n + "y", corners.get(n)[1]);
+      state.put(id + "." + n + "x", snap(corners.get(n)[0]));
+      state.put(id + "." + n + "y", snap(corners.get(n)[1]));
     }
     return new Scene(linked.objects, linked.connections, state);
   }

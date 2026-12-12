@@ -157,15 +157,15 @@ public final class CircuitsUi implements LabUi {
           pending = pin;
           corners.clear();
           renderer.pendingStart = pending;
-          renderer.previewX = x;
-          renderer.previewY = y;
+          renderer.previewX = CircuitGeometry.snap(x);
+          renderer.previewY = CircuitGeometry.snap(y);
         }
         return true;
       }
       x = input.x;
       y = input.y;
-      renderer.previewX = x;
-      renderer.previewY = y;
+      renderer.previewX = CircuitGeometry.snap(x);
+      renderer.previewY = CircuitGeometry.snap(y);
       if (input.action == Input.Action.UP) {
         String target = CircuitGeometry.nearPin(session.scene(), x, y, .13);
         if (target != null && !target.equals(pending)) {
