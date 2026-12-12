@@ -183,13 +183,54 @@ public final class MainActivity extends Activity {
         new android.app.AlertDialog.Builder(this).setTitle("Вигляд молекул").setSingleChoiceItems(modes,selected,(dialog,which)->{prefs.edit().putBoolean("molecule_balls",which==0).apply();dialog.dismiss();}).setNegativeButton("Закрити",null).show();
     }
     private LinearLayout subjectCard(Curriculum.Subject s,boolean sandbox){
-        LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(shape(sandbox?tint(s):glass(tint(s)),20,sandbox?0:Color.argb(180,255,255,255)));card.setContentDescription(s.title);
+        LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(sandbox?new SubjectPattern(s,compact()?84:124):shape(glass(tint(s)),20,Color.argb(180,255,255,255)));card.setContentDescription(s.title);
         if(sandbox)card.setGravity(Gravity.CENTER);
         int iconSize=sandbox?(compact()?84:124):(compact()?42:62);
         IconView iconView=new IconView(icon(s),accent(s));LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(iconSize),dp(iconSize));if(sandbox)iconParams.gravity=Gravity.CENTER_HORIZONTAL;card.addView(iconView,iconParams);
         if(!sandbox)card.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));else gap(card,8);
         TextView subjectTitle=text(s.title,compact()?19:23,INK,true);if(sandbox)subjectTitle.setGravity(Gravity.CENTER);card.addView(subjectTitle);
         touch(card,()->{subject=s;if(sandbox){if(s==Curriculum.Subject.CHEMISTRY){screen=Screen.CHEMISTRY_SANDBOX;render();}else if(s==Curriculum.Subject.PHYSICS){physicsFromTopic=false;physicsLabId="unified";screen=Screen.PHYSICS_LAB;render();}else Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
+    }
+    /** Static, clipped illustrations leave the central icon and title unobstructed. */
+    private final class SubjectPattern extends android.graphics.drawable.Drawable {
+        private final Curriculum.Subject subject;
+        private final float iconWidth;
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path clip=new Path(), symbol=new Path();
+        SubjectPattern(Curriculum.Subject subject,int iconWidth){this.subject=subject;this.iconWidth=dp(iconWidth);}
+        @Override public void draw(Canvas canvas){
+            Rect bounds=getBounds();
+            RectF rect=new RectF(bounds);
+            paint.setColor(tint(subject));paint.setStyle(Paint.Style.FILL);canvas.drawRoundRect(rect,dp(20),dp(20),paint);
+            int saved=canvas.save();clip.reset();clip.addRoundRect(rect,dp(20),dp(20),Path.Direction.CW);canvas.clipPath(clip);
+            float side=Math.max(0,(bounds.width()-iconWidth)/2f-dp(10));
+            float size=Math.min(dp(36),side-dp(4));
+            if(size>=dp(8)) {
+                drawMark(canvas,bounds.left+side/2,bounds.top+bounds.height()*.24f,size);
+                drawMark(canvas,bounds.right-side/2,bounds.top+bounds.height()*.24f,size);
+                drawMark(canvas,bounds.left+side/2,bounds.top+bounds.height()*.72f,size);
+                drawMark(canvas,bounds.right-side/2,bounds.top+bounds.height()*.72f,size);
+            }
+            canvas.restoreToCount(saved);
+        }
+        private void drawMark(Canvas c,float x,float y,float size){
+            int saved=c.save();c.translate(x,y);c.scale(size/24f,size/24f);
+            paint.setColor(accent(subject));paint.setAlpha(100);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);
+            if(subject==Curriculum.Subject.PHYSICS){
+                symbol.reset();symbol.moveTo(-11,0);symbol.cubicTo(-8,-10,-4,-10,0,0);symbol.cubicTo(4,10,8,10,11,0);c.drawPath(symbol,paint);
+                c.drawLine(-10,8,10,8,paint);c.drawCircle(0,-7,2,paint);
+            }else if(subject==Curriculum.Subject.CHEMISTRY){
+                c.drawLine(-7,-5,0,1,paint);c.drawLine(0,1,7,-5,paint);c.drawLine(0,1,5,8,paint);
+                c.drawCircle(-7,-5,3,paint);c.drawCircle(0,1,3,paint);c.drawCircle(7,-5,3,paint);c.drawCircle(5,8,2,paint);
+            }else{
+                symbol.reset();symbol.moveTo(-9,9);symbol.cubicTo(-10,-1,-4,-10,9,-10);symbol.cubicTo(10,3,3,9,-9,9);c.drawPath(symbol,paint);
+                c.drawLine(-9,9,6,-7,paint);c.drawLine(-3,2,-4,-3,paint);c.drawLine(1,-2,6,-2,paint);
+            }
+            c.restoreToCount(saved);
+        }
+        @Override public void setAlpha(int alpha){} // Decoration opacity is fixed.
+        @Override public void setColorFilter(android.graphics.ColorFilter filter){}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
     }
     private void showGrades(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(subjectBackground());LinearLayout c=ref[0];c.addView(topBar(true,subject.title,()->{screen=Screen.HOME;render();}));
@@ -250,7 +291,7 @@ public final class MainActivity extends Activity {
     }
     private void showSandbox(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(Color.TRANSPARENT);LinearLayout c=ref[0];c.addView(topBar(true,"Пісочниця",()->{screen=Screen.HOME;render();}));
-        TextView intro=text("У пісочниці ти можеш перевіряти те, що тебе цікавить, або просто перевіряти ідеї.",compact()?17:20,INK,false);intro.setGravity(Gravity.CENTER);LinearLayout.LayoutParams introParams=new LinearLayout.LayoutParams(-1,-2);introParams.topMargin=dp(compact()?8:12);introParams.bottomMargin=dp(compact()?8:12);c.addView(intro,introParams);
+        TextView intro=text("У пісочниці ти можеш перевіряти те, що тебе цікавить, або просто перевіряти ідеї.",compact()?34:40,INK,true);intro.setGravity(Gravity.CENTER);LinearLayout.LayoutParams introParams=new LinearLayout.LayoutParams(-1,-2);introParams.topMargin=dp(compact()?8:12);introParams.bottomMargin=dp(compact()?8:12);c.addView(intro,introParams);
         c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
         LinearLayout cards=row();cards.setBaselineAligned(false);java.util.ArrayList<View> backgrounds=new java.util.ArrayList<>();Curriculum.Subject[] subjects=Curriculum.Subject.values();int height=Math.max(compact()?145:190,getResources().getConfiguration().screenHeightDp-(compact()?155:190));for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);backgrounds.add(tile);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);FrameLayout page=new FrameLayout(this);page.addView(new ScienceBackground(backgrounds),new FrameLayout.LayoutParams(-1,-1));page.addView(root,new FrameLayout.LayoutParams(-1,-1));setPage(page);
     }
