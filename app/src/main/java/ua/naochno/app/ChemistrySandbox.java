@@ -75,7 +75,7 @@ final class ChemistrySandbox extends FrameLayout {
 
         LinearLayout base = new LinearLayout(context);
         base.setOrientation(LinearLayout.VERTICAL);
-        base.setPadding(dp(16), dp(16), dp(16), dp(12));
+        base.setPadding(dp(16), dp(13), dp(16), dp(12));
         addView(base, new LayoutParams(-1, -1));
 
         LinearLayout header = new LinearLayout(context);
@@ -117,7 +117,7 @@ final class ChemistrySandbox extends FrameLayout {
         drawer.setElevation(dp(8));
         int width = Math.min(dp(380), (int) (getResources().getDisplayMetrics().widthPixels * .55f));
         LayoutParams drawerParams = new LayoutParams(width, -1, Gravity.LEFT | Gravity.TOP);
-        drawerParams.topMargin = dp(74);
+        drawerParams.topMargin = dp(71);
         drawerParams.leftMargin = dp(16);
         drawerParams.bottomMargin = dp(12);
         addView(drawer, drawerParams);
