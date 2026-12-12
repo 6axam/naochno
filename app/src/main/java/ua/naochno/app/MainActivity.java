@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -59,6 +61,12 @@ public final class MainActivity extends Activity {
     private int physicsTopicIndex;
     private boolean compact(){return getResources().getConfiguration().screenHeightDp < 500;}
     private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
+
+    @Override protected void attachBaseContext(Context base) {
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.densityDpi = Math.max(1, Math.round(config.densityDpi * .75f));
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);

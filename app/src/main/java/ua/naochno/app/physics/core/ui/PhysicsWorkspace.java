@@ -387,51 +387,98 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         return s;
     throw new IllegalArgumentException("Невідомий тип");
   }
+  private String catalogTopic(ObjectSpec spec) {
+    int separator = spec.category.indexOf(" · ");
+    return separator < 0 ? spec.category : spec.category.substring(0, separator);
+  }
+  private String catalogSubcategory(ObjectSpec spec) {
+    int separator = spec.category.indexOf(" · ");
+    return separator < 0 ? "" : spec.category.substring(separator + 3);
+  }
   private void populateCatalog() {
     categories.removeAllViews();
     Set<String> names = new LinkedHashSet<>();
     names.add("Усі");
-    for (ObjectSpec s : lab.catalog()) names.add(s.category);
+    for (ObjectSpec s : lab.catalog()) names.add(catalogTopic(s));
+    // Restore selections saved before the shared catalogue gained topic tabs.
+    if (!names.contains(category)) {
+      int separator = category.indexOf(" · ");
+      category = separator < 0 ? "Усі" : category.substring(0, separator);
+      if (!names.contains(category)) category = "Усі";
+    }
     for (String name : names) {
       TextView b = button((name.equals(category) ? "✓ " : "") + name, () -> {
         category = name;
         populateCatalog();
       });
+      b.setContentDescription("Розділ: " + name);
       categories.addView(b);
     }
     items.removeAllViews();
     String query = search.getText().toString().toLowerCase(Locale.ROOT).trim();
+    Map<String, List<ObjectSpec>> groups = new LinkedHashMap<>();
     for (ObjectSpec s : lab.catalog()) {
-      if (!category.equals("Усі") && !category.equals(s.category))
-        continue;
-      if (!(s.labelUk + " " + s.synonyms).toLowerCase(Locale.ROOT).contains(query))
-        continue;
-      TextView entry = button(s.symbol + " · " + s.labelUk + "\n" + s.description, () -> {
-        drawer.setVisibility(GONE);
-        hideKeyboard();
-        double[] point = field.insertionPoint();
-        if (point == null)
-          error("Немає вільного місця. Перемістіть камеру.");
-        else
-          add(s, point[0], point[1]);
-      });
-      entry.setGravity(Gravity.CENTER_VERTICAL);
-      entry.setPadding(dp(10), dp(10), dp(10), dp(10));
-      entry.setOnLongClickListener(v -> {
-        ClipData data = ClipData.newPlainText("physics-object", s.typeId);
-        boolean started = android.os.Build.VERSION.SDK_INT >= 24
-            ? v.startDragAndDrop(data, new View.DragShadowBuilder(v), s, 0)
-            : v.startDrag(data, new View.DragShadowBuilder(v), s, 0);
-        if (started) {
+      if (!category.equals("Усі") && !category.equals(catalogTopic(s))) continue;
+      if (!(s.labelUk + " " + s.synonyms + " " + s.category + " " + s.description)
+               .toLowerCase(Locale.ROOT).contains(query)) continue;
+      if (!groups.containsKey(s.category)) groups.put(s.category, new ArrayList<>());
+      groups.get(s.category).add(s);
+    }
+    String previousTopic = "";
+    for (List<ObjectSpec> group : groups.values()) {
+      ObjectSpec first = group.get(0);
+      String topic = catalogTopic(first), subcategory = catalogSubcategory(first);
+      if (!topic.equals(previousTopic)) {
+        TextView title = text(topic, 16, true);
+        title.setPadding(dp(8), dp(14), dp(8), dp(4));
+        items.addView(title);
+        previousTopic = topic;
+      }
+      if (!subcategory.isEmpty()) {
+        TextView heading = text(subcategory, 13, true);
+        heading.setTextColor(MUTED);
+        heading.setPadding(dp(8), dp(7), dp(8), dp(4));
+        items.addView(heading);
+      }
+      for (ObjectSpec s : group) {
+        LinearLayout entry = row();
+        entry.setPadding(dp(6), dp(5), dp(8), dp(5));
+        entry.setBackground(shape(0xffffffff, 12));
+        entry.setContentDescription(s.labelUk + ". " + s.description);
+        entry.setFocusable(true);
+        entry.addView(new CatalogIcon(getContext(), s), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout labels = column();
+        labels.setPadding(dp(10), 0, 0, 0);
+        TextView label = text(s.labelUk, 14, true);
+        label.setMaxLines(2);
+        labels.addView(label);
+        TextView description = text(s.description, 12, false);
+        description.setTextColor(MUTED);
+        description.setMaxLines(2);
+        description.setEllipsize(TextUtils.TruncateAt.END);
+        labels.addView(description);
+        entry.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        entry.setOnClickListener(v -> {
           drawer.setVisibility(GONE);
           hideKeyboard();
-        }
-        return started;
-      });
-      items.addView(entry, new LinearLayout.LayoutParams(-1, -2));
+          double[] point = field.insertionPoint();
+          if (point == null) error("Немає вільного місця. Перемістіть камеру.");
+          else add(s, point[0], point[1]);
+        });
+        entry.setOnLongClickListener(v -> {
+          ClipData data = ClipData.newPlainText("physics-object", s.typeId);
+          boolean started = android.os.Build.VERSION.SDK_INT >= 24
+              ? v.startDragAndDrop(data, new View.DragShadowBuilder(v), s, 0)
+              : v.startDrag(data, new View.DragShadowBuilder(v), s, 0);
+          if (started) { drawer.setVisibility(GONE); hideKeyboard(); }
+          return started;
+        });
+        LinearLayout.LayoutParams entryParams = new LinearLayout.LayoutParams(-1, -2);
+        entryParams.bottomMargin = dp(4);
+        items.addView(entry, entryParams);
+      }
     }
-    if (items.getChildCount() == 0)
-      items.addView(text("Нічого не знайдено", 16, false));
+    if (groups.isEmpty()) items.addView(text("Нічого не знайдено", 16, false));
   }
   private void add(ObjectSpec spec, double x, double y) {
     try {
