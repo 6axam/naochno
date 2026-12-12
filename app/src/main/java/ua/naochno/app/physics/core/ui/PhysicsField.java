@@ -119,7 +119,6 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     return snap > 0 ? Math.rint(value / snap) * snap : value;
   }
   double snap(double value, String typeId) {
-    if (typeId.startsWith("circuits:")) return Math.rint(value / .05) * .05;
     return snap(value);
   }
   void setMetresPerUnit(double value) {
@@ -252,12 +251,21 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStrokeWidth(dp(1));
     paint.setColor(0xffe8eaec);
     if (grid) {
-      float step = dp(22) * viewport.getScale();
+      float step = (float)(dp(220) * viewport.getScale() * (snap > 0 ? snap / metresPerUnit : .1));
       for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
         c.drawLine(x, 0, x, getHeight(), paint);
       for (float y = viewport.getPanY() % step; y < getHeight(); y += step)
         c.drawLine(0, y, getWidth(), y, paint);
     }
+    float originX=x(0), originY=y(0);
+    paint.setColor(0xff9daabc);
+    paint.setStrokeWidth(dp(1.5f));
+    c.drawLine(originX-dp(8),originY,originX+dp(8),originY,paint);
+    c.drawLine(originX,originY-dp(8),originX,originY+dp(8),paint);
+    paint.setStyle(Paint.Style.FILL);
+    paint.setTextSize(dp(12));
+    c.drawText("0, 0",originX+dp(5),originY+dp(16),paint);
+    paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
     paint.setColor(0xff272b39);
     paint.setStrokeWidth(dp(2));

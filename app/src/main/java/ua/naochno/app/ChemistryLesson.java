@@ -21,7 +21,7 @@ import android.widget.TextView;
 
 /** Offline, tap-through presentation for the first grade-seven chemistry topic. */
 final class ChemistryLesson extends FrameLayout {
-    private static final int INK=Color.rgb(28,38,63), MUTED=Color.rgb(99,108,127), ACCENT=Color.rgb(177,101,91), BG=Color.rgb(250,249,247);
+    private static final int INK=Color.rgb(28,38,63), MUTED=Color.rgb(99,108,127), ACCENT=Color.rgb(177,101,91), BG=Color.rgb(253,241,238);
     private final Runnable onExit;
     private int slide, step;
     private final LinearLayout root, content;
@@ -44,7 +44,7 @@ final class ChemistryLesson extends FrameLayout {
     ChemistryLesson(Context context,Runnable exit){super(context);onExit=exit;setBackgroundColor(BG);
         root=new LinearLayout(context);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(26),dp(12),dp(26),dp(12));addView(root,new LayoutParams(-1,-1));
         LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);root.addView(header,new LinearLayout.LayoutParams(-1,dp(43)));
-        TextView close=button("‹",28,Color.WHITE);close.setContentDescription("Повернутися до тем");close.setOnClickListener(v->onExit.run());header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(42)));
+        TextView close=button("‹",42,Color.rgb(248,207,199));close.setContentDescription("Повернутися до тем");close.setOnClickListener(v->onExit.run());header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(42)));
         TextView label=text("ХІМІЯ  ·  7 КЛАС",11,MUTED,true);label.setLetterSpacing(.08f);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(16);header.addView(label,lp);
         progress=text("",13,MUTED,true);header.addView(progress);
         content=new LinearLayout(context);content.setGravity(Gravity.CENTER_VERTICAL);root.addView(content,new LinearLayout.LayoutParams(-1,0,1));

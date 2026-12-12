@@ -43,10 +43,10 @@ import java.util.Random;
 public final class MainActivity extends Activity {
     private static final int INK=Color.rgb(39,43,57), MUTED=Color.rgb(119,125,143), BG=Color.rgb(249,249,247);
     private static final int WHITE=Color.WHITE, BORDER=Color.rgb(232,234,236);
-    private static final int BLUE=Color.rgb(232,240,251), BLUE_DARK=Color.rgb(90,126,181);
-    private static final int ROSE=Color.rgb(250,235,231), ROSE_DARK=Color.rgb(187,123,112);
-    private static final int GREEN=Color.rgb(234,243,231), GREEN_DARK=Color.rgb(108,151,105);
-    private static final int SAND=Color.rgb(250,243,224), SAND_DARK=Color.rgb(174,145,83);
+    private static final int BLUE=Color.rgb(200,220,249), BLUE_DARK=Color.rgb(55,100,165);
+    private static final int ROSE=Color.rgb(248,207,199), ROSE_DARK=Color.rgb(157,86,76);
+    private static final int GREEN=Color.rgb(205,231,198), GREEN_DARK=Color.rgb(69,125,69);
+    private static final int SAND=Color.rgb(247,224,166), SAND_DARK=Color.rgb(139,105,45);
     private static final int[] GRADES={7,8,9,10,11};
     private enum Screen { HOME, GRADES, TOPICS, SANDBOX, CHEMISTRY_SANDBOX, PHYSICS_CATALOG, PHYSICS_LAB, LESSON }
     private Screen screen=Screen.HOME;
@@ -143,6 +143,7 @@ public final class MainActivity extends Activity {
         catch(android.content.pm.PackageManager.NameNotFoundException ignored){return "";}
     }
     private int tint(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?BLUE:s==Curriculum.Subject.CHEMISTRY?ROSE:GREEN;}
+    private int subjectBackground(){return subject==Curriculum.Subject.PHYSICS?Color.rgb(239,245,253):subject==Curriculum.Subject.CHEMISTRY?Color.rgb(253,241,238):Color.rgb(240,248,238);}
     private int accent(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?BLUE_DARK:s==Curriculum.Subject.CHEMISTRY?ROSE_DARK:GREEN_DARK;}
     private int icon(Curriculum.Subject s){return s==Curriculum.Subject.PHYSICS?0:s==Curriculum.Subject.CHEMISTRY?1:2;}
     private ScrollView base(LinearLayout[] content){
@@ -152,7 +153,7 @@ public final class MainActivity extends Activity {
     }
     private View topBar(boolean back,String trail,Runnable onBack){
         LinearLayout r=row();r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(dp(48));
-        TextView b=text("‹",34,INK,false);b.setGravity(Gravity.CENTER);b.setBackground(shape(WHITE,13,BORDER));b.setContentDescription("Назад");touch(b,onBack);r.addView(b,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView b=text("‹",51,INK,false);b.setGravity(Gravity.CENTER);b.setBackground(shape(WHITE,13,BORDER));b.setContentDescription("Назад");touch(b,onBack);r.addView(b,new LinearLayout.LayoutParams(dp(48),dp(48)));
         TextView title=text(trail,compact()?23:28,INK,true);title.setGravity(Gravity.CENTER);r.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         r.addView(new SpaceView(this),new LinearLayout.LayoutParams(dp(48),dp(48)));return r;
     }
@@ -183,12 +184,15 @@ public final class MainActivity extends Activity {
     }
     private LinearLayout subjectCard(Curriculum.Subject s,boolean sandbox){
         LinearLayout card=column();card.setPadding(dp(compact()?14:21),dp(compact()?10:17),dp(compact()?14:21),dp(compact()?10:17));card.setBackground(shape(sandbox?tint(s):glass(tint(s)),20,sandbox?0:Color.argb(180,255,255,255)));card.setContentDescription(s.title);
-        IconView iconView=new IconView(icon(s),accent(s));card.addView(iconView,new LinearLayout.LayoutParams(dp(compact()?42:62),dp(compact()?42:62)));
-        card.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));card.addView(text(s.title,compact()?19:23,INK,true));
+        if(sandbox)card.setGravity(Gravity.CENTER);
+        int iconSize=sandbox?(compact()?84:124):(compact()?42:62);
+        IconView iconView=new IconView(icon(s),accent(s));LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(iconSize),dp(iconSize));if(sandbox)iconParams.gravity=Gravity.CENTER_HORIZONTAL;card.addView(iconView,iconParams);
+        if(!sandbox)card.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));else gap(card,8);
+        TextView subjectTitle=text(s.title,compact()?19:23,INK,true);if(sandbox)subjectTitle.setGravity(Gravity.CENTER);card.addView(subjectTitle);
         touch(card,()->{subject=s;if(sandbox){if(s==Curriculum.Subject.CHEMISTRY){screen=Screen.CHEMISTRY_SANDBOX;render();}else if(s==Curriculum.Subject.PHYSICS){physicsFromTopic=false;physicsLabId="unified";screen=Screen.PHYSICS_LAB;render();}else Toast.makeText(this,"Пісочниця «"+s.title+"» з’явиться згодом",Toast.LENGTH_SHORT).show();}else{screen=Screen.GRADES;render();}});return card;
     }
     private void showGrades(){
-        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,subject.title,()->{screen=Screen.HOME;render();}));
+        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(subjectBackground());LinearLayout c=ref[0];c.addView(topBar(true,subject.title,()->{screen=Screen.HOME;render();}));
         c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
         HorizontalScrollView scroller=new HorizontalScrollView(this);scroller.setHorizontalScrollBarEnabled(false);scroller.setFillViewport(false);scroller.setClipToPadding(false);scroller.setContentDescription("Список класів, гортайте вліво та вправо");
         LinearLayout grades=row();grades.setPadding(0,0,dp(2),dp(6));
@@ -199,7 +203,7 @@ public final class MainActivity extends Activity {
     }
     private TextView navArrow(String glyph,String desc){TextView b=text(glyph,28,INK,false);b.setGravity(Gravity.CENTER);b.setBackground(shape(WHITE,13,BORDER));b.setContentDescription(desc);b.setLayoutParams(new LinearLayout.LayoutParams(dp(48),dp(48)));return b;}
     private void showTopics(){
-        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,subject.title+"  ·  "+grade+" клас",()->{screen=Screen.GRADES;render();}));gap(c,compact()?18:32);
+        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(subjectBackground());LinearLayout c=ref[0];c.addView(topBar(true,subject.title+"  ·  "+grade+" клас",()->{screen=Screen.GRADES;render();}));gap(c,compact()?18:32);
         List<String> topics=Curriculum.topics(subject,grade);
         if(topics.isEmpty()){
             c.addView(text("Список тем для цього класу ще готується.",15,MUTED,false));gap(c,28);
@@ -225,7 +229,7 @@ public final class MainActivity extends Activity {
         screen=Screen.PHYSICS_CATALOG;showPhysicsCatalog();
     }
     private void showPhysicsCatalog(){
-        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];
+        LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);root.setBackgroundColor(Color.rgb(239,245,253));LinearLayout c=ref[0];
         c.addView(topBar(true,"Фізичні лабораторії",()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();}));gap(c,16);
         String subtitle=physicsFromTopic?Curriculum.topics(Curriculum.Subject.PHYSICS,grade).get(physicsTopicIndex):"Оберіть лабораторію, вільний дослід або готову сцену.";
         c.addView(text(subtitle,16,MUTED,false));gap(c,16);
@@ -246,7 +250,7 @@ public final class MainActivity extends Activity {
     }
     private void showSandbox(){
         LinearLayout[] ref=new LinearLayout[1];ScrollView root=base(ref);LinearLayout c=ref[0];c.addView(topBar(true,"Пісочниця",()->{screen=Screen.HOME;render();}));c.addView(new SpaceView(this),new LinearLayout.LayoutParams(1,0,1));
-        LinearLayout cards=row();cards.setBaselineAligned(false);Curriculum.Subject[] subjects=Curriculum.Subject.values();for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(compact()?125:190),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);setPage(root);
+        LinearLayout cards=row();cards.setBaselineAligned(false);Curriculum.Subject[] subjects=Curriculum.Subject.values();int height=Math.max(compact()?145:190,getResources().getConfiguration().screenHeightDp-(compact()?100:130));for(int i=0;i<subjects.length;i++){LinearLayout tile=subjectCard(subjects[i],true);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),1);if(i>0)p.leftMargin=dp(14);cards.addView(tile,p);}c.addView(cards);setPage(root);
     }
     private static final class SpaceView extends View {SpaceView(Activity a){super(a);}}
     /** Low-cost, local background animation; a fresh arrangement for each visit. */

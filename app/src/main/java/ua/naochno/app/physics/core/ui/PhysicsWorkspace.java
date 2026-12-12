@@ -15,7 +15,7 @@ import ua.naochno.app.physics.unified.ScenePartition;
 
 /** Shared native host. No module calculation or module object drawing belongs here. */
 public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.Listener {
-  private static final int BG = 0xfff9f9f7, INK = 0xff272b39, MUTED = 0xff777d8f, BLUE = 0xffe8f0fb,
+  private static final int BG = 0xffeff5fd, INK = 0xff272b39, MUTED = 0xff777d8f, BLUE = 0xffc8dcf9,
                            ACCENT = 0xff5a7eb5;
   private final PhysicsLab lab;
   private final LabUi ui;
@@ -97,17 +97,19 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     addView(base, new LayoutParams(-1, -1));
     field = new PhysicsField(context, session, ui.renderer(), moduleTools, this);
     field.setMetresPerUnit(lab.metresPerWorldUnit());
-    field.setSnap(ui.snapMetres());
+    field.setSnap(ui.snapMetres() > 0 ? ui.snapMetres() : .1 * lab.metresPerWorldUnit());
     field.setBackground(shape(0xffffffff, 20));
     field.setClipToOutline(true);
     LinearLayout header = row();
     base.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
-    View catalog = new SearchIcon(context);
+    addButton(header, "‹", () -> back());
+    TextView catalog = text("⌕  Каталог об’єктів", 14, true);
+    catalog.setGravity(Gravity.CENTER);
+    catalog.setPadding(dp(10), 0, dp(10), 0);
     catalog.setContentDescription("Відкрити каталог");
     catalog.setBackground(shape(BLUE, 12));
     catalog.setOnClickListener(v -> toggleDrawer());
-    header.addView(catalog, new LinearLayout.LayoutParams(dp(48), dp(48)));
-    addButton(header, "‹", () -> back());
+    header.addView(catalog, new LinearLayout.LayoutParams(-2, dp(48)));
     TextView title = text(lab.title(), 19, true);
     title.setSingleLine(true);
     title.setEllipsize(TextUtils.TruncateAt.END);
@@ -333,15 +335,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   private TextView button(String label, Runnable action) {
     TextView t = text(label, 14, true);
-    if (label.equals("‹"))
+    if (label.equals("‹")) {
+      t.setTextSize(42);
       t.setContentDescription("Назад");
+    }
     if (label.equals("×"))
       t.setContentDescription("Закрити панель");
     t.setGravity(Gravity.CENTER);
     t.setPadding(dp(10), 0, dp(10), 0);
     t.setMinWidth(dp(48));
     t.setMinHeight(dp(48));
-    t.setBackground(shape(0xffffffff, 12));
+    t.setBackground(shape(BLUE, 12));
     t.setOnClickListener(v -> action.run());
     t.setFocusable(true);
     return t;

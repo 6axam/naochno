@@ -34,8 +34,8 @@ import java.util.Map;
 
 /** Chemistry workspace and searchable library. */
 final class ChemistrySandbox extends FrameLayout {
-    private static final int BG = Color.rgb(249, 249, 247), INK = Color.rgb(39, 43, 57),
-            MUTED = Color.rgb(119, 125, 143), ROSE = Color.rgb(250, 235, 231),
+    private static final int BG = Color.rgb(253, 241, 238), INK = Color.rgb(39, 43, 57),
+            MUTED = Color.rgb(119, 125, 143), ROSE = Color.rgb(248, 207, 199),
             ACCENT = Color.rgb(162, 102, 94);
     private static final String ASSEMBLY_DESCRIPTION =
             "Усі об’єкти на полі буде об’єднано в умовну модель. Це не хімічна реакція.";
@@ -82,30 +82,31 @@ final class ChemistrySandbox extends FrameLayout {
         header.setGravity(Gravity.CENTER_VERTICAL);
         base.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
         field = new MoleculeField(context);
-        toggle = new SearchButton(context);
-        toggle.setBackground(shape(ROSE, 14));
-        toggle.setContentDescription("Відкрити каталог");
-        toggle.setOnClickListener(v -> setPanelOpen(!open, true));
-        header.addView(toggle, new LinearLayout.LayoutParams(dp(48), -1));
-        TextView back = button("‹", 30, Color.WHITE);
+        TextView back = button("‹", 45, ROSE);
         back.setContentDescription("Назад до вибору предмета");
         back.setOnClickListener(v -> exit.run());
         LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(dp(48), -1);
         backParams.leftMargin = dp(6);
         header.addView(back, backParams);
+        toggle = button("⌕  Каталог об’єктів", 14, ROSE);
+        toggle.setContentDescription("Відкрити каталог об’єктів");
+        toggle.setOnClickListener(v -> setPanelOpen(!open, true));
+        LinearLayout.LayoutParams catalogParams = new LinearLayout.LayoutParams(-2, -1);
+        catalogParams.leftMargin = dp(6);
+        header.addView(toggle, catalogParams);
         TextView title = text("Хімічна пісочниця", 19, INK, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, -2, 1);
         titleParams.leftMargin = dp(10);
         header.addView(title, titleParams);
-        addHeaderAction(header, "Реакція", Color.WHITE, () -> {
+        addHeaderAction(header, "Реакція", ROSE, () -> {
             closePanel();
             field.runReaction();
         });
         addHeaderAction(header, "Утворити речовину", ROSE, this::showAssembly);
 
-        field.setBackground(shape(ROSE, 20));
+        field.setBackground(shape(Color.WHITE, 20));
         field.setOnDragListener((v, event) -> receiveDrop(event));
         LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(-1, 0, 1);
         fieldParams.topMargin = dp(10);
