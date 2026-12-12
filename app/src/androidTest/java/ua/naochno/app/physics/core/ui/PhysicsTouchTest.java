@@ -15,6 +15,9 @@ import org.junit.runner.RunWith;
 import ua.naochno.app.MainActivity;
 import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.measurement.*;
+import ua.naochno.app.physics.optics.OpticsLab;
+import ua.naochno.app.physics.unified.ScenePartition;
+import ua.naochno.app.physics.unified.UnifiedLab;
 
 /** Real API-23 MotionEvents, including pointer transitions and cancellation. */
 @RunWith(AndroidJUnit4.class)
@@ -114,6 +117,72 @@ public class PhysicsTouchTest {
       event(MotionEvent.ACTION_UP, x + 100, y + 50);
       assertTrue(session.scene().object("spring-1").x > .4);
       assertTrue(session.undo());
+      assertSame(initial, session.scene());
+      assertFalse(session.canUndo());
+    });
+  }
+  @Test
+  public void sharedSandboxRotatesOpticalLens() {
+    instrumentation.runOnMainSync(() -> {
+      UnifiedLab source = new UnifiedLab();
+      session = source.createSession();
+      session.open(Scene.empty().add(ScenePartition.qualify("optics",
+          OpticsLab.object("lens", "converging", 1.2, .8))));
+      PhysicsLab lab = new PhysicsLab() {
+        public String id() { return source.id(); }
+        public String title() { return source.title(); }
+        public String description() { return source.description(); }
+        public String help() { return source.help(); }
+        public List<ObjectSpec> catalog() { return source.catalog(); }
+        public List<Preset> presets() { return source.presets(); }
+        public LabSession createSession() { return session; }
+      };
+      workspace = new PhysicsWorkspace(activity, lab, () -> {});
+      activity.setContentView(workspace);
+      field = findField(workspace);
+    });
+    instrumentation.waitForIdleSync();
+    instrumentation.runOnMainSync(() -> {
+      float x = field.x(1.2), y = field.y(.8);
+      event(MotionEvent.ACTION_DOWN, x, y);
+      event(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,
+          x + 120, y);
+      event(MotionEvent.ACTION_MOVE, x, y, x + 77, y + 92);
+      event(MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,
+          x + 77, y + 92);
+      event(MotionEvent.ACTION_UP, x, y);
+      assertEquals(Math.PI / 4, session.scene().object("lens").angle, 1e-9);
+    });
+  }
+  @Test
+  public void twoFingerRotationSnapsAndCommitsOneUndo() {
+    instrumentation.runOnMainSync(() -> {
+      Scene initial = session.scene();
+      float x = field.x(.55), y = field.y(.65);
+      event(MotionEvent.ACTION_DOWN, x, y);
+      event(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,
+          x + 120, y);
+      event(MotionEvent.ACTION_MOVE, x, y, x + 77, y + 92);
+      assertSame(initial, session.scene());
+      event(MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,
+          x + 77, y + 92);
+      event(MotionEvent.ACTION_UP, x, y);
+      assertEquals(Math.PI / 4, session.scene().object("spring-1").angle, 1e-9);
+      assertTrue(session.undo());
+      assertSame(initial, session.scene());
+      assertFalse(session.canUndo());
+    });
+  }
+  @Test
+  public void cancelledRotationDoesNotChangeScene() {
+    instrumentation.runOnMainSync(() -> {
+      Scene initial = session.scene();
+      float x = field.x(.55), y = field.y(.65);
+      event(MotionEvent.ACTION_DOWN, x, y);
+      event(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), x, y,
+          x + 120, y);
+      event(MotionEvent.ACTION_MOVE, x, y, x + 77, y + 92);
+      event(MotionEvent.ACTION_CANCEL, x, y, x + 77, y + 92);
       assertSame(initial, session.scene());
       assertFalse(session.canUndo());
     });

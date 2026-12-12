@@ -22,7 +22,7 @@ The app also checks for updates periodically in the background and sends a notif
 
 An app version without this feature must first be updated manually. Published updates must keep the same Android signing key as the installed app. A separately built debug APK generally uses a different key and cannot update this release without uninstalling it first.
 
-For each release, use a matching version tag and APK name, such as `v0.11.3` and `naochno-0.11.3.apk`, plus the APK's SHA-256 checksum. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
+For each release, use a matching version tag and APK name, such as `v0.11.5` and `naochno-0.11.5.apk`, plus the APK's SHA-256 checksum. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
 
 ## Build
 
