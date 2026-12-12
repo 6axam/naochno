@@ -7,8 +7,8 @@ android {
         applicationId 'ua.naochno.app'
         minSdk 23
         targetSdk 35
-        versionCode 36
-        versionName '0.11.13'
+        versionCode 37
+        versionName '0.11.14'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {

@@ -152,8 +152,7 @@ public final class ElectrostaticsUi implements LabUi {
           c.rotate((float) Math.toDegrees(o.angle));
           float length = (float) o.number("length") * p.pixelsPerMetre();
           c.drawLine(0, 0, length, 0, paint);
-          for (int k = 0; k <= 10; k++)
-            c.drawLine(length * k / 10, 0, length * k / 10, p.dp(k % 5 == 0 ? 10 : 5), paint);
+          RulerScale.draw(c, paint, p, o.number("length"), .001, 12);
           c.restore();
         } else if (type.equals("dielectric")) {
           c.drawRoundRect(

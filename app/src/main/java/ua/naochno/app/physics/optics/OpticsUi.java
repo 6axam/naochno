@@ -210,8 +210,7 @@ public final class OpticsUi implements LabUi {
           } else if (type.equals("ruler")) {
             float length = (float) o.number("length") * p.pixelsPerMetre();
             c.drawRect(0, 0, length, p.dp(15), paint);
-            for (int k = 0; k <= 10; k++)
-              c.drawLine(length * k / 10, 0, length * k / 10, p.dp(k % 5 == 0 ? 10 : 5), paint);
+            RulerScale.draw(c, paint, p, o.number("length"), .001, 15);
           } else if (type.equals("protractor")) {
             float radius = p.dp(70);
             c.drawArc(-radius, -radius, radius, radius, 180, 180, false, paint);

@@ -256,7 +256,9 @@ public final class MeasurementUi implements LabUi {
           float length =
               (float) (o.typeId.equals("ruler") ? o.number("range") : .2) * p.pixelsPerMetre();
           c.drawRect(0, 0, length, p.dp(20), paint);
-          if (divisions) {
+          if (divisions && o.typeId.equals("ruler")) {
+            RulerScale.draw(c, paint, p, o.number("range"), o.number("division"), 20);
+          } else if (divisions) {
             double division = o.number("division"),
                    range = o.typeId.equals("ruler") ? o.number("range") : .2;
             int stride = Math.max(1, (int) Math.ceil(p.dp(3) / (division * p.pixelsPerMetre()))),
