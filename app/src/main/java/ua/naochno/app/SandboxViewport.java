@@ -1,8 +1,15 @@
 package ua.naochno.app;
 
 public final class SandboxViewport {
-    private static final float MIN_SCALE = 0.5f;
-    private static final float MAX_SCALE = 3f;
+    private final float minScale, maxScale;
+
+    public SandboxViewport() { this(.5f, 3f); }
+    public SandboxViewport(float minScale, float maxScale) {
+        if (!(minScale > 0f) || minScale > 1f || maxScale < 1f || !finite(maxScale))
+            throw new IllegalArgumentException("Invalid zoom range");
+        this.minScale = minScale;
+        this.maxScale = maxScale;
+    }
 
     private float scale = 1f;
     private float panX;
@@ -48,7 +55,7 @@ public final class SandboxViewport {
         if (!(factor > 0f) || !finite(factor) || !finite(focusX) || !finite(focusY)) {
             return;
         }
-        float newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * factor));
+        float newScale = Math.max(minScale, Math.min(maxScale, scale * factor));
         if (newScale == scale) {
             return;
         }

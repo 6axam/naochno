@@ -22,7 +22,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private final java.util.List<LabTool> moduleTools;
   private LabTool gestureTool;
   private String handleId;
-  private final SandboxViewport viewport = new SandboxViewport();
+  private final SandboxViewport viewport = new SandboxViewport(.05f, 20f);
   private final ScaleGestureDetector zoom;
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final float density;
@@ -264,9 +264,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStyle(Paint.Style.STROKE);
     paint.setStrokeWidth(dp(1));
     paint.setColor(0xffe8eaec);
+    float step = (float)(dp(220) * viewport.getScale() * (snap > 0 ? snap / metresPerUnit : .1));
+    while (step < dp(8)) step *= 2;
     if (grid) {
-      float step = (float)(dp(220) * viewport.getScale() * (snap > 0 ? snap / metresPerUnit : .1));
-      while (step < dp(8)) step *= 2;
       for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
         c.drawLine(x, 0, x, getHeight(), paint);
       for (float y = viewport.getPanY() % step; y < getHeight(); y += step)
@@ -277,22 +277,32 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStrokeWidth(dp(1.5f));
     c.drawLine(0,originY,getWidth(),originY,paint);
     c.drawLine(originX,0,originX,getHeight(),paint);
+    if (originY >= 0 && originY <= getHeight())
+      for (float tick = viewport.getPanX() % step; tick < getWidth(); tick += step)
+        c.drawLine(tick, originY-dp(3), tick, originY+dp(3), paint);
+    if (originX >= 0 && originX <= getWidth())
+      for (float tick = viewport.getPanY() % step; tick < getHeight(); tick += step)
+        c.drawLine(originX-dp(3), tick, originX+dp(3), tick, paint);
     paint.setStyle(Paint.Style.FILL);
-    paint.setTextSize(dp(12));
-    c.drawText("0, 0",originX+dp(5),originY+dp(16),paint);
+    paint.setColor(0xff62758d);
+    paint.setTextSize(dp(11));
+    if (originX >= 0 && originX <= getWidth() && originY >= 0 && originY <= getHeight())
+      c.drawText("0 · см",originX+dp(5),originY+dp(16),paint);
     double displayed = labelStep;
-    while (displayed * pixelsPerMetre() < dp(45)) displayed *= 2;
+    while (displayed * pixelsPerMetre() < dp(52)) displayed *= 2;
     double left = worldX(0), right = worldX(getWidth());
-    for (double value = Math.ceil(left / displayed) * displayed; value <= right; value += displayed) {
+    if (originY >= 0 && originY <= getHeight()) for (double value = Math.ceil(left / displayed) * displayed; value <= right; value += displayed) {
       if (Math.abs(value) < displayed * .001) continue;
-      c.drawText(String.format(java.util.Locale.ROOT, "%.3g", value * 100), x(value) + dp(3),
-          Math.max(dp(14), Math.min(getHeight()-dp(4), originY + dp(15))), paint);
+      float px=x(value);
+      c.drawLine(px, originY-dp(6), px, originY+dp(6), paint);
+      c.drawText(axisNumber(value), px+dp(3), Math.min(getHeight()-dp(4), originY+dp(18)), paint);
     }
     double top = worldY(0), bottom = worldY(getHeight());
-    for (double value = Math.ceil(top / displayed) * displayed; value <= bottom; value += displayed) {
+    if (originX >= 0 && originX <= getWidth()) for (double value = Math.ceil(top / displayed) * displayed; value <= bottom; value += displayed) {
       if (Math.abs(value) < displayed * .001) continue;
-      c.drawText(String.format(java.util.Locale.ROOT, "%.3g", value * 100),
-          Math.max(dp(2), Math.min(getWidth()-dp(35), originX + dp(5))), y(value)-dp(3), paint);
+      float py=y(value);
+      c.drawLine(originX-dp(6), py, originX+dp(6), py, paint);
+      c.drawText(axisNumber(value), Math.min(getWidth()-dp(35), originX+dp(8)), py-dp(3), paint);
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
@@ -314,6 +324,12 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStyle(Paint.Style.FILL);
     paint.setTextSize(dp(12));
     c.drawText("Видалити", tx - dp(28), ty + dp(32), paint);
+  }
+  private String axisNumber(double metres) {
+    double cm = metres * 100;
+    if (Math.abs(cm) >= 1e7) return String.format(java.util.Locale.ROOT, "%.2e", cm);
+    return java.math.BigDecimal.valueOf(cm).setScale(3, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros().toPlainString().replace('.', ',');
   }
   @Override
   public boolean onGenericMotionEvent(MotionEvent event) {

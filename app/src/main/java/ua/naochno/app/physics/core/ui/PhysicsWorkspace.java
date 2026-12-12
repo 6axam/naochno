@@ -106,7 +106,11 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     field.setBackground(shape(0xffffffff, 20));
     field.setClipToOutline(true);
     LinearLayout header = row();
-    base.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
+    HorizontalScrollView headerScroll = new HorizontalScrollView(context);
+    headerScroll.setHorizontalScrollBarEnabled(false);
+    headerScroll.setFillViewport(true);
+    headerScroll.addView(header);
+    base.addView(headerScroll, new LinearLayout.LayoutParams(-1, dp(48)));
     addButton(header, "‹", () -> back());
     TextView catalog = text("⌕  Каталог об’єктів", 14, true);
     catalog.setGravity(Gravity.CENTER);
@@ -117,6 +121,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     LinearLayout.LayoutParams catalogParams = new LinearLayout.LayoutParams(-2, dp(48));
     catalogParams.leftMargin = dp(6);
     header.addView(catalog, catalogParams);
+    toolMenuButton = button("Інструменти", () -> {
+      if (field.tool != LabTool.SELECT && field.tool != LabTool.PAN) {
+        field.cancelAllTools(); field.tool = LabTool.SELECT; refreshToolButtons();
+      } else showToolMenu();
+    });
+    addSpaced(header, toolMenuButton);
     header.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1));
     addButton(header, "Досліди", this::presets);
     play = button("Пуск", () -> {
@@ -171,16 +181,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     });
     redo.setContentDescription("Повторити");
     addSpaced(tools, redo);
-    toolMenuButton = button("Інструменти", () -> {
-      if (field.tool != LabTool.SELECT && field.tool != LabTool.PAN) {
-        field.cancelAllTools(); field.tool = LabTool.SELECT; refreshToolButtons();
-      } else showToolMenu();
-    });
-    addSpaced(tools, toolMenuButton);
     gridButton = button("Сітка: 5 мм", () -> chooseSpacing(true));
     labelsButton = button("Підписи: 1 см", () -> chooseSpacing(false));
-    addSpaced(tools, gridButton);
-    addSpaced(tools, labelsButton);
     addSpaced(tools, button("◀", () -> adjustSpeed(-.25)));
     speedButton = button("1×", () -> {});
     speedButton.setContentDescription("Швидкість часу");
@@ -195,6 +197,14 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     tp.width = -1;
     tp.rightMargin = dp(6);
     canvas.addView(toolsScroll, tp);
+    LinearLayout coordinateSettings = column();
+    coordinateSettings.addView(gridButton, new LinearLayout.LayoutParams(-1, dp(48)));
+    LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(-1, dp(48));
+    labelsParams.topMargin = dp(6);
+    coordinateSettings.addView(labelsButton, labelsParams);
+    LayoutParams coordinatesParams = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+    coordinatesParams.setMargins(0, dp(60), dp(6), 0);
+    canvas.addView(coordinateSettings, coordinatesParams);
     drawer = new ScrollView(context);
     drawer.setFillViewport(true);
     drawer.setBackground(shape(BG, 20));

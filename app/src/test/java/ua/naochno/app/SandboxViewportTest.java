@@ -7,6 +7,16 @@ import static org.junit.Assert.assertEquals;
 public class SandboxViewportTest {
     private static final float TOLERANCE = 0.001f;
 
+    @Test public void expandedZoomStillPreservesFocus() {
+        SandboxViewport viewport = new SandboxViewport(.05f, 20f);
+        viewport.zoomAround(100f, 100f, 80f);
+        assertEquals(20f, viewport.getScale(), TOLERANCE);
+        assertEquals(100f, viewport.screenToWorldX(100f), TOLERANCE);
+        viewport.zoomAround(.0001f, 100f, 80f);
+        assertEquals(.05f, viewport.getScale(), TOLERANCE);
+        assertEquals(80f, viewport.screenToWorldY(80f), TOLERANCE);
+    }
+
     @Test
     public void mapsBetweenWorldAndScreenAfterZoomAndPan() {
         SandboxViewport viewport = new SandboxViewport();
