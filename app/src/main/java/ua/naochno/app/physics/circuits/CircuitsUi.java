@@ -21,7 +21,7 @@ public final class CircuitsUi implements LabUi {
   }
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
-  /** Shared-scene proxies have their own visual body but keep electrical terminals. */
+  /** Shared-scene proxies have their own visual body and no exposed circuit terminals. */
   public void setExternalBodies(Set<String> ids) {
     renderer.externalBodies = new HashSet<>(ids);
   }
@@ -160,7 +160,7 @@ public final class CircuitsUi implements LabUi {
         y = input.y;
         String pin = input.handleId != null && input.handleId.startsWith("pin:")
             ? input.handleId.substring(4)
-            : CircuitGeometry.nearPin(session.scene(), x, y, .11);
+            : renderer.availablePin(session.scene(), x, y, .11);
         if (pending == null) {
           if (pin == null)
             return false;
@@ -177,7 +177,7 @@ public final class CircuitsUi implements LabUi {
       renderer.previewX = CircuitGeometry.snap(x);
       renderer.previewY = CircuitGeometry.snap(y);
       if (input.action == Input.Action.UP) {
-        String target = CircuitGeometry.nearPin(session.scene(), x, y, .13);
+        String target = renderer.availablePin(session.scene(), x, y, .13);
         if (target != null && !target.equals(pending)) {
           final String a = pending, b = target;
           final List<double[]> route = new ArrayList<>(corners);
@@ -239,6 +239,13 @@ public final class CircuitsUi implements LabUi {
     CircuitSolver.Result solved;
     boolean showCurrent;
     Set<String> externalBodies = Collections.emptySet();
+    String availablePin(Scene scene, double x, double y, double tolerance) {
+      if (externalBodies.isEmpty()) return CircuitGeometry.nearPin(scene, x, y, tolerance);
+      List<SceneObject> visible = new ArrayList<>();
+      for (SceneObject object : scene.objects)
+        if (!externalBodies.contains(object.id)) visible.add(object);
+      return CircuitGeometry.nearPin(new Scene(visible, Collections.emptyList(), Collections.emptyMap()), x, y, tolerance);
+    }
     String pendingStart;
     double previewX, previewY;
     List<double[]> previewCorners = Collections.emptyList();
@@ -302,18 +309,6 @@ public final class CircuitsUi implements LabUi {
       for (int n = 0; n < scene.objects.size(); n++) {
         SceneObject o = scene.objects.get(n);
         if (externalBodies.contains(o.id)) {
-          float cx = p.x(o.x), cy = p.y(o.y);
-          paint.setStyle(Paint.Style.STROKE);
-          paint.setStrokeWidth(p.dp(2));
-          paint.setColor(0xff5a7eb5);
-          for (double[] terminal : pins.get(o.id)) {
-            float tx = p.x(terminal[0]), ty = p.y(terminal[1]);
-            float distance = (float) Math.hypot(tx - cx, ty - cy);
-            if (distance > p.dp(18))
-              c.drawLine(cx + (tx - cx) * p.dp(18) / distance,
-                  cy + (ty - cy) * p.dp(18) / distance, tx, ty, paint);
-          }
-          lampTerminals(c, p, pins.get(o.id));
           continue;
         }
         float x = p.x(o.x), y = p.y(o.y), half = .25f * p.pixelsPerMetre(),
@@ -430,7 +425,7 @@ public final class CircuitsUi implements LabUi {
     }
     public Handle hitHandle(Scene scene, Projection p, float x, float y) {
       String pin =
-          CircuitGeometry.nearPin(scene, p.worldX(x), p.worldY(y), p.dp(22) / p.pixelsPerMetre());
+          availablePin(scene, p.worldX(x), p.worldY(y), p.dp(22) / p.pixelsPerMetre());
       return pin == null ? null : new Handle("circuit-wire", "pin:" + pin);
     }
   }
