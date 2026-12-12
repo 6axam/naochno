@@ -9,6 +9,16 @@ import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.core.ui.*;
 
 public final class CircuitsUi implements LabUi {
+  private static String nominal(double value, boolean voltage) {
+    String unit = voltage ? "В" : "Ом";
+    if (!voltage && Math.abs(value) >= 1e12) { value /= 1e12; unit = "ТОм"; }
+    else if (!voltage && Math.abs(value) >= 1e9) { value /= 1e9; unit = "ГОм"; }
+    else if (!voltage && Math.abs(value) >= 1e6) { value /= 1e6; unit = "МОм"; }
+    else if (!voltage && Math.abs(value) >= 1e3) { value /= 1e3; unit = "кОм"; }
+    String number = java.math.BigDecimal.valueOf(value)
+        .round(new java.math.MathContext(8)).stripTrailingZeros().toPlainString();
+    return " " + number + " " + unit;
+  }
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
   /** Shared-scene proxies have their own visual body but keep electrical terminals. */
@@ -249,8 +259,8 @@ public final class CircuitsUi implements LabUi {
             o.id.length() > 12 ? CircuitsLab.specification(o.typeId).symbol + index : o.id;
         String nominal = CircuitSolver.onePin(o) ? ""
             : o.typeId.equals("source")
-            ? String.format(java.util.Locale.ROOT, " %.2g В", o.number("voltage"))
-            : String.format(java.util.Locale.ROOT, " %.2g Ом", o.number("resistance"));
+            ? nominal(o.number("voltage"), true)
+            : nominal(o.number("resistance"), false);
         labels.put(o.id, label + nominal);
         pins.put(o.id,
             CircuitSolver.onePin(o)
