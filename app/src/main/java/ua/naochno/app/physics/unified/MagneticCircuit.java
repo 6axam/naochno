@@ -19,7 +19,7 @@ public final class MagneticCircuit {
     for (SceneObject object : magnetic.objects) {
       CircuitSolver.Reading reading = result.readings.get(object.id);
       if (connected.contains(object.id) && reading != null) {
-        double current = result.valid ? Math.max(-100, Math.min(100, reading.current)) : 0;
+        double current = Math.max(-100, Math.min(100, reading.current));
         if (object.properties.containsKey("current")) object = object.property("current", current);
         if (object.typeId.equals("galvanometer")) state.put(object.id + ".circuitCurrent", current);
       } else state.remove(object.id + ".circuitCurrent");

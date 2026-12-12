@@ -20,7 +20,7 @@ public final class ElectricLight {
         if (link.fromId.equals(object.id) || link.toId.equals(object.id)) { wired = true; break; }
       if (!wired) continue;
       CircuitSolver.Reading reading = result.readings.get(object.id);
-      double power = result.valid && reading != null ? Math.abs(reading.power) : 0;
+      double power = reading != null ? Math.abs(reading.power) : 0;
       optical = optical.replace(object.property("enabled", (Boolean) object.properties.get("enabled")
           && power > 1e-9).property("brightness", Math.max(.1, Math.min(1, power))));
     }
@@ -30,7 +30,7 @@ public final class ElectricLight {
           || unified.object(object.id).typeId.equals("optics:bulb"))
         continue;
       CircuitSolver.Reading reading = result.readings.get(object.id);
-      double power = result.valid && reading != null ? Math.abs(reading.power) : 0;
+      double power = reading != null ? Math.abs(reading.power) : 0;
       String opticalType = object.typeId.equals("lamp") ? "bulb" : object.typeId;
       double offset = object.typeId.equals("lamp") ? 0 : .005;
       double x = object.x + offset * Math.cos(object.angle), y = object.y + offset * Math.sin(object.angle);

@@ -6,6 +6,36 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class CircuitsTest {
   final CircuitsLab lab = new CircuitsLab();
+  @Test public void allTwoTerminalComponentsHaveExpectedDcBehavior() {
+    String[] types = {"resistor", "rheostat", "capacitor", "inductor", "switch", "lamp", "laser", "flashlight", "ammeter", "voltmeter"};
+    for (String type : types) {
+      Scene scene = Scene.empty().add(CircuitsLab.object("source", "source", 0, 0))
+          .add(CircuitsLab.object("load", type, .1, 0));
+      scene = CircuitsLab.wire(scene, "first", "source", "a", "load", "a");
+      scene = CircuitsLab.wire(scene, "second", "source", "b", "load", "b");
+      LabSession session = lab.createSession(); session.open(scene);
+      CircuitSolver.Result result = new CircuitSolver().solve(session.scene());
+      assertTrue(type, result.valid);
+      double expected = type.equals("capacitor") ? 0 : 9 / (.1 + scene.object("load").number("resistance"));
+      assertEquals(type, expected, Math.abs(result.readings.get("load").current), 1e-8);
+      if (type.equals("switch")) {
+        scene = scene.replace(scene.object("load").property("closed", false));
+        assertEquals(0, new CircuitSolver().solve(scene).readings.get("load").current, 1e-12);
+      }
+    }
+  }
+  @Test public void junctionAndGroundCompleteCircuit() {
+    Scene scene = Scene.empty().add(CircuitsLab.object("battery", "source", 0, 0))
+        .add(CircuitsLab.object("resistor", "resistor", .1, 0))
+        .add(CircuitsLab.object("node", "junction", .05, 0))
+        .add(CircuitsLab.object("earth", "ground", .05, .1));
+    scene = CircuitsLab.wire(scene, "a", "battery", "a", "node", "a");
+    scene = CircuitsLab.wire(scene, "b", "node", "a", "resistor", "a");
+    scene = CircuitsLab.wire(scene, "c", "resistor", "b", "battery", "b");
+    scene = CircuitsLab.wire(scene, "d", "node", "a", "earth", "a");
+    CircuitSolver.Result result = new CircuitSolver().solve(scene);
+    assertTrue(result.valid); assertEquals(9 / 100.1, Math.abs(result.readings.get("resistor").current), 1e-9);
+  }
   @Test public void smallComponentContactsFollowRotationAndGrid() {
     SceneObject lamp = CircuitsLab.object("lamp", "lamp", .1, .2)
         .transform(.1, .2, Math.PI / 2);

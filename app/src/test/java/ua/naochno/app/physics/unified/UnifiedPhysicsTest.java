@@ -17,6 +17,35 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void independentShortDoesNotExtinguishWorkingLights() {
+    for (String type : new String[]{"lamp", "laser", "flashlight"}) {
+      Scene scene = Scene.empty()
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", 0, 0)))
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("light", type, .1, 0)))
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("short", "source", .3, 0).property("internal", 0)));
+      scene = link(scene, "one", "battery", "a", "light", "a");
+      scene = link(scene, "two", "battery", "b", "light", "b");
+      scene = link(scene, "bad", "short", "a", "short", "b");
+      assertFalse(new ua.naochno.app.physics.circuits.CircuitSolver().solve(CircuitBridge.project(scene)).valid);
+      assertTrue(type, (Boolean) ElectricLight.opticalScene(scene).object("light").properties.get("enabled"));
+    }
+  }
+  @Test public void userWiresEachPoweredLightThroughCircuitView() {
+    for (String type : new String[]{"lamp", "laser", "flashlight"}) {
+      UnifiedSession session = new UnifiedSession();
+      session.open(Scene.empty()
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", 0, 0)))
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("light", type, .08, 0))));
+      LabSession view = session.view("circuits");
+      view.apply(s -> ua.naochno.app.physics.circuits.CircuitGeometry.connect(s, "battery:a", "light:a", java.util.Collections.emptyList()));
+      assertEquals(type, 1, session.scene().connections.size());
+      view.apply(s -> ua.naochno.app.physics.circuits.CircuitGeometry.connect(s, "battery:b", "light:b", java.util.Collections.emptyList()));
+      assertEquals(type, 2, session.scene().connections.size());
+      assertTrue(type, (Boolean) ElectricLight.opticalScene(session.scene()).object("light").properties.get("enabled"));
+      session.step(.01);
+      assertTrue(type, (Boolean) ElectricLight.opticalScene(session.scene()).object("light").properties.get("enabled"));
+    }
+  }
   @Test public void magneticCoilUsesCurrentFromConnectedCircuit() throws Exception {
     Scene scene = Scene.empty()
         .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", 0, 0)))

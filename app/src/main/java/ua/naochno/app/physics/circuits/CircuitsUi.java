@@ -51,7 +51,7 @@ public final class CircuitsUi implements LabUi {
     panel.setOrientation(LinearLayout.VERTICAL);
     TextView note = new TextView(context);
     note.setText(
-        "MNA DC · I: a → b · P=UI\nВиводи позначені a/b. Провід — торкніться двох виводів.");
+        "Провід: оберіть інструмент «Провід», потім торкніться двох контактів.\nЗамкніть коло двома проводами. I — сила струму, U — напруга.");
     note.setTextSize(14);
     panel.addView(note);
     Button rotate = new Button(context);
@@ -161,7 +161,7 @@ public final class CircuitsUi implements LabUi {
         y = input.y;
         String pin = input.handleId != null && input.handleId.startsWith("pin:")
             ? input.handleId.substring(4)
-            : renderer.availablePin(session.scene(), x, y, .01);
+            : renderer.availablePin(session.scene(), x, y, renderer.pinTolerance());
         if (pending == null) {
           if (pin == null)
             return false;
@@ -178,7 +178,7 @@ public final class CircuitsUi implements LabUi {
       renderer.previewX = CircuitGeometry.snap(x);
       renderer.previewY = CircuitGeometry.snap(y);
       if (input.action == Input.Action.UP) {
-        String target = renderer.availablePin(session.scene(), x, y, .01);
+        String target = renderer.availablePin(session.scene(), x, y, renderer.pinTolerance());
         if (target != null && !target.equals(pending)) {
           final String a = pending, b = target;
           final List<double[]> route = new ArrayList<>(corners);
@@ -239,6 +239,8 @@ public final class CircuitsUi implements LabUi {
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
     boolean showCurrent;
+    Projection projection;
+    double pinTolerance() { return projection == null ? .01 : projection.dp(22) / projection.pixelsPerMetre(); }
     Set<String> externalBodies = Collections.emptySet();
     Set<String> overlayBodies = Collections.emptySet();
     String availablePin(Scene scene, double x, double y, double tolerance) {
@@ -278,6 +280,7 @@ public final class CircuitsUi implements LabUi {
       }
     }
     public void draw(Canvas c, Scene scene, Projection p, String selected, boolean values) {
+      projection = p;
       refresh(scene);
       paint.setStrokeWidth(p.dp(2));
       paint.setStyle(Paint.Style.STROKE);
@@ -446,6 +449,7 @@ public final class CircuitsUi implements LabUi {
           scene, p.worldX(x), p.worldY(y), p.dp(14) / p.pixelsPerMetre());
     }
     public Handle hitHandle(Scene scene, Projection p, float x, float y) {
+      projection = p;
       String pin =
           availablePin(scene, p.worldX(x), p.worldY(y), p.dp(22) / p.pixelsPerMetre());
       return pin == null ? null : new Handle("circuit-wire", "pin:" + pin);
