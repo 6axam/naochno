@@ -10,11 +10,23 @@ public final class ElectricLight {
   private ElectricLight() {}
 
   public static Scene opticalScene(Scene unified) {
-    Scene circuit = ScenePartition.extract(unified, "circuits");
+    Scene circuit = CircuitBridge.project(unified);
     Scene optical = ScenePartition.extract(unified, "optics");
     CircuitSolver.Result result = new CircuitSolver().solve(circuit);
+    for (SceneObject object : optical.objects) {
+      if (!object.typeId.equals("bulb")) continue;
+      boolean wired = false;
+      for (Scene.Connection link : circuit.connections)
+        if (link.fromId.equals(object.id) || link.toId.equals(object.id)) { wired = true; break; }
+      if (!wired) continue;
+      CircuitSolver.Reading reading = result.readings.get(object.id);
+      double power = result.valid && reading != null ? Math.abs(reading.power) : 0;
+      optical = optical.replace(object.property("enabled", (Boolean) object.properties.get("enabled")
+          && power > 1e-9).property("brightness", Math.max(.1, Math.min(1, power))));
+    }
     for (SceneObject object : circuit.objects) {
-      if (!object.typeId.equals("lamp")) continue;
+      if (!object.typeId.equals("lamp") || unified.object(object.id).typeId.equals("optics:bulb"))
+        continue;
       CircuitSolver.Reading reading = result.readings.get(object.id);
       double power = result.valid && reading != null ? Math.abs(reading.power) : 0;
       SceneObject lamp = OpticsLab.object(object.id, "bulb", object.x, object.y)

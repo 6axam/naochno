@@ -50,9 +50,9 @@ Use `new PhysicsWorkspace(context,lab,labUi,exit)` while developing a module; pr
 
 Generic drags are transient until UP; trash drop is one undoable deletion. Empty drag pans. Pinch preserves focus, clamps 0.5–3× and suppresses trailing single-finger drags. Quick-scale double-tap is disabled so rapid component taps do not steal a subsequent pinch. Mouse wheel zooms; mouse/stylus use the ordinary single-pointer route. `snapMetres` enables optional module snapping (circuits: 0.05 m), and `rotationStepRadians` supplies applicable rotation (circuits: 90°). Starting an object/tool edit pauses a timed experiment.
 
-The host supplies searchable horizontal category tabs, tap-to-vacant-center / long-press drop, selection, inspector, units, rotation/duplicate/lock/delete, undo/redo, presets/help, display options, timing and graphs. Numeric input and geometry edits are validated. A closable inspector overlays narrow landscape screens. Toolbar tools scroll horizontally instead of overflowing. Back closes open panels before returning to the laboratory catalog; topic-filtered catalogs then return to the official topic list.
+The host supplies searchable horizontal category tabs, tap-to-vacant-center / long-press drop, selection, inspector, units, rotation/duplicate/lock/delete, undo/redo, presets/help, display options, timing and graphs. Numeric input and geometry edits are validated. A closable inspector overlays narrow landscape screens. Toolbar tools scroll horizontally instead of overflowing. Back closes open panels before returning to the subject or topic list.
 
-MainActivity shows an adaptive blue card grid with distinct vector lab pictograms. `PhysicsCurriculum` maps all official physics topics in grades 7–11 to relevant laboratories without changing official names or ordering.
+MainActivity opens the shared physics workspace from both the sandbox and eligible topics. `UnifiedLab` namespaces each module's object types and presets; `UnifiedSession` advances their own solvers and stores module state separately. `CircuitBridge` projects optical bulbs into DC circuits and `ElectricLight` provides optical sources driven by electrical power. `MechanicalAttachments` links a spring or body to an object from another module; suspended devices use a 1 kg point body, rigid attachments do not add mass. Other physical couplings are not automatically simulated. `PhysicsCurriculum` maps official physics topics in grades 7–11 to the available content without changing names or ordering.
 
 ## Time, plots and overlays
 
@@ -70,7 +70,7 @@ Modules publish only supported `DisplayOption`s and apply them via setDisplayOpt
 
 Connections contain id/from/fromPort/to/toPort. Decoder rejects wrong version/lab, input >1,000,000 characters, invalid types/transforms, duplicate IDs and dangling links; session validation then rejects unsupported objects/physical state before replacement. Each module has round-trip/continuation and reset checks.
 
-The local library stores up to 30 named scenes per laboratory. Overwrite/load/delete require their concrete confirmations. Existing 0.10 single-slot scenes remain loadable. Activity restoration retains scene, exact reset baseline, preset metadata, query/category, speed and overlay preferences; no old edit history is manufactured. User-loaded scenes become their own reset baseline. File export/import and schema migrations are future additions, not displayed as working buttons.
+The local library stores up to 30 named scenes per workspace. Overwrite/load/delete require their concrete confirmations. The unified workspace can open older laboratory-specific saves and converts their objects and state to the shared scene; the original saves remain available. Activity restoration retains scene, exact reset baseline, preset metadata, query/category, speed and overlay preferences; no old edit history is manufactured. User-loaded scenes become their own reset baseline. File export/import and further schema migrations are future additions, not displayed as working buttons.
 
 ## Verification and limits
 

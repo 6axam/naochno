@@ -8,6 +8,8 @@ public interface LabTool {
   String label();
   boolean input(Input input, LabSession session);
   void cancel();
+  /** Some explicit tools must receive object taps ahead of automatic handles. */
+  default boolean acceptsAutomaticHandles() { return true; }
 
   final class Input {
     public enum Action { DOWN, MOVE, UP }

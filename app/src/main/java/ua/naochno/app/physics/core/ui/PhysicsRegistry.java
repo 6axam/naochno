@@ -14,6 +14,7 @@ import ua.naochno.app.physics.optics.*;
 import ua.naochno.app.physics.relativity.*;
 import ua.naochno.app.physics.thermal.*;
 import ua.naochno.app.physics.waves.*;
+import ua.naochno.app.physics.unified.*;
 /** Integrator-owned registry. Exposed laboratories have a solver, native UI and tests. */
 public final class PhysicsRegistry {
   private PhysicsRegistry() {}
@@ -25,6 +26,8 @@ public final class PhysicsRegistry {
   }
   public static LabUi ui(String id) {
     switch (id) {
+      case "unified":
+        return new UnifiedUi();
       case "electrostatics":
         return new ElectrostaticsUi();
       case "measurement":

@@ -10,6 +10,8 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 import ua.naochno.app.physics.core.*;
+import ua.naochno.app.physics.unified.UnifiedLab;
+import ua.naochno.app.physics.unified.ScenePartition;
 
 /** Shared native host. No module calculation or module object drawing belongs here. */
 public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.Listener {
@@ -700,6 +702,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       session.open(Scene.empty());
       resetPlots();
       field.selectedId = null;
+      field.setMetresPerUnit(lab.metresPerWorldUnit());
       field.resetCamera();
       closePanel();
       changed();
@@ -728,6 +731,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     session.open(p.scene);
     resetPlots();
     field.selectedId = null;
+    double scale = lab.metresPerWorldUnit();
+    if (lab instanceof UnifiedLab && p.id.contains(":"))
+      scale = UnifiedLab.module(p.id.substring(0, p.id.indexOf(':'))).metresPerWorldUnit();
+    field.setMetresPerUnit(scale);
     field.resetCamera();
     closePanel();
     changed();
@@ -737,6 +744,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void more() {
     List<String> labels = new ArrayList<>(Arrays.asList("Довідка", "Показати", "Мета досліду",
         "Очистити поле", "Зберегти сцену", "Завантажити сцену"));
+    if (lab instanceof UnifiedLab) labels.add("Масштаб поля");
     if (session.timeDependent()) {
       labels.add("Крок");
       labels.add("Швидкість відтворення");
@@ -775,6 +783,15 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
                 save();
               else if (action.equals("Завантажити сцену"))
                 load();
+              else if (action.equals("Масштаб поля"))
+                new AlertDialog.Builder(getContext())
+                    .setTitle("Масштаб поля")
+                    .setItems(new String[] {"Лабораторний · 1 м", "Вимірювання · 10 см",
+                            "Астрономічний · 1 000 000 км"}, (dialog, index) -> {
+                      field.setMetresPerUnit(new double[] {1, .1, 1e9}[index]);
+                      field.resetCamera();
+                      field.invalidate();
+                    }).setNegativeButton("Скасувати", null).show();
               else if (action.equals("Крок")) {
                 pause();
                 try {
@@ -969,6 +986,18 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   private void load() {
     Map<String, String> scenes = savedScenes();
+    if (lab instanceof UnifiedLab) {
+      for (PhysicsLab old : UnifiedLab.modules()) {
+        String prefix = old.id() + ".scene.";
+        for (String key : storage().getAll().keySet())
+          if (key.startsWith(prefix)) {
+            String name = storage().getString(old.id() + ".name." + key.substring(prefix.length()), "Дослід");
+            scenes.put(old.title() + " · " + name, key);
+          }
+        if (storage().contains(old.id()))
+          scenes.put(old.title() + " · сцена 0.10", old.id());
+      }
+    }
     if (scenes.isEmpty()) {
       error("Збережених сцен ще немає");
       return;
@@ -991,8 +1020,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
                               .setPositiveButton("Завантажити",
                                   (dialog, which) -> {
                                     try {
-                                      Scene loaded = SceneJson.decode(
-                                          lab.id(), storage().getString(key, null));
+                                      String sceneLab = lab.id();
+                                      if (lab instanceof UnifiedLab && !key.startsWith(scenePrefix())
+                                          && !key.equals(lab.id())) {
+                                        int dot = key.indexOf(".scene.");
+                                        sceneLab = dot < 0 ? key : key.substring(0, dot);
+                                      }
+                                      Scene loaded = SceneJson.decode(sceneLab, storage().getString(key, null));
+                                      if (!sceneLab.equals(lab.id())) {
+                                        loaded = ScenePartition.replace(Scene.empty(), sceneLab, loaded);
+                                        field.setMetresPerUnit(UnifiedLab.module(sceneLab).metresPerWorldUnit());
+                                      } else field.setMetresPerUnit(lab.metresPerWorldUnit());
                                       session.open(loaded);
                                       activePreset = null;
                                       pause();
@@ -1017,6 +1055,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
                                     if (key.startsWith(scenePrefix()))
                                       edit.remove(lab.id() + ".name."
                                           + key.substring(scenePrefix().length()));
+                                    else if (lab instanceof UnifiedLab && key.contains(".scene.")) {
+                                      int dot = key.indexOf(".scene.");
+                                      edit.remove(key.substring(0, dot) + ".name." + key.substring(dot + 7));
+                                    }
                                     edit.apply();
                                   })
                               .show();

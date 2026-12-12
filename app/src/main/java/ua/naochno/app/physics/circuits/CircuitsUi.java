@@ -11,6 +11,10 @@ import ua.naochno.app.physics.core.ui.*;
 public final class CircuitsUi implements LabUi {
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
+  /** Shared-scene proxies have their own visual body but keep electrical terminals. */
+  public void setExternalBodies(Set<String> ids) {
+    renderer.externalBodies = new HashSet<>(ids);
+  }
   public double snapMetres() {
     return .05;
   }
@@ -224,6 +228,7 @@ public final class CircuitsUi implements LabUi {
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
     boolean showCurrent;
+    Set<String> externalBodies = Collections.emptySet();
     String pendingStart;
     double previewX, previewY;
     List<double[]> previewCorners = Collections.emptyList();
@@ -286,6 +291,13 @@ public final class CircuitsUi implements LabUi {
       }
       for (int n = 0; n < scene.objects.size(); n++) {
         SceneObject o = scene.objects.get(n);
+        if (externalBodies.contains(o.id)) {
+          paint.setStyle(Paint.Style.FILL);
+          paint.setColor(0xff5a7eb5);
+          for (double[] terminal : pins.get(o.id))
+            c.drawCircle(p.x(terminal[0]), p.y(terminal[1]), p.dp(4), paint);
+          continue;
+        }
         float x = p.x(o.x), y = p.y(o.y), half = .25f * p.pixelsPerMetre(),
               body = .12f * p.pixelsPerMetre();
         paint.setColor(o.id.equals(selected) ? 0xff5a7eb5 : 0xff272b39);

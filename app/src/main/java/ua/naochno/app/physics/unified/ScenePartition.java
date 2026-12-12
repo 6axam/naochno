@@ -37,7 +37,8 @@ public final class ScenePartition {
     List<Scene.Connection> connections = new ArrayList<>();
     for (Scene.Connection connection : source.connections)
       if (source.object(connection.fromId).typeId.startsWith(prefix)
-          && source.object(connection.toId).typeId.startsWith(prefix))
+          && source.object(connection.toId).typeId.startsWith(prefix)
+          && !(lab.equals("optics") && CircuitBridge.isWire(source, connection)))
         connections.add(connection);
     Map<String, Double> state = new LinkedHashMap<>();
     for (Map.Entry<String, Double> entry : source.state.entrySet())
@@ -59,7 +60,8 @@ public final class ScenePartition {
     for (Scene.Connection link : original.connections) {
       boolean from = original.object(link.fromId).typeId.startsWith(prefix);
       boolean to = original.object(link.toId).typeId.startsWith(prefix);
-      if ((!from || !to) && remaining.contains(link.fromId) && remaining.contains(link.toId))
+      if ((!from || !to || (lab.equals("optics") && CircuitBridge.isWire(original, link)))
+          && remaining.contains(link.fromId) && remaining.contains(link.toId))
         connections.add(link);
     }
     connections.addAll(updated.connections);
