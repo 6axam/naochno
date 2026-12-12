@@ -99,6 +99,49 @@ public class UnifiedPhysicsTest {
     assertNotEquals(before.y2, after.y2, 1e-6);
   }
 
+  @Test public void springMovesDifferentOpticalObjectsAndConnectionSurvivesUndo() throws Exception {
+    for (String type : new String[] {"prism", "converging", "diverging", "mirror", "plate"}) {
+      Scene scene = Scene.empty()
+          .add(ScenePartition.qualify("optics", OpticsLab.object("target", type, 1.5, .8)))
+          .add(ScenePartition.qualify("mechanics", MechanicsLab.object("spring", "spring", 1.5, .2)));
+      scene = link(scene, "suspension", "spring", "anchor", "target", "centre");
+      LabSession session = new UnifiedLab().createSession();
+      session.open(SceneJson.decode("unified", SceneJson.encode("unified", scene)));
+      double before = session.scene().object("target").y;
+      session.step(.05);
+      assertNotEquals(type, before, session.scene().object("target").y, 1e-7);
+      session.apply(Commands.removeConnection("suspension"));
+      assertTrue(session.undo());
+      assertEquals(type, 1, session.scene().connections.size());
+    }
+  }
+
+  @Test public void springContactsFollowOpticalShapeAndRotation() {
+    SceneObject spring = ScenePartition.qualify("mechanics", MechanicsLab.object("spring", "s", 1, 0));
+    SceneObject lens = ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1, 1));
+    double[] end = MechanicalAttachments.visibleSpringEnd(spring, lens);
+    assertEquals(1, end[0], 1e-9);
+    assertEquals(.6, end[1], 1e-9);
+    SceneObject prism = ScenePartition.qualify("optics", OpticsLab.object("prism", "prism", 1, 1));
+    end = MechanicalAttachments.visibleSpringEnd(spring, prism);
+    assertEquals(1, end[0], 1e-9);
+    assertEquals(.6, end[1], 1e-9);
+    SceneObject rotated = lens.transform(1, 1, Math.PI / 2);
+    end = MechanicalAttachments.visibleSpringEnd(spring, rotated);
+    assertEquals(1, end[0], 1e-9);
+    assertEquals(1, end[1], 1e-9);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void duplicateSpringConnectionIsRejected() {
+    Scene scene = Scene.empty()
+        .add(ScenePartition.qualify("optics", OpticsLab.object("target", "prism", 1, 1)))
+        .add(ScenePartition.qualify("mechanics", MechanicsLab.object("spring", "spring", 1, .2)));
+    scene = link(scene, "one", "spring", "anchor", "target", "centre");
+    scene = link(scene, "two", "spring", "anchor", "target", "centre");
+    new UnifiedLab().createSession().open(scene);
+  }
+
   @Test public void sharedConnectionsSurviveSavingAndDeletingIsUndoable() throws Exception {
     LabSession session = new UnifiedLab().createSession();
     session.open(demo());

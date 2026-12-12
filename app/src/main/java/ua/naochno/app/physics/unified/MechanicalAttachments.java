@@ -9,6 +9,7 @@ import java.util.Set;
 import ua.naochno.app.physics.core.Scene;
 import ua.naochno.app.physics.core.SceneObject;
 import ua.naochno.app.physics.mechanics.MechanicsLab;
+import ua.naochno.app.physics.optics.OpticsSolver;
 
 /** Explicit cross-laboratory spring and rigid mounting links for the shared scene. */
 public final class MechanicalAttachments {
@@ -39,8 +40,13 @@ public final class MechanicalAttachments {
   /** Reject ambiguous constraints; several springs may pull the same free object. */
   public static void validate(Scene scene) {
     Set<String> springTargets = new HashSet<>(), mounts = new HashSet<>();
+    Set<List<String>> pairs = new HashSet<>();
     for (Scene.Connection link : scene.connections) {
-      if (springLink(scene, link)) springTargets.add(link.toId);
+      if (springLink(scene, link)) {
+        if (!pairs.add(java.util.Arrays.asList(link.fromId, link.toId)))
+          throw new IllegalArgumentException("Ця пружина вже з’єднана з об’єктом");
+        springTargets.add(link.toId);
+      }
       else if (mountLink(scene, link)) {
         if (!mounts.add(link.toId))
           throw new IllegalArgumentException("Об’єкт уже має механічне кріплення");
@@ -52,6 +58,32 @@ public final class MechanicalAttachments {
     for (String id : mounts)
       if (springTargets.contains(id))
         throw new IllegalArgumentException("Об’єкт не можна одночасно закріпити та підвісити");
+  }
+
+  /** Visible end of a spring at an optical object's outline; motion still uses its centre. */
+  public static double[] visibleSpringEnd(SceneObject spring, SceneObject target) {
+    String type = target.typeId;
+    double[][] points;
+    if (type.equals("optics:prism") || type.equals("optics:plate")) {
+      points = OpticsSolver.vertices(new SceneObject(target.id, type.substring(7), target.x,
+          target.y, target.angle, target.locked, target.properties));
+    } else if (type.startsWith("optics:") && target.properties.containsKey("aperture")) {
+      double half = target.number("aperture") / 2;
+      double dx = -Math.sin(target.angle) * half, dy = Math.cos(target.angle) * half;
+      points = new double[][] {{target.x - dx, target.y - dy}, {target.x + dx, target.y + dy}};
+    } else return new double[] {target.x, target.y};
+    double best = Double.POSITIVE_INFINITY, bx = target.x, by = target.y;
+    int edges = points.length == 2 ? 1 : points.length;
+    for (int i = 0; i < edges; i++) {
+      double[] a = points[i], b = points[(i + 1) % points.length];
+      double dx = b[0] - a[0], dy = b[1] - a[1], length = dx * dx + dy * dy;
+      double t = length == 0 ? 0 : Math.max(0, Math.min(1,
+          ((spring.x - a[0]) * dx + (spring.y - a[1]) * dy) / length));
+      double x = a[0] + t * dx, y = a[1] + t * dy;
+      double distance = Math.hypot(spring.x - x, spring.y - y);
+      if (distance < best) { best = distance; bx = x; by = y; }
+    }
+    return new double[] {bx, by};
   }
 
   /**

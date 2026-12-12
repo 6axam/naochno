@@ -143,22 +143,30 @@ public final class UnifiedUi implements LabUi {
         String selected = renderer.hitWorld(session.scene(), input.x, input.y);
         if (down == null || !down.equals(selected)) { down = null; return true; }
         if (from == null) {
-          SceneObject o = session.scene().object(selected);
-          if (!o.typeId.equals("mechanics:spring") && !isBody(o))
-            throw new IllegalArgumentException("Спершу виберіть пружину або тіло");
           from = selected;
         } else {
           final String start = from, end = selected;
           from = null;
           if (start.equals(end)) return true;
           session.apply(scene -> {
-            SceneObject a = scene.object(start), b = scene.object(end);
-            if (owner(a).equals(owner(b)))
-              throw new IllegalArgumentException("Кріплення з’єднує об’єкти різних розділів");
+            SceneObject first = scene.object(start), second = scene.object(end);
+            boolean firstSupport = first.typeId.equals("mechanics:spring") || isBody(first);
+            boolean secondSupport = second.typeId.equals("mechanics:spring") || isBody(second);
+            if (!firstSupport && !secondSupport)
+              throw new IllegalArgumentException("Оберіть пружину або механічне тіло");
+            boolean useFirst = first.typeId.equals("mechanics:spring")
+                || (!second.typeId.equals("mechanics:spring") && firstSupport);
+            SceneObject a = useFirst ? first : second, b = useFirst ? second : first;
+            if (owner(a).equals(owner(b)) && !(a.typeId.equals("mechanics:spring") && isBody(b)))
+              throw new IllegalArgumentException("Оберіть пружину й тіло або об’єкт іншого розділу");
             boolean spring = a.typeId.equals("mechanics:spring");
             List<Scene.Connection> links = new ArrayList<>(scene.connections);
-            links.add(new Scene.Connection("attach-" + UUID.randomUUID(), start,
-                spring ? "anchor" : "mount", end, spring ? "centre" : "mount"));
+            for (Scene.Connection link : links)
+              if (link.fromId.equals(a.id) && link.toId.equals(b.id)
+                  && link.fromPort.equals(spring ? "anchor" : "mount"))
+                throw new IllegalArgumentException("Ці об’єкти вже з’єднані");
+            links.add(new Scene.Connection("attach-" + UUID.randomUUID(), a.id,
+                spring ? "anchor" : "mount", b.id, spring ? "centre" : "mount"));
             return new Scene(scene.objects, links, scene.state);
           });
         }
@@ -221,7 +229,8 @@ public final class UnifiedUi implements LabUi {
         paint.setStrokeWidth(p.dp(("@connection:" + link.id).equals(selected) ? 4 : 2));
         if (a.typeId.equals("mechanics:spring") && link.fromPort.equals("anchor")) {
           paint.setPathEffect(null);
-          SpringGlyph.draw(canvas, paint, p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), p.dp(7));
+          double[] end = MechanicalAttachments.visibleSpringEnd(a, b);
+          SpringGlyph.draw(canvas, paint, p.x(a.x), p.y(a.y), p.x(end[0]), p.y(end[1]), p.dp(7));
           paint.setPathEffect(new DashPathEffect(new float[] {p.dp(6), p.dp(4)}, 0));
         } else canvas.drawLine(p.x(a.x), p.y(a.y), p.x(b.x), p.y(b.y), paint);
       }
@@ -253,7 +262,9 @@ public final class UnifiedUi implements LabUi {
       prepare(scene);
       for (Scene.Connection link : scene.connections) if (cross(scene, link)) {
         SceneObject a = scene.object(link.fromId), b = scene.object(link.toId);
-        double ax = p.x(a.x), ay = p.y(a.y), bx = p.x(b.x), by = p.y(b.y);
+        double[] end = a.typeId.equals("mechanics:spring") && link.fromPort.equals("anchor")
+            ? MechanicalAttachments.visibleSpringEnd(a, b) : new double[] {b.x, b.y};
+        double ax = p.x(a.x), ay = p.y(a.y), bx = p.x(end[0]), by = p.y(end[1]);
         double dx = bx - ax, dy = by - ay, length2 = dx * dx + dy * dy;
         double t = length2 == 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length2));
         if (Math.hypot(x - ax - t * dx, y - ay - t * dy) <= p.dp(12)) return link.id;
