@@ -25,12 +25,17 @@ public final class ElectricLight {
           && power > 1e-9).property("brightness", Math.max(.1, Math.min(1, power))));
     }
     for (SceneObject object : circuit.objects) {
-      if (!object.typeId.equals("lamp") || unified.object(object.id).typeId.equals("optics:bulb"))
+      if ((!object.typeId.equals("lamp") && !object.typeId.equals("laser")
+              && !object.typeId.equals("flashlight"))
+          || unified.object(object.id).typeId.equals("optics:bulb"))
         continue;
       CircuitSolver.Reading reading = result.readings.get(object.id);
       double power = result.valid && reading != null ? Math.abs(reading.power) : 0;
-      SceneObject lamp = OpticsLab.object(object.id, "bulb", object.x, object.y)
-          .transform(object.x, object.y, object.angle)
+      String opticalType = object.typeId.equals("lamp") ? "bulb" : object.typeId;
+      double offset = object.typeId.equals("lamp") ? 0 : .005;
+      double x = object.x + offset * Math.cos(object.angle), y = object.y + offset * Math.sin(object.angle);
+      SceneObject lamp = OpticsLab.object(object.id, opticalType, x, y)
+          .transform(x, y, object.angle)
           .property("enabled", power > 1e-9)
           .property("brightness", Math.max(.1, Math.min(1, power)));
       optical = optical.add(lamp);

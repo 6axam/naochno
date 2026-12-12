@@ -63,6 +63,7 @@ final class CatalogIcon extends View {
     } else if (type.equals("laser") || type.equals("flashlight") || type.equals("beam")) {
       c.drawRoundRect(new RectF(6, 17, 23, 31), 3, 3, paint); c.drawLine(23, 24, 42, 24, paint);
       c.drawLine(23, 20, 40, 14, paint); c.drawLine(23, 28, 40, 34, paint);
+      if (group.equals("circuits")) { c.drawCircle(8, 35, 2, paint); c.drawCircle(21, 35, 2, paint); c.drawLine(8, 31, 8, 33, paint); c.drawLine(21, 31, 21, 33, paint); }
     } else if (type.equals("magnet")) {
       c.drawRoundRect(new RectF(7, 16, 41, 32), 3, 3, paint); c.drawLine(24, 16, 24, 32, paint);
       paint.setStyle(Paint.Style.FILL); paint.setTextSize(10); paint.setTextAlign(Paint.Align.CENTER);

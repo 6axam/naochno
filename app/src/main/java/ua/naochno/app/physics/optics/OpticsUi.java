@@ -8,6 +8,7 @@ import ua.naochno.app.physics.core.ui.*;
 public final class OpticsUi implements LabUi {
   private boolean angleSnapEnabled = true;
   public void setAngleSnapEnabled(boolean enabled) { angleSnapEnabled = enabled; }
+  public void setHiddenSourceBodies(Set<String> ids) { renderer.hiddenSourceBodies = new HashSet<>(ids); }
   private final Renderer renderer = new Renderer();
   private final AngleTool rotate = new AngleTool();
   public LabRenderer renderer() {
@@ -71,6 +72,7 @@ public final class OpticsUi implements LabUi {
     private final Path path = new Path();
     private final DashPathEffect dashed = new DashPathEffect(new float[] {8, 6}, 0);
     boolean rays = true, axis = true, focus = true, virtual = true;
+    Set<String> hiddenSourceBodies = Collections.emptySet();
     Scene preview, cached;
     String lastSelected;
     OpticsSolver.Result result;
@@ -144,6 +146,7 @@ public final class OpticsUi implements LabUi {
       }
       for (int i = 0; i < scene.objects.size(); i++) {
         SceneObject o = scene.objects.get(i);
+        if (hiddenSourceBodies.contains(o.id)) continue;
         String type = o.typeId;
         float x = p.x(o.x), y = p.y(o.y);
         paint.setStrokeWidth(p.dp(o.id.equals(selected) ? 3 : 2));

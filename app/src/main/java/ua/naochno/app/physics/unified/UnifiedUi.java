@@ -226,9 +226,12 @@ public final class UnifiedUi implements LabUi {
       for (String lab : modules.keySet()) parts.put(lab, lab.equals("circuits")
           ? CircuitBridge.project(scene) : ScenePartition.extract(scene, lab));
       Set<String> opticalBulbs = new HashSet<>();
+      Set<String> electricalSources = new HashSet<>();
       for (SceneObject object : scene.objects)
         if (object.typeId.equals("optics:bulb")) opticalBulbs.add(object.id);
+        else if (object.typeId.equals("circuits:laser") || object.typeId.equals("circuits:flashlight")) electricalSources.add(object.id);
       ((CircuitsUi) modules.get("circuits")).setExternalBodies(opticalBulbs);
+      ((OpticsUi) modules.get("optics")).setHiddenSourceBodies(electricalSources);
       Set<String> attachedSprings = new HashSet<>();
       for (Scene.Connection link : scene.connections)
         if (scene.object(link.fromId).typeId.equals("mechanics:spring") && cross(scene, link))

@@ -17,6 +17,32 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void electricalDirectionalLightsRequireClosedCircuitButOpticalOnesDoNot() {
+    for (String type : new String[] {"laser", "flashlight"}) {
+      Scene scene = Scene.empty()
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", .1, .1)))
+          .add(ScenePartition.qualify("circuits", CircuitsLab.object("powered", type, .2, .1)))
+          .add(ScenePartition.qualify("optics", OpticsLab.object("independent", type, .3, .1)));
+      LabSession session = new UnifiedLab().createSession();
+      session.open(scene);
+      Scene optical = ElectricLight.opticalScene(session.scene());
+      assertFalse((Boolean) optical.object("powered").properties.get("enabled"));
+      assertTrue((Boolean) optical.object("independent").properties.get("enabled"));
+      scene = link(scene, "one", "battery", "a", "powered", "a");
+      scene = link(scene, "two", "battery", "b", "powered", "b");
+      session.open(scene);
+      optical = ElectricLight.opticalScene(session.scene());
+      assertTrue(type, (Boolean) optical.object("powered").properties.get("enabled"));
+      assertEquals(.205, optical.object("powered").x, 1e-9);
+      int expected = type.equals("flashlight") ? 3 : 15;
+      int count = 0;
+      for (OpticsSolver.Segment ray : new OpticsSolver().trace(optical).segments)
+        if (ray.sourceId.equals("powered")) count++;
+      assertEquals(type, expected, count);
+      session.apply(Commands.removeConnection("two"));
+      assertFalse((Boolean) ElectricLight.opticalScene(session.scene()).object("powered").properties.get("enabled"));
+    }
+  }
   @Test public void perObjectGridSettingSurvivesSceneChangesAndSave() throws Exception {
     Scene scene = Scene.empty().add(ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1, 1)));
     LabSession session = new UnifiedLab().createSession();

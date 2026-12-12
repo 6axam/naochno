@@ -337,6 +337,13 @@ public final class CircuitsUi implements LabUi {
             c.drawLine(body*.35f, -body*.6f, body*.35f, body*.6f, paint);
           } else if (o.typeId.equals("switch")) {
             c.drawLine(-body, 0, body, (Boolean) o.properties.get("closed") ? 0 : -body, paint);
+          } else if (o.typeId.equals("laser")) {
+            c.drawRoundRect(-body, -body * .45f, body, body * .45f, body*.2f, body*.2f, paint);
+            c.drawLine(body*.55f, -body*.45f, body*.55f, body*.45f, paint);
+          } else if (o.typeId.equals("flashlight")) {
+            path.reset(); path.moveTo(-body, -body*.45f); path.lineTo(0, -body*.45f);
+            path.lineTo(body, -body); path.lineTo(body, body); path.lineTo(0, body*.45f);
+            path.lineTo(-body, body*.45f); path.close(); c.drawPath(path, paint);
           } else if (o.typeId.equals("lamp") || o.typeId.equals("ammeter")
               || o.typeId.equals("voltmeter")) {
             CircuitSolver.Reading r = solved.readings.get(o.id);
@@ -367,7 +374,7 @@ public final class CircuitsUi implements LabUi {
             c.drawRect(-body, -body, body, body, paint);
           paint.setStyle(Paint.Style.FILL);
           paint.setTextSize(p.dp(11));
-          if (!o.typeId.equals("lamp")) {
+          if (!o.typeId.equals("lamp") && !o.typeId.equals("laser") && !o.typeId.equals("flashlight")) {
             c.drawText("a", -half - p.dp(4), -p.dp(10), paint);
             c.drawText("b", half - p.dp(4), -p.dp(10), paint);
           }
@@ -390,7 +397,7 @@ public final class CircuitsUi implements LabUi {
         paint.setColor(0xff272b39);
         if (values)
           c.drawText(labels.get(o.id), x + p.dp(10), y - p.dp(32), paint);
-        if (o.typeId.equals("lamp")) lampTerminals(c, p, pins.get(o.id));
+        if (o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight")) lampTerminals(c, p, pins.get(o.id));
         else for (int pinIndex = 0; pinIndex < pins.get(o.id).length; pinIndex++) {
           double[] v = pins.get(o.id)[pinIndex];
           paint.setColor(0xff5a7eb5);
