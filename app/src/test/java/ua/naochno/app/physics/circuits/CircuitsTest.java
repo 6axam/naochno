@@ -6,6 +6,24 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class CircuitsTest {
   final CircuitsLab lab = new CircuitsLab();
+  @Test public void wirePolarityFollowsSourceAndClosedSwitch() {
+    Scene scene = Scene.empty().add(CircuitsLab.object("battery", "source", 0, 0))
+        .add(CircuitsLab.object("switch", "switch", .1, 0))
+        .add(CircuitsLab.object("lamp", "lamp", .2, 0));
+    scene = CircuitsLab.wire(scene, "positive", "battery", "a", "switch", "a");
+    scene = CircuitsLab.wire(scene, "switched", "switch", "b", "lamp", "a");
+    scene = CircuitsLab.wire(scene, "negative", "battery", "b", "lamp", "b");
+    Map<String, WirePolarity.Pole> poles = WirePolarity.classify(scene);
+    assertEquals(WirePolarity.Pole.POSITIVE, poles.get("positive"));
+    assertEquals(WirePolarity.Pole.POSITIVE, poles.get("switched"));
+    assertEquals(WirePolarity.Pole.NEGATIVE, poles.get("negative"));
+    scene = scene.replace(scene.object("switch").property("closed", false));
+    assertEquals(WirePolarity.Pole.UNDETERMINED, WirePolarity.classify(scene).get("switched"));
+    scene = scene.replace(scene.object("battery").property("voltage", -9));
+    assertEquals(WirePolarity.Pole.NEGATIVE, WirePolarity.classify(scene).get("positive"));
+    scene = CircuitsLab.wire(scene, "short", "battery", "a", "battery", "b");
+    assertEquals(WirePolarity.Pole.UNDETERMINED, WirePolarity.classify(scene).get("short"));
+  }
   @Test public void allTwoTerminalComponentsHaveExpectedDcBehavior() {
     String[] types = {"resistor", "rheostat", "capacitor", "inductor", "switch", "lamp", "laser", "flashlight", "ammeter", "voltmeter"};
     for (String type : types) {
@@ -40,10 +58,10 @@ public class CircuitsTest {
     SceneObject lamp = CircuitsLab.object("lamp", "lamp", .1, .2)
         .transform(.1, .2, Math.PI / 2);
     double[] a = CircuitGeometry.pin(lamp, "a"), b = CircuitGeometry.pin(lamp, "b");
-    assertEquals(.11, a[0], 1e-9);
-    assertEquals(.2, a[1], 1e-9);
-    assertEquals(.09, b[0], 1e-9);
-    assertEquals(.2, b[1], 1e-9);
+    assertEquals(.1, a[0], 1e-9);
+    assertEquals(.19, a[1], 1e-9);
+    assertEquals(.1, b[0], 1e-9);
+    assertEquals(.21, b[1], 1e-9);
     assertEquals(.015, CircuitGeometry.snap(.014), 1e-9);
   }
   @Test

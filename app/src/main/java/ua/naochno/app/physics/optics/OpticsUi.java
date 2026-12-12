@@ -101,11 +101,11 @@ public final class OpticsUi implements LabUi {
       Scene scene = preview == null ? supplied : preview;
       refresh(scene);
       Map<String, Integer> sourceColors = new LinkedHashMap<>();
-      int[] palette = {0xff3878bf, 0xffc56557, 0xff568f66, 0xffa276ba, 0xffc1953f, 0xff398b91};
+      int[] palette = {0xffc55047, 0xff589157, 0xffa55b9b, 0xffbb7b28, 0xffba6482, 0xff8b7042, 0xffbe6940, 0xff728c3b};
       for (SceneObject object : scene.objects)
         if (OpticsLab.isSource(object.typeId)) {
           int index = sourceColors.size();
-          int color = index < palette.length ? palette[index] : Color.HSVToColor(new float[] {(index * 137.508f) % 360, .55f, .72f});
+          int color = palette[index % palette.length];
           sourceColors.put(object.id, color);
         }
       if (rays) {

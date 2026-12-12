@@ -8,7 +8,8 @@ public final class CircuitGeometry {
   public static double[] pin(SceneObject o, String port) {
     double offset = CircuitSolver.onePin(o) ? 0 : (port.equals("a") ? -.01 : .01);
     boolean light = o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight");
-    double dx = light ? 0 : offset, dy = light ? offset : 0;
+    if (light) return new double[] {o.x, o.y + offset};
+    double dx = offset, dy = 0;
     return new double[] {o.x + dx * Math.cos(o.angle) - dy * Math.sin(o.angle),
         o.y + dx * Math.sin(o.angle) + dy * Math.cos(o.angle)};
   }

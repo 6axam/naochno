@@ -206,10 +206,17 @@ public final class MainActivity extends Activity {
             float side=Math.max(0,(bounds.width()-iconWidth)/2f-dp(10));
             float size=Math.min(dp(36),side-dp(4));
             if(size>=dp(8)) {
-                drawMark(canvas,bounds.left+side/2,bounds.top+bounds.height()*.24f,size);
-                drawMark(canvas,bounds.right-side/2,bounds.top+bounds.height()*.24f,size);
-                drawMark(canvas,bounds.left+side/2,bounds.top+bounds.height()*.72f,size);
-                drawMark(canvas,bounds.right-side/2,bounds.top+bounds.height()*.72f,size);
+                float[] ys={.10f,.25f,.41f,.58f,.75f,.91f};
+                for(int i=0;i<ys.length;i++) {
+                    float mark=size*(i%3==0?.65f:i%3==1?.85f:1f);
+                    float room=Math.max(0,(side-mark)/2f-dp(2));
+                    float shift=(i%2==0?-1:1)*room*.75f;
+                    drawMark(canvas,bounds.left+side/2+shift,bounds.top+bounds.height()*ys[i],mark);
+                    float other=size*(i%3==1?.65f:i%3==2?.85f:1f);
+                    float otherRoom=Math.max(0,(side-other)/2f-dp(2));
+                    drawMark(canvas,bounds.right-side/2+(i%2==0?1:-1)*otherRoom*.75f,
+                        bounds.top+bounds.height()*Math.min(.96f,ys[i]+.055f),other);
+                }
             }
             canvas.restoreToCount(saved);
         }

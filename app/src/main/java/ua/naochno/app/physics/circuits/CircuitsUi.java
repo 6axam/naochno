@@ -58,8 +58,7 @@ public final class CircuitsUi implements LabUi {
     rotate.setText("Повернути на 90°");
     rotate.setEnabled(!selected.locked);
     rotate.setOnClickListener(v -> {
-      session.apply(Commands.move(selected.id, CircuitGeometry.snap(selected.x),
-          CircuitGeometry.snap(selected.y), selected.angle + Math.PI / 2));
+      session.apply(Commands.move(selected.id, selected.x, selected.y, selected.angle + Math.PI / 2));
       changed.run();
     });
     panel.addView(rotate);
@@ -236,6 +235,7 @@ public final class CircuitsUi implements LabUi {
     Scene cached;
     final Map<String, double[][]> routes = new LinkedHashMap<>();
     final Map<String, String> labels = new LinkedHashMap<>();
+    Map<String, WirePolarity.Pole> polarities = Collections.emptyMap();
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
     boolean showCurrent;
@@ -261,6 +261,7 @@ public final class CircuitsUi implements LabUi {
       labels.clear();
       pins.clear();
       solved = new CircuitSolver().solve(scene);
+      polarities = WirePolarity.classify(scene);
       int index = 0;
       for (Scene.Connection c : scene.connections)
         routes.put(c.id, CircuitGeometry.route(scene, c));
@@ -286,6 +287,9 @@ public final class CircuitsUi implements LabUi {
       paint.setStyle(Paint.Style.STROKE);
       paint.setColor(0xff5a7eb5);
       for (Map.Entry<String, double[][]> entry : routes.entrySet()) {
+        WirePolarity.Pole pole = polarities.get(entry.getKey());
+        paint.setColor(pole == WirePolarity.Pole.POSITIVE ? 0xffcc3939
+            : pole == WirePolarity.Pole.NEGATIVE ? 0xff222222 : 0xff8a8f98);
         double[][] points = entry.getValue();
         paint.setStrokeWidth(p.dp(("@connection:" + entry.getKey()).equals(selected) ? 4 : 2));
         for (int i = 1; i < points.length; i++)
@@ -344,8 +348,7 @@ public final class CircuitsUi implements LabUi {
           }
         } else {
           boolean light = o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight");
-          if (light) { c.drawLine(0, -half, 0, -body, paint); c.drawLine(0, body, 0, half, paint); }
-          else { c.drawLine(-half, 0, -body, 0, paint); c.drawLine(body, 0, half, 0, paint); }
+          if (!light) { c.drawLine(-half, 0, -body, 0, paint); c.drawLine(body, 0, half, 0, paint); }
           if (o.typeId.equals("source")) {
             c.drawLine(-body*.35f, -body, -body*.35f, body, paint);
             c.drawLine(body*.35f, -body*.6f, body*.35f, body*.6f, paint);
@@ -407,6 +410,10 @@ public final class CircuitsUi implements LabUi {
           }
         }
         c.restore();
+        if (o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight")) {
+          paint.setColor(0xff272b39); paint.setStyle(Paint.Style.STROKE);
+          c.drawLine(x, y-half, x, y-body, paint); c.drawLine(x, y+body, x, y+half, paint);
+        }
         paint.setStyle(Paint.Style.FILL);
         paint.setTextSize(p.dp(14));
         paint.setColor(0xff272b39);

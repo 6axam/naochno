@@ -17,6 +17,24 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void rotatingPoweredLightKeepsContactsAndTurnsRays() {
+    for (String type : new String[]{"laser", "flashlight"}) {
+      SceneObject lamp = CircuitsLab.object("light", type, .2, .1);
+      double[] a = ua.naochno.app.physics.circuits.CircuitGeometry.pin(lamp, "a");
+      double[] b = ua.naochno.app.physics.circuits.CircuitGeometry.pin(lamp, "b");
+      SceneObject rotated = lamp.transform(lamp.x, lamp.y, Math.PI / 2);
+      assertArrayEquals(a, ua.naochno.app.physics.circuits.CircuitGeometry.pin(rotated, "a"), 1e-12);
+      assertArrayEquals(b, ua.naochno.app.physics.circuits.CircuitGeometry.pin(rotated, "b"), 1e-12);
+      Scene scene = Scene.empty().add(ScenePartition.qualify("circuits", CircuitsLab.object("source", "source", 0, 0)))
+          .add(ScenePartition.qualify("circuits", rotated));
+      scene = link(scene, "a", "source", "a", "light", "a");
+      scene = link(scene, "b", "source", "b", "light", "b");
+      Scene optical = ElectricLight.opticalScene(scene);
+      assertEquals(Math.PI / 2, optical.object("light").angle, 1e-12);
+      OpticsSolver.Segment ray = new OpticsSolver().trace(optical).segments.get(1);
+      assertTrue(ray.y2 > ray.y1);
+    }
+  }
   @Test public void independentShortDoesNotExtinguishWorkingLights() {
     for (String type : new String[]{"lamp", "laser", "flashlight"}) {
       Scene scene = Scene.empty()
