@@ -125,6 +125,7 @@ public final class UnifiedUi implements LabUi {
     ModuleTool(String lab, LabTool delegate) { this.lab = lab; this.delegate = delegate; }
     public String id() { return lab + ":" + delegate.id(); }
     public String label() { return delegate.label(); }
+    public boolean acceptsAutomaticHandles() { return delegate.acceptsAutomaticHandles(); }
     public boolean input(Input input, LabSession session) {
       if (lab.equals("optics") && delegate.id().equals("optics-angle")
           && input.action == Input.Action.DOWN && input.handleId != null && input.handleId.startsWith("angle:"))

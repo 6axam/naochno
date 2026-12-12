@@ -15,6 +15,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     boolean movable(SceneObject object);
     boolean rotatable(SceneObject object);
     void editing();
+    PropertySpec resizeProperty(SceneObject object, String property);
+    String labId();
   }
   private final LabSession session;
   private final LabRenderer renderer;
@@ -32,6 +34,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private boolean cameraInitialized;
   private Scene preview;
   private SceneObject moving;
+  private SceneObject resizing;
+  private ResizeGeometry.Handle resizeHandle;
   private SceneObject rotationCandidate, rotating;
   private int rotationPointerA, rotationPointerB;
   private double previousTouchAngle, totalTouchAngle;
@@ -183,6 +187,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private void cancelPreview() {
     preview = null;
     moving = null;
+    resizing = null; resizeHandle = null;
   }
   private void cancelTool() {
     if (gestureTool != null)
@@ -311,6 +316,15 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
+    if (tool == LabTool.RESIZE && selectedId != null && !selectedId.startsWith("@connection:")) {
+      try {
+        SceneObject object = (preview == null ? session.scene() : preview).object(selectedId);
+        for (ResizeGeometry.Handle h : ResizeGeometry.handles(object, listener.labId())) {
+          paint.setStyle(Paint.Style.FILL); paint.setColor(Color.WHITE); c.drawCircle(x(h.x), y(h.y), dp(7), paint);
+          paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(dp(2)); paint.setColor(0xff356eaf); c.drawCircle(x(h.x), y(h.y), dp(7), paint);
+        }
+      } catch (IllegalArgumentException ignored) {}
+    }
     if (selectedId != null && !selectedId.startsWith("@connection:")) {
       try {
         SceneObject selected = (preview == null ? session.scene() : preview).object(selectedId);
@@ -363,6 +377,19 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       zoom.onTouchEvent(e);
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
+          if (tool == LabTool.RESIZE) {
+            if (selectedId != null && !selectedId.startsWith("@connection:")) {
+              try {
+                SceneObject object = session.scene().object(selectedId);
+                for (ResizeGeometry.Handle h : ResizeGeometry.handles(object, listener.labId()))
+                  if (Math.hypot(x(h.x)-x, y(h.y)-y) <= dp(18)) {
+                    resizing=object; resizeHandle=h; listener.editing(); return true;
+                  }
+              } catch (IllegalArgumentException ignored) {}
+            }
+            selectedId=renderer.hitTest(session.scene(), this, x, y);
+            invalidate(); return true;
+          }
           rotationCandidate = null;
           if (tool == LabTool.SELECT) {
             String id = renderer.hitTest(session.scene(), this, x, y);
@@ -408,6 +435,14 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           invalidate();
           return true;
         case MotionEvent.ACTION_MOVE:
+          if (tool == LabTool.RESIZE) {
+            if (resizing != null && resizeHandle != null) {
+              PropertySpec property=listener.resizeProperty(resizing, resizeHandle.property);
+              double value=resizeHandle.value(resizing.number(resizeHandle.property),worldX(x),worldY(y),property);
+              preview=session.scene().replace(resizing.property(resizeHandle.property,value)); invalidate();
+            }
+            return true;
+          }
           if (multiple || e.getPointerCount() != 1)
             return true;
           if (gestureTool != null) {
@@ -437,6 +472,14 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           lastY = y;
           return true;
         case MotionEvent.ACTION_UP:
+          if (tool == LabTool.RESIZE) {
+            if (resizing != null && resizeHandle != null && preview != null) {
+              PropertySpec property=listener.resizeProperty(resizing, resizeHandle.property);
+              session.apply(Commands.property(resizing.id,property,preview.object(resizing.id).number(resizeHandle.property)));
+              cancelPreview(); listener.changed();
+            }
+            resizing=null; resizeHandle=null; invalidate(); return true;
+          }
           if (gestureTool != null) {
             gestureTool.input(input(LabTool.Input.Action.UP, x, y), session);
             gestureTool = null;

@@ -44,14 +44,21 @@ public final class CircuitGeometry {
         if (scene.state.containsKey(key + "x") && scene.state.containsKey(key + "y"))
           points.add(new double[] {scene.state.get(key + "x"), scene.state.get(key + "y")});
       }
-    } else if (Math.abs(a[1] - b[1]) < 1e-8) {
-      double offset = snap(a[1] + (c.fromPort.equals("a") ? -.015 : .015));
-      points.add(new double[] {a[0], offset});
-      points.add(new double[] {b[0], offset});
-    } else if (Math.abs(a[1] - b[1]) > 1e-8) {
-      double mid = snap((a[0] + b[0]) * .5);
-      points.add(new double[] {mid, a[1]});
-      points.add(new double[] {mid, b[1]});
+    } else {
+      // Leave each component away from its body before choosing the shared bend.
+      SceneObject from=scene.object(c.fromId), to=scene.object(c.toId);
+      double[] da=outward(from,a,c.fromPort), db=outward(to,b,c.toPort);
+      double[] start={a[0]+da[0]*.0075,a[1]+da[1]*.0075};
+      double[] end={b[0]+db[0]*.0075,b[1]+db[1]*.0075};
+      points.add(start);
+      if (Math.abs(da[0]) >= Math.abs(da[1])) {
+        double middle=(start[0]+end[0])*.5;
+        points.add(new double[]{middle,start[1]}); points.add(new double[]{middle,end[1]});
+      } else {
+        double middle=(start[1]+end[1])*.5;
+        points.add(new double[]{start[0],middle}); points.add(new double[]{end[0],middle});
+      }
+      points.add(end);
     }
     points.add(b);
     // Every adjacent pair is made orthogonal, even after a component moves/rotates.
@@ -64,6 +71,50 @@ public final class CircuitGeometry {
       orthogonal.add(next);
     }
     return orthogonal.toArray(new double[0][]);
+  }
+  private static double[] outward(SceneObject object, double[] pin, String port) {
+    double dx=pin[0]-object.x, dy=pin[1]-object.y;
+    if (Math.hypot(dx,dy)<1e-9) return new double[]{port.equals("a")?-1:1,0};
+    return Math.abs(dx)>=Math.abs(dy) ? new double[]{Math.signum(dx),0} : new double[]{0,Math.signum(dy)};
+  }
+  public static int nearSegment(Scene scene, Scene.Connection connection, double x, double y, double tolerance) {
+    double[][] points=route(scene,connection); int best=-1; double nearest=tolerance;
+    for(int i=1;i<points.length;i++) {
+      if (Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1])<1e-9) continue;
+      double d=distance(x,y,points[i-1],points[i]);
+      if(d<nearest) { nearest=d; best=i-1; }
+    }
+    return best;
+  }
+  public static Scene moveSegment(Scene scene, String id, int segment, double x, double y) {
+    Scene.Connection connection=null;
+    for (Scene.Connection c : scene.connections) if(c.id.equals(id)) { connection=c; break; }
+    if(connection==null) return scene;
+    double[][] route=route(scene,connection);
+    if(segment<0 || segment>=route.length-1) return scene;
+    double[] a=route[segment], b=route[segment+1];
+    boolean horizontal=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);
+    double[] movedA={horizontal?a[0]:snap(x),horizontal?snap(y):a[1]};
+    double[] movedB={horizontal?b[0]:snap(x),horizontal?snap(y):b[1]};
+    List<double[]> corners=new ArrayList<>();
+    for(int i=1;i<=segment;i++) corners.add(route[i]);
+    corners.add(movedA); corners.add(movedB);
+    for(int i=segment+1;i<route.length-1;i++) corners.add(route[i]);
+    List<double[]> compact=new ArrayList<>();
+    compact.add(route[0]); compact.addAll(corners); compact.add(route[route.length-1]);
+    for(int i=1;i<compact.size()-1;) {
+      double[] prev=compact.get(i-1), current=compact.get(i), next=compact.get(i+1);
+      double ax=current[0]-prev[0], ay=current[1]-prev[1], bx=next[0]-current[0], by=next[1]-current[1];
+      if(Math.hypot(ax,ay)<1e-9 || (Math.abs(ax*by-ay*bx)<1e-12 && ax*bx+ay*by>=0)) compact.remove(i);
+      else i++;
+    }
+    corners=new ArrayList<>(compact.subList(1,compact.size()-1));
+    if(corners.size()>32) throw new IllegalArgumentException("Забагато поворотів проводу");
+    Map<String,Double> state=new LinkedHashMap<>(scene.state);
+    String prefix=id+"."; state.keySet().removeIf(key -> key.startsWith(prefix));
+    state.put(id+".count",(double)corners.size());
+    for(int i=0;i<corners.size();i++) { state.put(id+"."+i+"x",corners.get(i)[0]); state.put(id+"."+i+"y",corners.get(i)[1]); }
+    return new Scene(scene.objects,scene.connections,state);
   }
   public static String nearWire(Scene scene, double x, double y, double tolerance) {
     for (Scene.Connection c : scene.connections) {

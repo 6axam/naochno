@@ -46,7 +46,7 @@ public final class CircuitsUi implements LabUi {
     return renderer;
   }
   public List<LabTool> tools() {
-    return Arrays.asList(wire, lightAngle, new SegmentTool(false), new SegmentTool(true));
+    return Arrays.asList(wire, lightAngle, new WireMoveTool(), new SegmentTool(false), new SegmentTool(true));
   }
   public View inspectorSection(
       Context context, LabSession session, SceneObject selected, Runnable changed) {
@@ -224,6 +224,30 @@ public final class CircuitsUi implements LabUi {
       renderer.pendingStart = null;
       renderer.previewCorners = Collections.emptyList();
     }
+  }
+  private final class WireMoveTool implements LabTool {
+    String id; int segment=-1;
+    public String id() { return "move-wire"; }
+    public String label() { return "Перемістити провід"; }
+    public boolean acceptsAutomaticHandles() { return false; }
+    public boolean input(Input in, LabSession session) {
+      if(in.action==Input.Action.DOWN) {
+        double tolerance=renderer.pinTolerance();
+        for(Scene.Connection c:session.scene().connections) {
+          int hit=CircuitGeometry.nearSegment(session.scene(),c,in.x,in.y,tolerance);
+          if(hit>=0) { id=c.id; segment=hit; return true; }
+        }
+        return false;
+      }
+      if(id==null) return false;
+      renderer.preview=CircuitGeometry.moveSegment(session.scene(),id,segment,in.x,in.y);
+      if(in.action==Input.Action.UP) {
+        String wireId=id; int part=segment; double x=in.x,y=in.y;
+        session.apply(s -> CircuitGeometry.moveSegment(s,wireId,part,x,y)); cancel();
+      }
+      return true;
+    }
+    public void cancel() { id=null; segment=-1; renderer.preview=null; }
   }
   private static final class SegmentTool implements LabTool {
     final boolean erase;

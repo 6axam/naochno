@@ -125,7 +125,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     catalogParams.leftMargin = dp(6);
     header.addView(catalog, catalogParams);
     toolMenuButton = button("Інструменти", () -> {
-      if (field.tool != LabTool.SELECT && field.tool != LabTool.PAN) {
+      if (field.tool != LabTool.SELECT && field.tool != LabTool.PAN && field.tool != LabTool.RESIZE) {
         field.cancelAllTools(); field.tool = LabTool.SELECT; refreshToolButtons();
       } else showToolMenu();
     });
@@ -155,6 +155,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     canvas.addView(field, new LayoutParams(-1, -1));
     LinearLayout tools = row();
     tools.setBackground(shape(BG, 12));
+    TextView resize = button("Зміна", () -> {});
     TextView select = button("Вибір", () -> field.tool = LabTool.SELECT),
              pan = button("Переміщення", () -> field.tool = LabTool.PAN);
     select.setOnClickListener(v -> {
@@ -162,14 +163,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       field.tool = LabTool.SELECT;
       refreshToolButtons();
     });
+    resize.setOnClickListener(v -> { field.cancelAllTools(); field.tool = LabTool.RESIZE; hideResizePanels(); refreshToolButtons(); field.invalidate(); });
     pan.setOnClickListener(v -> {
       field.cancelAllTools();
       field.tool = LabTool.PAN;
       refreshToolButtons();
     });
     toolButtons.put(LabTool.SELECT, select);
+    toolButtons.put(LabTool.RESIZE, resize);
     toolButtons.put(LabTool.PAN, pan);
     addSpaced(tools, select);
+    addSpaced(tools, resize);
     addSpaced(tools, pan);
     undo = button("↶", () -> {
       field.cancelAllTools();
@@ -413,6 +417,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (row.getChildCount() > 0) p.leftMargin = dp(6);
     row.addView(button, p);
   }
+  private void hideResizePanels() { drawer.setVisibility(GONE); inspector.setVisibility(GONE); }
   private void refreshToolButtons() {
     for (Map.Entry<LabTool, TextView> entry : toolButtons.entrySet()) {
       boolean active = entry.getKey() == field.tool;
@@ -420,7 +425,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       entry.getValue().setTextColor(active ? 0xff173c6b : INK);
     }
     if (toolMenuButton != null) {
-      boolean active = field.tool != LabTool.SELECT && field.tool != LabTool.PAN;
+      boolean active = field.tool != LabTool.SELECT && field.tool != LabTool.PAN && field.tool != LabTool.RESIZE;
       toolMenuButton.setText(active ? field.tool.label() : "Інструменти");
       toolMenuButton.setBackground(shape(active ? 0xff82aee5 : BLUE, 12));
     }
@@ -903,6 +908,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (clock.running())
       pause();
   }
+  public PropertySpec resizeProperty(SceneObject object, String property) { return spec(object.typeId).property(property); }
+  public String labId() { return lab.id(); }
   public boolean movable(SceneObject object) {
     return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.MOVE);
   }

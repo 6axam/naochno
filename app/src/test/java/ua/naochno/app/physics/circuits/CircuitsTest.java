@@ -6,6 +6,28 @@ import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class CircuitsTest {
   final CircuitsLab lab = new CircuitsLab();
+  @Test public void movingWireSegmentPreservesElectricalConnections() {
+    Scene scene = lab.presets().get(0).scene;
+    Scene.Connection link=scene.connections.get(0);
+    double[][] points=CircuitGeometry.route(scene,link);
+    int segment=0;
+    while(segment<points.length-1 && Math.hypot(points[segment+1][0]-points[segment][0],points[segment+1][1]-points[segment][1])<1e-9) segment++;
+    assertTrue(segment<points.length-1);
+    double x=(points[segment][0]+points[segment+1][0])/2+.03, y=(points[segment][1]+points[segment+1][1])/2+.03;
+    Scene moved=CircuitGeometry.moveSegment(scene,link.id,segment,x,y);
+    assertEquals(scene.connections.size(),moved.connections.size());
+    assertEquals(.09,Math.abs(new CircuitSolver().solve(moved).readings.get("R1").current),1e-9);
+    assertTrue(moved.state.get(link.id+".count")>0);
+    double[][] changed=CircuitGeometry.route(moved,link);
+    assertArrayEquals(points[0],changed[0],1e-9);
+    assertArrayEquals(points[points.length-1],changed[changed.length-1],1e-9);
+    for(int i=1;i<changed.length;i++) assertTrue(Math.abs(changed[i][0]-changed[i-1][0])<1e-9 || Math.abs(changed[i][1]-changed[i-1][1])<1e-9);
+    Scene again=CircuitGeometry.moveSegment(moved,link.id,1,x+.02,y+.02);
+    assertEquals(.09,Math.abs(new CircuitSolver().solve(again).readings.get("R1").current),1e-9);
+    LabSession session=lab.createSession(); session.open(scene);
+    session.apply(s -> CircuitGeometry.moveSegment(s,link.id,0,x,y));
+    assertTrue(session.canUndo()); session.undo(); assertSame(scene,session.scene());
+  }
   @Test public void wirePolarityFollowsSourceAndClosedSwitch() {
     Scene scene = Scene.empty().add(CircuitsLab.object("battery", "source", 0, 0))
         .add(CircuitsLab.object("switch", "switch", .1, 0))
