@@ -151,7 +151,7 @@ final class ChemistryDatabase {
     }
 
     static final class Reaction {
-        final String id, equation, type, noteUk;
+        final String id, equation, type, noteUk, energy, energySource, conditions;
         final List<Term> reactants, products;
         private final Map<String, Integer> reactantQuantities;
 
@@ -160,6 +160,11 @@ final class ChemistryDatabase {
             equation = readText(entry, "equation");
             type = readText(entry, "type");
             noteUk = readText(entry, "note_uk");
+            energy = entry.optString("energy", "");
+            energySource = entry.optString("energy_source", "");
+            conditions = entry.optString("conditions_uk", "");
+            if (!energy.isEmpty() && (!energy.matches("release|absorb|light") || !energySource.startsWith("https://")))
+                throw new JSONException("Energy requires a supported type and source");
             reactants = readTerms(entry.getJSONArray("reactants"), substances);
             products = readTerms(entry.getJSONArray("products"), substances);
             reactantQuantities = termQuantities(reactants);

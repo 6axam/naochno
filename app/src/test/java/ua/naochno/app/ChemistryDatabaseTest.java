@@ -48,6 +48,15 @@ public class ChemistryDatabaseTest {
     }
 
     @Test
+    public void energyMetadataIsExplicitAndSourced() {
+        ChemistryDatabase.Reaction glucose = database.reaction("R095");
+        assertEquals("release", glucose.energy);
+        assertTrue(glucose.energySource.startsWith("https://"));
+        assertTrue(glucose.conditions.contains("ферментативних"));
+        assertEquals("", database.reaction("R001").energy);
+    }
+
+    @Test
     public void findsEveryIsomerAndUsesExactSubstanceIdsForReactions() {
         ChemistryDatabase.Substance glucose = database.substance("C6H12O6");
         ChemistryDatabase.Substance fructose = database.substance("C6H12O6_239");

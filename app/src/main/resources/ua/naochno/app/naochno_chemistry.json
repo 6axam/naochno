@@ -10752,6 +10752,9 @@
     },
     {
       "id": "R095",
+      "energy": "release",
+      "energy_source": "https://secure-media.collegeboard.org/digitalServices/pdf/ap/bio-manual/Bio_Lab6-CellularRespiration.pdf",
+      "conditions_uk": "Клітинне дихання: багато ферментативних стадій; простого змішування недостатньо.",
       "equation": "C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O",
       "reactants": [
         {
