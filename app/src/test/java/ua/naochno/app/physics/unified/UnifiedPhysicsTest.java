@@ -17,6 +17,22 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void savedExperimentRestoresObjectsWiresAndDirections() throws Exception {
+    Scene scene = Scene.empty()
+        .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", .12, .32)))
+        .add(ScenePartition.qualify("circuits", CircuitsLab.object("laser", "laser", .24, .18)
+            .transform(.24, .18, Math.PI / 4)))
+        .add(ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", .5, .5)));
+    scene = link(scene, "w1", "battery", "a", "laser", "a");
+    scene = link(scene, "w2", "battery", "b", "laser", "b");
+    Scene restored = SceneJson.decode("unified", SceneJson.encode("unified", scene));
+    LabSession session = new UnifiedLab().createSession(); session.open(restored);
+    assertEquals(.24, session.scene().object("laser").x, 1e-12);
+    assertEquals(.18, session.scene().object("laser").y, 1e-12);
+    assertEquals(Math.PI / 4, session.scene().object("laser").angle, 1e-12);
+    assertEquals(2, session.scene().connections.size());
+    assertTrue((Boolean) ElectricLight.opticalScene(session.scene()).object("laser").properties.get("enabled"));
+  }
   @Test public void rotatingPoweredLightKeepsContactsAndTurnsRays() {
     for (String type : new String[]{"laser", "flashlight"}) {
       SceneObject lamp = CircuitsLab.object("light", type, .2, .1);

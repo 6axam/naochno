@@ -131,6 +131,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     });
     addSpaced(header, toolMenuButton);
     header.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1));
+    addButton(header, "Свої досліди", this::myExperiments);
     addButton(header, "Досліди", this::presets);
     play = button("Пуск", () -> {
       clock.running(!clock.running());
@@ -1001,6 +1002,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
           }
         }));
     dialog.show();
+  }
+  private void myExperiments() {
+    pause();
+    new AlertDialog.Builder(getContext()).setTitle("Свої досліди")
+        .setItems(new String[] {"Зберегти поточний дослід", "Відкрити або видалити збережений"},
+            (dialog, item) -> { if (item == 0) save(); else load(); })
+        .setNegativeButton("Закрити", null).show();
   }
   private void presets() {
     pause();

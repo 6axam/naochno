@@ -13,7 +13,8 @@ public interface LabTool {
   /** Circuit contacts may start a wire only when the wire tool is selected. */
   static boolean allowsHandle(String selectedTool, String handleTool) {
     boolean wire = handleTool.equals("circuit-wire") || handleTool.endsWith(":circuit-wire");
-    return !wire || handleTool.equals(selectedTool);
+    boolean selectedWire = selectedTool.equals("circuit-wire") || selectedTool.endsWith(":circuit-wire");
+    return (!wire || handleTool.equals(selectedTool)) && (!selectedWire || wire);
   }
 
   final class Input {

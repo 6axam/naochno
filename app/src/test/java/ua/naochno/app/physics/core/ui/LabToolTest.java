@@ -11,5 +11,7 @@ public class LabToolTest {
     assertTrue(LabTool.allowsHandle("circuit-wire", "circuit-wire"));
     assertTrue(LabTool.allowsHandle("circuits:circuit-wire", "circuits:circuit-wire"));
     assertTrue(LabTool.allowsHandle("select", "unified:attach"));
+    assertTrue(LabTool.allowsHandle("select", "circuits:light-angle"));
+    assertFalse(LabTool.allowsHandle("circuits:circuit-wire", "circuits:light-angle"));
   }
 }

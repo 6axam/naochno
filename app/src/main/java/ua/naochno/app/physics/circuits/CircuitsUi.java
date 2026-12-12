@@ -21,6 +21,9 @@ public final class CircuitsUi implements LabUi {
   }
   private final CircuitRenderer renderer = new CircuitRenderer();
   private final WireTool wire = new WireTool();
+  private final LightAngleTool lightAngle = new LightAngleTool();
+  private boolean lightAngleSnap = true;
+  public void setLightAngleSnapEnabled(boolean enabled) { lightAngleSnap = enabled; }
   /** Shared-scene proxies have their own visual body and no exposed circuit terminals. */
   public void setOverlayBodies(Set<String> ids) { renderer.overlayBodies = new HashSet<>(ids); }
   public void setExternalBodies(Set<String> ids) {
@@ -43,7 +46,7 @@ public final class CircuitsUi implements LabUi {
     return renderer;
   }
   public List<LabTool> tools() {
-    return Arrays.asList(wire, new SegmentTool(false), new SegmentTool(true));
+    return Arrays.asList(wire, lightAngle, new SegmentTool(false), new SegmentTool(true));
   }
   public View inspectorSection(
       Context context, LabSession session, SceneObject selected, Runnable changed) {
@@ -142,6 +145,28 @@ public final class CircuitsUi implements LabUi {
     panel.addView(bend);
     return panel;
   }
+  private final class LightAngleTool implements LabTool {
+    private SceneObject selected;
+    public String id() { return "light-angle"; }
+    public String label() { return "Напрям світла"; }
+    public boolean input(Input input, LabSession session) {
+      if (input.action == Input.Action.DOWN) {
+        if (input.handleId == null || !input.handleId.startsWith("light-angle:")) return false;
+        selected = session.scene().object(input.handleId.substring("light-angle:".length()));
+        if (selected.locked) { selected = null; return false; }
+        return true;
+      }
+      if (selected == null) return false;
+      double angle = RotationSnap.apply(Math.atan2(input.y - selected.y, input.x - selected.x), lightAngleSnap);
+      renderer.preview = session.scene().replace(selected.transform(selected.x, selected.y, angle));
+      if (input.action == Input.Action.UP) {
+        session.apply(Commands.move(selected.id, selected.x, selected.y, angle));
+        cancel();
+      }
+      return true;
+    }
+    public void cancel() { selected = null; renderer.preview = null; }
+  }
   private final class WireTool implements LabTool {
     private String pending;
     private final List<double[]> corners = new ArrayList<>();
@@ -232,7 +257,8 @@ public final class CircuitsUi implements LabUi {
   private static final class CircuitRenderer implements LabRenderer {
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Path path = new Path();
-    Scene cached;
+    Scene cached, preview;
+    String lastSelected;
     final Map<String, double[][]> routes = new LinkedHashMap<>();
     final Map<String, String> labels = new LinkedHashMap<>();
     Map<String, WirePolarity.Pole> polarities = Collections.emptyMap();
@@ -280,8 +306,10 @@ public final class CircuitsUi implements LabUi {
                 : new double[][] {CircuitGeometry.pin(o, "a"), CircuitGeometry.pin(o, "b")});
       }
     }
-    public void draw(Canvas c, Scene scene, Projection p, String selected, boolean values) {
+    public void draw(Canvas c, Scene supplied, Projection p, String selected, boolean values) {
       projection = p;
+      lastSelected = selected;
+      Scene scene = preview == null ? supplied : preview;
       refresh(scene);
       paint.setStrokeWidth(p.dp(2));
       paint.setStyle(Paint.Style.STROKE);
@@ -422,6 +450,10 @@ public final class CircuitsUi implements LabUi {
           c.drawText(labels.get(o.id), x, y - Math.max(p.dp(24), body + p.dp(16)), paint);
           paint.setTextAlign(Paint.Align.LEFT);
         }
+        if (o.id.equals(selected) && !o.locked && (o.typeId.equals("laser") || o.typeId.equals("flashlight"))) {
+          paint.setColor(0xff5a7eb5); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(p.dp(2));
+          c.drawCircle(x + (float)Math.cos(o.angle)*p.dp(42), y + (float)Math.sin(o.angle)*p.dp(42), p.dp(8), paint);
+        }
         if (o.typeId.equals("lamp") || o.typeId.equals("laser") || o.typeId.equals("flashlight")) lampTerminals(c, p, pins.get(o.id));
         else for (int pinIndex = 0; pinIndex < pins.get(o.id).length; pinIndex++) {
           double[] v = pins.get(o.id)[pinIndex];
@@ -457,6 +489,10 @@ public final class CircuitsUi implements LabUi {
     }
     public Handle hitHandle(Scene scene, Projection p, float x, float y) {
       projection = p;
+      for (SceneObject o : scene.objects)
+        if (!o.locked && o.id.equals(lastSelected) && (o.typeId.equals("laser") || o.typeId.equals("flashlight"))
+            && Math.hypot(x-p.x(o.x)-Math.cos(o.angle)*p.dp(42), y-p.y(o.y)-Math.sin(o.angle)*p.dp(42)) < p.dp(15))
+          return new Handle("light-angle", "light-angle:" + o.id);
       String pin =
           availablePin(scene, p.worldX(x), p.worldY(y), p.dp(22) / p.pixelsPerMetre());
       return pin == null ? null : new Handle("circuit-wire", "pin:" + pin);

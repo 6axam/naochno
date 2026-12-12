@@ -130,6 +130,10 @@ public final class UnifiedUi implements LabUi {
           && input.action == Input.Action.DOWN && input.handleId != null && input.handleId.startsWith("angle:"))
         ((OpticsUi) modules.get("optics")).setAngleSnapEnabled(
             !session.scene().state.containsKey("ui.rotation.off." + input.handleId.substring(6)));
+      if (lab.equals("circuits") && delegate.id().equals("light-angle")
+          && input.action == Input.Action.DOWN && input.handleId != null && input.handleId.startsWith("light-angle:"))
+        ((CircuitsUi) modules.get("circuits")).setLightAngleSnapEnabled(
+            !session.scene().state.containsKey("ui.rotation.off." + input.handleId.substring("light-angle:".length())));
       return delegate.input(input, local(session, lab));
     }
     public void cancel() { delegate.cancel(); }
