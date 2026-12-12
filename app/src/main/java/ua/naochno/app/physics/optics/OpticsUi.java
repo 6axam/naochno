@@ -6,6 +6,8 @@ import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.core.ui.*;
 
 public final class OpticsUi implements LabUi {
+  private boolean angleSnapEnabled = true;
+  public void setAngleSnapEnabled(boolean enabled) { angleSnapEnabled = enabled; }
   private final Renderer renderer = new Renderer();
   private final AngleTool rotate = new AngleTool();
   public LabRenderer renderer() {
@@ -50,7 +52,7 @@ public final class OpticsUi implements LabUi {
       }
       if (selected == null)
         return false;
-      double angle = Math.atan2(input.y - selected.y, input.x - selected.x);
+      double angle = RotationSnap.apply(Math.atan2(input.y - selected.y, input.x - selected.x), angleSnapEnabled);
       renderer.preview = session.scene().replace(selected.transform(selected.x, selected.y, angle));
       if (input.action == Input.Action.UP) {
         session.apply(Commands.move(selected.id, selected.x, selected.y, angle));
@@ -96,14 +98,31 @@ public final class OpticsUi implements LabUi {
       lastSelected = selected;
       Scene scene = preview == null ? supplied : preview;
       refresh(scene);
+      Map<String, Integer> sourceColors = new LinkedHashMap<>();
+      int[] palette = {0xff3878bf, 0xffc56557, 0xff568f66, 0xffa276ba, 0xffc1953f, 0xff398b91};
+      for (SceneObject object : scene.objects)
+        if (OpticsLab.isSource(object.typeId)) {
+          int index = sourceColors.size();
+          int color = index < palette.length ? palette[index] : Color.HSVToColor(new float[] {(index * 137.508f) % 360, .55f, .72f});
+          sourceColors.put(object.id, color);
+        }
       if (rays) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(p.dp(1.4f));
         paint.setPathEffect(null);
         for (int i = 0; i < result.segments.size(); i++) {
           OpticsSolver.Segment s = result.segments.get(i);
-          paint.setColor(color(s.wavelength, (int) (50 + 100 * s.intensity)));
-          c.drawLine(p.x(s.x1), p.y(s.y1), p.x(s.x2), p.y(s.y2), paint);
+          Integer base = sourceColors.get(s.sourceId);
+          int alpha = (int)(100 + 130 * s.intensity);
+          paint.setColor(base == null ? color(s.wavelength, alpha) : Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base)));
+          float x1=p.x(s.x1), y1=p.y(s.y1), x2=p.x(s.x2), y2=p.y(s.y2);
+          c.drawLine(x1, y1, x2, y2, paint);
+          float dx=x2-x1, dy=y2-y1, length=(float)Math.hypot(dx,dy);
+          if (length > p.dp(24)) {
+            float ux=dx/length, uy=dy/length, ax=x1+dx*.55f, ay=y1+dy*.55f, size=p.dp(5);
+            c.drawLine(ax, ay, ax-size*ux+size*.55f*uy, ay-size*uy-size*.55f*ux, paint);
+            c.drawLine(ax, ay, ax-size*ux-size*.55f*uy, ay-size*uy+size*.55f*ux, paint);
+          }
         }
       }
       if (virtual) {
@@ -128,7 +147,7 @@ public final class OpticsUi implements LabUi {
         String type = o.typeId;
         float x = p.x(o.x), y = p.y(o.y);
         paint.setStrokeWidth(p.dp(o.id.equals(selected) ? 3 : 2));
-        paint.setColor(o.id.equals(selected) ? 0xff5a7eb5 : 0xff272b39);
+        paint.setColor(sourceColors.containsKey(o.id) ? sourceColors.get(o.id) : o.id.equals(selected) ? 0xff5a7eb5 : 0xff272b39);
         paint.setStyle(Paint.Style.STROKE);
         if (polygons.containsKey(o.id)) {
           double[][] vertices = polygons.get(o.id);
@@ -147,6 +166,13 @@ public final class OpticsUi implements LabUi {
           c.save();
           c.translate(x, y);
           c.rotate((float) Math.toDegrees(o.angle));
+          if (type.equals("flashlight") || type.equals("laser")) {
+            float scale = .3f * p.pixelsPerMetre() / p.dp(40);
+            c.scale(scale, scale);
+          } else if (type.equals("bulb")) {
+            float scale = .3f * p.pixelsPerMetre() / p.dp(36);
+            c.scale(scale, scale);
+          }
           if (OpticsLab.isLens(type)) {
             float h = (float) o.number("aperture") * p.pixelsPerMetre() * .5f;
             path.reset();
@@ -166,10 +192,10 @@ public final class OpticsUi implements LabUi {
               paint.setTextSize(p.dp(12));
               paint.setColor(0xff777d8f);
               for (int sign = -1; sign <= 1; sign += 2) {
-                c.drawLine(sign * f, -p.dp(5), sign * f, p.dp(5), paint);
-                c.drawText("F", sign * f, p.dp(18), paint);
-                c.drawLine(sign * 2 * f, -p.dp(5), sign * 2 * f, p.dp(5), paint);
-                c.drawText("2F", sign * 2 * f, p.dp(18), paint);
+                c.drawLine(sign * f, -p.dp(12), sign * f, p.dp(12), paint);
+                c.drawText("F", sign * f, p.dp(25), paint);
+                c.drawLine(sign * 2 * f, -p.dp(12), sign * 2 * f, p.dp(12), paint);
+                c.drawText("2F", sign * 2 * f, p.dp(25), paint);
               }
             }
           } else if (type.equals("bulb")) {
@@ -325,8 +351,8 @@ public final class OpticsUi implements LabUi {
               && localY <= tolerance)
             return o.id;
         } else if (o.typeId.equals("laser") || o.typeId.equals("flashlight")) {
-          if (localX >= -p.dp(45) / p.pixelsPerMetre() && localX <= tolerance
-              && Math.abs(localY) < tolerance)
+          if (localX >= -.34 - tolerance && localX <= tolerance
+              && Math.abs(localY) < Math.max(.1, tolerance))
             return o.id;
         } else if (Math.abs(localX) < Math.max(halfWidth, tolerance)
             && Math.abs(localY) < Math.max(h, tolerance))

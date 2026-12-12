@@ -12,6 +12,7 @@ import java.util.*;
 import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.unified.UnifiedLab;
 import ua.naochno.app.physics.unified.ScenePartition;
+import ua.naochno.app.physics.optics.OpticsUi;
 
 /** Shared native host. No module calculation or module object drawing belongs here. */
 public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.Listener {
@@ -47,6 +48,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final TextView play, undo, redo;
   private final FixedStepClock clock = new FixedStepClock();
   private String category = "Усі";
+  private boolean inspectorDescription;
+  private String inspectorObject;
   private final Set<String> expandedCatalogSections = new HashSet<>();
   private final Runnable exit;
   private long previousFrame;
@@ -645,6 +648,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
   }
   public void selected(String id) {
+    if (!java.util.Objects.equals(inspectorObject, id)) { inspectorDescription = false; inspectorObject = id; }
     field.selectedId = id;
     if (id != null && !id.startsWith("@connection:")) {
       plotObject = id;
@@ -720,11 +724,31 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
     SceneObject o = session.scene().object(field.selectedId);
     ObjectSpec spec = spec(o.typeId);
+    if (ui instanceof OpticsUi) ((OpticsUi) ui).setAngleSnapEnabled(field.snapsRotation(o.id));
     LinearLayout heading = row();
     heading.addView(text("Властивості", 19, true), new LinearLayout.LayoutParams(0, -2, 1));
     addButton(heading, "×", () -> inspector.setVisibility(GONE));
     inspectorBody.addView(heading);
     inspectorBody.addView(text(spec.labelUk, 16, true));
+    LinearLayout sections = row();
+    TextView propertiesTab = button("Властивості", () -> { inspectorDescription = false; showInspector(); });
+    TextView descriptionTab = button("Опис", () -> { inspectorDescription = true; showInspector(); });
+    propertiesTab.setBackground(shape(!inspectorDescription ? 0xffa7c6ed : BLUE, 12));
+    descriptionTab.setBackground(shape(inspectorDescription ? 0xffa7c6ed : BLUE, 12));
+    sections.addView(propertiesTab, new LinearLayout.LayoutParams(0, dp(48), 1));
+    LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(0, dp(48), 1);
+    descriptionParams.leftMargin = dp(6); sections.addView(descriptionTab, descriptionParams);
+    LinearLayout.LayoutParams sectionParams = new LinearLayout.LayoutParams(-1, dp(48));
+    sectionParams.topMargin = dp(8); sectionParams.bottomMargin = dp(8);
+    inspectorBody.addView(sections, sectionParams);
+    if (inspectorDescription) {
+      TextView description = text(spec.description, 16, false);
+      description.setPadding(dp(12), dp(12), dp(12), dp(12));
+      description.setBackground(shape(BLUE, 12));
+      inspectorBody.addView(description);
+      inspector.setVisibility(VISIBLE);
+      return;
+    }
     LinearLayout tabs = row();
     LinearLayout.LayoutParams tabsParams = new LinearLayout.LayoutParams(-1, dp(48));
     tabsParams.topMargin = dp(10);
@@ -739,7 +763,17 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }));
     snapToggle.setContentDescription("Прив’язка об’єкта до сітки: " + (snapEnabled ? "увімкнена" : "вимкнена"));
     tabs.addView(snapToggle, new LinearLayout.LayoutParams(0, dp(48), 1));
-    for (int i = 0; i < 3; i++) {
+    boolean angleEnabled = field.snapsRotation(o.id);
+    TextView angleToggle = button(angleEnabled ? "Кут ✓" : "Кут ○", () -> edit(scene -> {
+      Map<String, Double> state = new LinkedHashMap<>(scene.state);
+      String key = "ui.rotation.off." + o.id;
+      if (state.containsKey(key)) state.remove(key); else state.put(key, 1d);
+      return new Scene(scene.objects, scene.connections, state);
+    }));
+    angleToggle.setContentDescription("Прив’язка повороту до 22,5 градуса: " + (angleEnabled ? "увімкнена" : "вимкнена"));
+    LinearLayout.LayoutParams angleParams = new LinearLayout.LayoutParams(0, dp(48), 1);
+    angleParams.leftMargin = dp(5); tabs.addView(angleToggle, angleParams);
+    for (int i = 0; i < 2; i++) {
       TextView placeholder = button("—", () -> {});
       placeholder.setEnabled(false); placeholder.setAlpha(.45f);
       placeholder.setContentDescription("Місце для майбутньої функції");
@@ -802,7 +836,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       inspectorBody.addView(text(diagnostic, 14, false));
     if (spec.capabilities.contains(ObjectSpec.Capability.ROTATE)) {
       TextView rotate =
-          button("Повернути на " + format(Math.toDegrees(ui.rotationStepRadians())) + "°",
+          button("Повернути на 22,5°",
               () -> rotateObject(o.id));
       rotate.setEnabled(!o.locked);
       inspectorBody.addView(rotate);
@@ -877,7 +911,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     editing();
     try {
       SceneObject current = session.scene().object(id);
-      edit(Commands.move(id, current.x, current.y, current.angle + ui.rotationStepRadians()));
+      edit(Commands.move(id, current.x, current.y,
+          RotationSnap.apply(current.angle + Math.PI / 8, field.snapsRotation(id))));
     } catch (IllegalArgumentException error) {
       error(error.getMessage());
     }

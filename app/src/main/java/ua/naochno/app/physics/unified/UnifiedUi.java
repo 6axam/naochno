@@ -19,6 +19,7 @@ import ua.naochno.app.physics.core.ui.*;
 import ua.naochno.app.physics.circuits.CircuitsUi;
 import ua.naochno.app.physics.mechanics.MechanicsUi;
 import ua.naochno.app.physics.mechanics.SpringGlyph;
+import ua.naochno.app.physics.optics.OpticsUi;
 
 /** Combines the existing native tools and renderers in a single workspace. */
 public final class UnifiedUi implements LabUi {
@@ -124,7 +125,13 @@ public final class UnifiedUi implements LabUi {
     ModuleTool(String lab, LabTool delegate) { this.lab = lab; this.delegate = delegate; }
     public String id() { return lab + ":" + delegate.id(); }
     public String label() { return delegate.label(); }
-    public boolean input(Input input, LabSession session) { return delegate.input(input, local(session, lab)); }
+    public boolean input(Input input, LabSession session) {
+      if (lab.equals("optics") && delegate.id().equals("optics-angle")
+          && input.action == Input.Action.DOWN && input.handleId != null && input.handleId.startsWith("angle:"))
+        ((OpticsUi) modules.get("optics")).setAngleSnapEnabled(
+            !session.scene().state.containsKey("ui.rotation.off." + input.handleId.substring(6)));
+      return delegate.input(input, local(session, lab));
+    }
     public void cancel() { delegate.cancel(); }
   }
 

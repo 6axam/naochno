@@ -4,6 +4,21 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 import ua.naochno.app.physics.core.*;
 public class OpticsTest {
+  @Test public void flashlightHasThreeRaysStartingAtItsPosition() {
+    SceneObject light = OpticsLab.object("light", "flashlight", .125, .35);
+    OpticsSolver.Result result = new OpticsSolver().trace(Scene.empty().add(light));
+    assertEquals(3, result.rays);
+    for (OpticsSolver.Segment ray : result.segments) {
+      assertEquals(light.x, ray.x1, 1e-9);
+      assertEquals(light.y, ray.y1, 1e-9);
+    }
+    assertEquals(.3, OpticsLab.object("lens", "converging", 0, 0).number("aperture"), 1e-9);
+  }
+  @Test public void rotationSnapCanBeEnabledAndDisabled() {
+    assertEquals(Math.PI / 8, RotationSnap.apply(Math.toRadians(24), true), 1e-12);
+    assertEquals(Math.toRadians(24), RotationSnap.apply(Math.toRadians(24), false), 1e-12);
+    assertEquals(-Math.PI / 4, RotationSnap.apply(Math.toRadians(-43), true), 1e-12);
+  }
   @Test
   public void reflectionRefractionAndCriticalAngle() {
     double a = Math.PI / 6;
@@ -24,8 +39,8 @@ public class OpticsTest {
     assertEquals(-.03, image[1], 1e-12);
     assertNull(OpticsSolver.thinLensImage(.1, .1, .03));
     Scene scene = Scene.empty()
-                      .add(OpticsLab.object("a", "arrow", .5, .8))
-                      .add(OpticsLab.object("l", "converging", 1.5, .8).property("focal", .5));
+                      .add(OpticsLab.object("a", "arrow", .5, .8).property("height", .12))
+                      .add(OpticsLab.object("l", "converging", 1.5, .8).property("focal", .5).property("aperture", .8));
     OpticsSolver.Result r = new OpticsSolver().trace(scene);
     assertEquals(1, r.images.size());
     assertEquals(2.5, r.images.get(0).x, 1e-6);

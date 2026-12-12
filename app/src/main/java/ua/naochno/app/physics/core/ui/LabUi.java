@@ -30,7 +30,7 @@ public interface LabUi {
     return 0;
   }
   default double rotationStepRadians() {
-    return Math.PI / 12;
+    return Math.PI / 8;
   }
 
   default List<LabTool> tools() {

@@ -52,7 +52,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     this.listener = listener;
     density = getResources().getDisplayMetrics().density;
     setContentDescription(
-        "Поле фізичного досліду. Два пальці на об’єкті — поворот з кроком 45 градусів; "
+        "Поле фізичного досліду. Два пальці на об’єкті — поворот з кроком 22,5 градуса; "
         + "на порожньому полі — масштаб. Один палець — вибір і перетягування.");
     setFocusable(true);
     zoom =
@@ -120,6 +120,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   void setLabelStep(double step) { labelStep = step; invalidate(); }
   boolean snapsObject(String id) { return !session.scene().state.containsKey("ui.snap.off." + id); }
+  boolean snapsRotation(String id) { return !session.scene().state.containsKey("ui.rotation.off." + id); }
   double snap(double value) {
     return snap > 0 ? Math.rint(value / snap) * snap : value;
   }
@@ -229,8 +230,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
         totalTouchAngle += Math.atan2(Math.sin(change), Math.cos(change));
         previousTouchAngle = angle;
         if (Math.abs(totalTouchAngle) >= Math.toRadians(5)) {
-          double step = Math.PI / 4;
-          double snapped = Math.round((rotating.angle + totalTouchAngle) / step) * step;
+          double snapped = RotationSnap.apply(rotating.angle + totalTouchAngle, snapsRotation(rotating.id));
           preview = session.scene().replace(rotating.transform(rotating.x, rotating.y, snapped));
           rotationChanged = true;
         }
@@ -265,7 +265,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setStrokeWidth(dp(1));
     paint.setColor(0xffe8eaec);
     float step = (float)(dp(220) * viewport.getScale() * (snap > 0 ? snap / metresPerUnit : .1));
-    while (step < dp(8)) step *= 2;
+    while (step < dp(2)) step *= 2;
     if (grid) {
       for (float x = viewport.getPanX() % step; x < getWidth(); x += step)
         c.drawLine(x, 0, x, getHeight(), paint);
@@ -289,7 +289,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     if (originX >= 0 && originX <= getWidth() && originY >= 0 && originY <= getHeight())
       c.drawText("0 · см",originX+dp(5),originY+dp(16),paint);
     double displayed = labelStep;
-    while (displayed * pixelsPerMetre() < dp(52)) displayed *= 2;
+    while (getWidth() / (displayed * pixelsPerMetre()) > 1200) displayed *= 2;
     double left = worldX(0), right = worldX(getWidth());
     if (originY >= 0 && originY <= getHeight()) for (double value = Math.ceil(left / displayed) * displayed; value <= right; value += displayed) {
       if (Math.abs(value) < displayed * .001) continue;
@@ -306,6 +306,16 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
+    if (selectedId != null && !selectedId.startsWith("@connection:")) {
+      try {
+        SceneObject selected = (preview == null ? session.scene() : preview).object(selectedId);
+        if (selected.typeId.equals("optics:flashlight") || selected.typeId.equals("optics:laser")
+            || selected.typeId.equals("flashlight") || selected.typeId.equals("laser")) {
+          paint.setColor(0xff385f99); paint.setStyle(Paint.Style.FILL);
+          c.drawCircle(x(selected.x), y(selected.y), dp(3), paint);
+        }
+      } catch (IllegalArgumentException ignored) {}
+    }
     paint.setColor(0xff272b39);
     paint.setStrokeWidth(dp(2));
     c.drawLine(dp(16), getHeight() - dp(40), dp(16) + dp(44) * viewport.getScale(),

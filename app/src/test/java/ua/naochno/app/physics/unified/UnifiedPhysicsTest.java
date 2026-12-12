@@ -24,11 +24,13 @@ public class UnifiedPhysicsTest {
     session.apply(s -> {
       java.util.Map<String, Double> state = new java.util.LinkedHashMap<>(s.state);
       state.put("ui.snap.off.lens", 1d);
+      state.put("ui.rotation.off.lens", 1d);
       return new Scene(s.objects, s.connections, state);
     });
     session.apply(Commands.move("lens", 1.123, 1.456, 0));
     Scene restored = SceneJson.decode("unified", SceneJson.encode("unified", session.scene()));
     assertEquals(1d, restored.state.get("ui.snap.off.lens"), 0);
+    assertEquals(1d, restored.state.get("ui.rotation.off.lens"), 0);
     assertEquals(1.123, restored.object("lens").x, 1e-9);
     assertTrue(session.undo());
     assertTrue(session.scene().state.containsKey("ui.snap.off.lens"));
@@ -139,11 +141,11 @@ public class UnifiedPhysicsTest {
     SceneObject lens = ScenePartition.qualify("optics", OpticsLab.object("lens", "converging", 1, 1));
     double[] end = MechanicalAttachments.visibleSpringEnd(spring, lens);
     assertEquals(1, end[0], 1e-9);
-    assertEquals(.6, end[1], 1e-9);
+    assertEquals(.85, end[1], 1e-9);
     SceneObject prism = ScenePartition.qualify("optics", OpticsLab.object("prism", "prism", 1, 1));
     end = MechanicalAttachments.visibleSpringEnd(spring, prism);
     assertEquals(1, end[0], 1e-9);
-    assertEquals(.6, end[1], 1e-9);
+    assertEquals(.85, end[1], 1e-9);
     SceneObject rotated = lens.transform(1, 1, Math.PI / 2);
     end = MechanicalAttachments.visibleSpringEnd(spring, rotated);
     assertEquals(1, end[0], 1e-9);
