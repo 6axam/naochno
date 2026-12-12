@@ -68,6 +68,11 @@ public final class MainActivity extends Activity {
         if(saved!=null){try{screen=Screen.valueOf(saved.getString("screen", "HOME"));subject=Curriculum.Subject.valueOf(saved.getString("subject", "CHEMISTRY"));grade=saved.getInt("grade",7);}catch(IllegalArgumentException ignored){screen=Screen.HOME;}}
         if(saved!=null){physicsLabId=saved.getString("physicsLab","spring-measurement");physicsFromTopic=saved.getBoolean("physicsFromTopic",false);physicsTopicIndex=saved.getInt("physicsTopicIndex",0);}
         updater=new AppUpdater(this);render();
+        UpdateCheckService.schedule(this);
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED && !getPreferences(MODE_PRIVATE).getBoolean("notification_permission_asked",false)){
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notification_permission_asked",true).apply();
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},101);
+        }
         if(saved!=null&&screen==Screen.PHYSICS_LAB&&physicsWorkspace!=null)physicsWorkspace.restoreState(saved.getBundle("physicsState"));
         new android.os.Handler().postDelayed(()->{if(!isFinishing())updater.check(false);},2000);
     }

@@ -18,6 +18,8 @@ Download the APK from [GitHub Releases](../../releases). The current APK is a de
 
 The app checks the latest GitHub release when opened. You can also tap **Оновлення** on the home screen. If a newer version is available, the app downloads its APK, verifies its SHA-256 digest against GitHub release metadata, and opens the Android installer. Android asks for confirmation and may require permission to install updates from Naochno.
 
+The app also checks for updates periodically in the background and sends a notification when a new version is available. On Android 13 and later, notifications require permission. The system determines the exact check time, so notifications may be delayed.
+
 An app version without this feature must first be updated manually. Published updates must keep the same Android signing key as the installed app. A separately built debug APK generally uses a different key and cannot update this release without uninstalling it first.
 
 For future releases, use a version tag such as `v0.5.1` and attach an APK named `naochno-0.5.1.apk`. The app reads the latest non-prerelease GitHub release and requires the asset's SHA-256 digest.
