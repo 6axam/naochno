@@ -38,6 +38,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private SceneObject moving;
   private double rayStartX,rayStartY,rayEndX,rayEndY;
   private boolean drawingRay,rayInteraction,cameraGesture;
+  boolean lessonTextInUi;
   private int selectedRay=-1,rayEndpoint=-1,pendingRayHit=-1;
   private double[] rayEdit;
   private float cameraFocusX,cameraFocusY;
@@ -338,6 +339,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     for(double[] ray:answerRays) drawUserRay(c,ray,0xff268644);
     if(drawingRay) drawUserRay(c,new double[]{rayStartX,rayStartY,rayEndX,rayEndY},0xffbd603b);
     for(String id:CanvasContent.notes(session.scene())) {
+      if(lessonTextInUi && id.equals("lesson"))continue;
       String prefix="canvas.note."+id+".";
       float nx=x(session.scene().state.get(prefix+"x")),ny=y(session.scene().state.get(prefix+"y"));
       android.text.TextPaint tp=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);tp.setColor(0xff263c54);tp.setTextSize(dp(14));

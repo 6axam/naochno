@@ -56,6 +56,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private long previousFrame;
   private Preset activePreset;
   private int lessonIndex=-1;
+  private ScrollView lessonTextPanel;
+  private TextView lessonText;
   private final Map<Integer,Scene> lessonScenes=new HashMap<>();
   private TextView slideLabel,slidePrevious,slideNext,slideCheck;
 
@@ -236,6 +238,19 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     LayoutParams coordinatesParams = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
     coordinatesParams.setMargins(0, dp(60), dp(6), 0);
     canvas.addView(coordinateSettings, coordinatesParams);
+    lessonTextPanel=new ScrollView(context);
+    lessonTextPanel.setBackground(shape(BLUE,12));lessonTextPanel.setElevation(dp(3));
+    lessonTextPanel.setVisibility(GONE);lessonTextPanel.setFillViewport(false);
+    lessonText=text("",14,false);lessonText.setPadding(dp(12),dp(10),dp(12),dp(10));
+    lessonText.setTextIsSelectable(true);lessonText.setLineSpacing(dp(2),1);
+    lessonTextPanel.addView(lessonText,new ScrollView.LayoutParams(-1,-2));
+    LayoutParams lessonTextParams=new LayoutParams(-1,dp(120),Gravity.TOP|Gravity.LEFT);
+    lessonTextParams.setMargins(dp(8),dp(60),dp(165),0);canvas.addView(lessonTextPanel,lessonTextParams);
+    canvas.addOnLayoutChangeListener((view,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
+      int target=Math.min(dp(160),Math.max(dp(72),(bottom-top)*30/100));
+      ViewGroup.LayoutParams params=lessonTextPanel.getLayoutParams();
+      if(params.height!=target){params.height=target;lessonTextPanel.setLayoutParams(params);}
+    });
     drawer = new ScrollView(context);
     drawer.setFillViewport(true);
     drawer.setBackground(shape(BG, 20));
@@ -436,9 +451,16 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   public void startLightLesson() { lessonIndex=0;category="Усі";populateCatalog();openLessonSlide(); }
   private void updateLessonControls() {
+    field.lessonTextInUi=lessonIndex>=0;
+    if(lessonTextPanel!=null){lessonTextPanel.setVisibility(lessonIndex<0?GONE:VISIBLE);if(lessonIndex>=0)lessonText.setText(LightLesson.TEXT[lessonIndex]);}
     if(slideLabel==null)return;
     for(TextView view:new TextView[]{slideLabel,slidePrevious,slideNext,slideCheck}) view.setVisibility(lessonIndex<0?GONE:VISIBLE);
     if(lessonIndex>=0) { slideLabel.setText((lessonIndex+1)+" / "+LightLesson.TITLES.length+" ⓘ");slideLabel.setContentDescription("Номер слайда. Натисніть для повного пояснення або інструкції");slidePrevious.setEnabled(lessonIndex>0);slideNext.setEnabled(lessonIndex<LightLesson.TITLES.length-1);slideCheck.setVisibility(LightLesson.isTask(lessonIndex)?VISIBLE:GONE); }
+  }
+  private void updateLessonText() {
+    if(lessonTextPanel==null || lessonIndex<0)return;
+    String value=session.scene().state.containsKey("canvas.note.lesson.length")?CanvasContent.text(session.scene(),"lesson"):LightLesson.TEXT[lessonIndex];
+    if(!value.contentEquals(lessonText.getText()))lessonText.setText(value);
   }
   private void changeSlide(int delta) {
     if(lessonIndex<0)return;int next=lessonIndex+delta;if(next<0 || next>=LightLesson.TITLES.length)return;
@@ -451,9 +473,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     ui.setDisplayOption("optics:rays",showRays);ui.setDisplayOption("optics:virtual",showRays);
     displayValues.put("optics:rays",showRays);displayValues.put("optics:virtual",showRays);
     hideResizePanels();resetPlots();updateLessonControls();refreshToolButtons();
+    if(lessonTextPanel!=null)lessonTextPanel.scrollTo(0,0);
     post(()->{field.lessonCamera(); if(!session.scene().state.containsKey("canvas.note.lesson.length")) {
       session.apply(scene->CanvasContent.note(scene,"lesson",LightLesson.TEXT[lessonIndex],field.worldX(dp(24)),field.worldY(dp(65))));
-    } field.invalidate();});
+    } updateLessonText();field.invalidate();});
   }
   private void checkLightTask() {
     if(!LightLesson.isTask(lessonIndex))return;
@@ -763,6 +786,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (clock.running())
       pause();
     field.changed();
+    updateLessonText();
     undo.setEnabled(session.canUndo());
     redo.setEnabled(session.canRedo());
     undo.setAlpha(session.canUndo() ? 1f : .4f);
