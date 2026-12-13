@@ -350,7 +350,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       if(lessonTextInUi && id.equals("lesson"))continue;
       String prefix="canvas.note."+id+".";
       float nx=x(session.scene().state.get(prefix+"x")),ny=y(session.scene().state.get(prefix+"y"));
-      android.text.TextPaint tp=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);tp.setColor(0xff263c54);tp.setTextSize(dp(14));
+      android.text.TextPaint tp=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);tp.setColor(0xff263c54);tp.setTextSize(dp(18));
       int width=(int)Math.min(dp(id.equals("lesson")?650:420),Math.max(dp(180),getWidth()-dp(75)));
       android.text.StaticLayout layout=new android.text.StaticLayout(CanvasContent.text(session.scene(),id),tp,width,android.text.Layout.Alignment.ALIGN_NORMAL,1.12f,0,false);
       paint.setStyle(Paint.Style.FILL);paint.setColor(0xf2e8f0fc);c.drawRoundRect(nx-dp(10),ny-dp(8),nx+width+dp(10),ny+layout.getHeight()+dp(8),dp(12),dp(12),paint);

@@ -59,7 +59,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private ScrollView lessonTextPanel;
   private TextView lessonText;
   private final Map<Integer,Scene> lessonScenes=new HashMap<>();
-  private TextView slideLabel,slidePrevious,slideNext,slideCheck;
+  private TextView slideLabel,slidePrevious,slideNext,slideCheck,rayButton;
 
   private final Runnable frame = new Runnable() {
     public void run() {
@@ -204,7 +204,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     addSpaced(tools, speedButton);
     addSpaced(tools, button("▶", () -> adjustSpeed(.25)));
     addSpaced(tools,button("Текст",this::textCard));
-    addSpaced(tools,button("Промінь",()->{field.cancelAllTools();field.tool=LabTool.RAY;refreshToolButtons();}));
+    rayButton=button("Промінь",()->{field.cancelAllTools();field.tool=LabTool.RAY;refreshToolButtons();});
+    toolButtons.put(LabTool.RAY,rayButton);addSpaced(tools,rayButton);
     slidePrevious=button("‹ Слайд",()->changeSlide(-1));addSpaced(tools,slidePrevious);
     slideLabel=button("",()->{if(lessonIndex>=0)info(LightLesson.TITLES[lessonIndex],LightLesson.TEXT[lessonIndex]);});addSpaced(tools,slideLabel);
     slideNext=button("Слайд ›",()->changeSlide(1));addSpaced(tools,slideNext);
@@ -241,8 +242,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     lessonTextPanel=new ScrollView(context);
     lessonTextPanel.setBackground(shape(BLUE,12));lessonTextPanel.setElevation(dp(3));
     lessonTextPanel.setVisibility(GONE);lessonTextPanel.setFillViewport(false);
-    lessonText=text("",14,false);lessonText.setPadding(dp(12),dp(10),dp(12),dp(10));
-    lessonText.setTextIsSelectable(true);lessonText.setLineSpacing(dp(2),1);
+    lessonText=text("",18,false);lessonText.setPadding(dp(12),dp(10),dp(12),dp(10));
+    lessonText.setTextIsSelectable(true);lessonText.setLineSpacing(dp(3),1);
     lessonTextPanel.addView(lessonText,new ScrollView.LayoutParams(-1,-2));
     int lessonTextWidth=Math.min(dp(380),(int)(getResources().getDisplayMetrics().widthPixels*.55f));
     LayoutParams lessonTextParams=new LayoutParams(lessonTextWidth,-1,Gravity.TOP|Gravity.LEFT);
@@ -494,6 +495,20 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }).setNegativeButton("Закрити",null).show();
   }
   private void hideResizePanels() { drawer.setVisibility(GONE); inspector.setVisibility(GONE); }
+  private void updateTaskHints() {
+    if(rayButton==null || slideCheck==null)return;
+    boolean task=LightLesson.isTask(lessonIndex);
+    boolean drawing=field.tool==LabTool.RAY;
+    GradientDrawable rayShape=shape(drawing?0xff82aee5:task?0xffffedb8:BLUE,12);
+    if(task)rayShape.setStroke(dp(2),0xffbb7c15);
+    rayButton.setBackground(rayShape);
+    boolean ready=task && CanvasContent.rays(session.scene()).size()>=LightLesson.answer(lessonIndex).size();
+    GradientDrawable checkShape=shape(ready?0xffffd582:task?0xfffff1cf:BLUE,12);
+    if(task)checkShape.setStroke(dp(ready?3:2),0xffbb7c15);
+    slideCheck.setBackground(checkShape);
+    rayButton.setContentDescription(task?"Потрібний інструмент задачі: Промінь":"Промінь");
+    slideCheck.setContentDescription(ready?"Наступна дія: перевірити побудову":"Перевірити побудову після проведення променів");
+  }
   private void refreshToolButtons() {
     for (Map.Entry<LabTool, TextView> entry : toolButtons.entrySet()) {
       boolean active = entry.getKey() == field.tool;
@@ -505,6 +520,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       toolMenuButton.setText(active ? field.tool.label() : "Інструменти");
       toolMenuButton.setBackground(shape(active ? 0xff82aee5 : BLUE, 12));
     }
+    updateTaskHints();
   }
   private String toolGroup(LabTool tool) {
     String id = tool.id();
@@ -788,6 +804,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       pause();
     field.changed();
     updateLessonText();
+    updateTaskHints();
     undo.setEnabled(session.canUndo());
     redo.setEnabled(session.canRedo());
     undo.setAlpha(session.canUndo() ? 1f : .4f);

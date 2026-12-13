@@ -300,8 +300,10 @@ public final class OpticsUi implements LabUi {
           paint.setStyle(Paint.Style.FILL);
           paint.setColor(0xff272b39);
           paint.setTextSize(p.dp(14));
-          label(c, labels.get(o.id), x + p.dp(10),
-              y + (OpticsLab.isSource(o.typeId) ? p.dp(48) : -p.dp(38)), p);
+          double[] anchor=OpticsCaption.anchor(o,p.dp(1)/p.pixelsPerMetre());
+          paint.setTextAlign(Paint.Align.CENTER);
+          c.drawText(labels.get(o.id),p.x(anchor[0]),p.y(anchor[1])-p.dp(12),paint);
+          paint.setTextAlign(Paint.Align.LEFT);
         }
       }
       paint.setStyle(Paint.Style.FILL);
