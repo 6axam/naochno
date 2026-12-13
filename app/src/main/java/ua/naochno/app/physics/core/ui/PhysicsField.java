@@ -11,6 +11,8 @@ import ua.naochno.app.physics.core.*;
 final class PhysicsField extends View implements LabRenderer.Projection {
   interface Listener {
     void selected(String id);
+    void activate(String id);
+    void properties(String id);
     void changed();
     void error(String message);
     boolean movable(SceneObject object);
@@ -26,6 +28,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private final java.util.List<LabTool> moduleTools;
   private LabTool gestureTool;
   private String handleId;
+  private final DoubleTapSequence taps=new DoubleTapSequence();
+  private Runnable pendingActivation;
+  private String pendingActivationId;
   private final SandboxViewport viewport = new SandboxViewport(.05f, 20f);
   private final ScaleGestureDetector zoom;
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -157,7 +162,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     metresPerUnit = value;
     updateScale();
   }
+  private void cancelActivation() { if(pendingActivation!=null)removeCallbacks(pendingActivation);pendingActivation=null;pendingActivationId=null; }
   void cancelAllTools() {
+    cancelActivation();taps.clear();
     cancelTool();
     for (LabTool tool : moduleTools) tool.cancel();
     cancelPreview(); drawingRay=false;rayInteraction=false;rayEndpoint=-1;rayEdit=null;
@@ -514,8 +521,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
             invalidate();
             return true;
           }
-          if (Math.hypot(x - downX, y - downY) > dp(7))
-            moved = true;
+          if (Math.hypot(x - downX, y - downY) > dp(7)) {
+            moved = true;cancelActivation();taps.clear();
+          }
           if (moved) {
             if (moving != null) {
               if (!moving.locked && listener.movable(moving)) {
@@ -579,7 +587,17 @@ final class PhysicsField extends View implements LabRenderer.Projection {
               listener.changed();
             } else if (!moved) {
               performClick();
-              listener.selected(selectedId);
+              String tapped=selectedId;
+              boolean doubleTap=taps.tap(tapped,e.getEventTime(),x,y,ViewConfiguration.getDoubleTapTimeout(),ViewConfiguration.get(getContext()).getScaledDoubleTapSlop());
+              if(pendingActivation!=null && !doubleTap && !java.util.Objects.equals(pendingActivationId,tapped))listener.activate(pendingActivationId);
+              cancelActivation();
+              listener.selected(tapped);
+              if(doubleTap)listener.properties(tapped);
+              else if(tapped!=null && !tapped.startsWith("@connection:")) {
+                pendingActivationId=tapped;
+                pendingActivation=()->{pendingActivation=null;pendingActivationId=null;if(java.util.Objects.equals(selectedId,tapped))listener.activate(tapped);};
+                postDelayed(pendingActivation,ViewConfiguration.getDoubleTapTimeout());
+              }
             }
           }
           cancelPreview();

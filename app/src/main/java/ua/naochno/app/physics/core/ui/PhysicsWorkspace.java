@@ -755,13 +755,21 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       error(ex.getMessage());
     }
   }
-  public void selected(String id) {
+  public void activate(String id) {
+    try {
     if(id!=null && !id.startsWith("@connection:")) {
       SceneObject object=session.scene().object(id);
       String property=object.typeId.equals("circuits:switch") || (lab.id().equals("circuits") && object.typeId.equals("switch"))?"closed":null;
       if((object.typeId.startsWith("optics:") || lab.id().equals("optics")) && object.properties.containsKey("enabled")) property="enabled";
       if(property!=null && !object.locked) { String key=property;session.apply(Commands.property(id,spec(object.typeId).property(key),!Boolean.TRUE.equals(object.properties.get(key))));field.invalidate(); }
     }
+    } catch(IllegalArgumentException ignored) {}
+  }
+  public void properties(String id) {
+    field.selectedId=id;
+    if(id!=null)showInspector();
+  }
+  public void selected(String id) {
     if (!java.util.Objects.equals(inspectorObject, id)) { inspectorDescription = false; inspectorObject = id; }
     field.selectedId = id;
     if (id != null && !id.startsWith("@connection:")) {
@@ -772,10 +780,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       graphPanel.setVisibility(GONE);
     drawer.setVisibility(GONE);
     hideKeyboard();
-    if (id == null)
-      inspector.setVisibility(GONE);
-    else
-      showInspector();
+    inspector.setVisibility(GONE);
   }
   public void changed() {
     play.setVisibility(session.timeDependent() ? VISIBLE : GONE);
