@@ -204,7 +204,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     addSpaced(tools,button("Текст",this::textCard));
     addSpaced(tools,button("Промінь",()->{field.cancelAllTools();field.tool=LabTool.RAY;refreshToolButtons();}));
     slidePrevious=button("‹ Слайд",()->changeSlide(-1));addSpaced(tools,slidePrevious);
-    slideLabel=button("",()->{});addSpaced(tools,slideLabel);
+    slideLabel=button("",()->{if(lessonIndex>=0)info(LightLesson.TITLES[lessonIndex],LightLesson.TEXT[lessonIndex]);});addSpaced(tools,slideLabel);
     slideNext=button("Слайд ›",()->changeSlide(1));addSpaced(tools,slideNext);
     slideCheck=button("Перевірити",this::checkLightTask);addSpaced(tools,slideCheck);
     updateLessonControls();
@@ -323,7 +323,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       out.putString("baseline", SceneJson.encode(lab.id(), session.initialSnapshot()));
     } catch (Exception ignored) {
     }
-    out.putInt("lightLesson",lessonIndex);
+    out.putInt("lightLesson",lessonIndex);out.putInt("lightLessonRevision",2);
     if(lessonIndex>=0) {lessonScenes.put(lessonIndex,session.snapshot());for(Map.Entry<Integer,Scene> entry:lessonScenes.entrySet())try{out.putString("lessonSlide"+entry.getKey(),SceneJson.encode(lab.id(),entry.getValue()));}catch(Exception ignored){} }
     out.putString("preset", activePreset == null ? "" : activePreset.id);
     out.putString("category", category);
@@ -341,6 +341,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   public void restoreState(android.os.Bundle saved) {
     if (saved == null)
       return;
+    if(saved.getInt("lightLesson",-1)>=0 && saved.getInt("lightLessonRevision",1)!=2) {lessonScenes.clear();startLightLesson();return;}
     try {
       lessonIndex=saved.getInt("lightLesson",-1);updateLessonControls();
       for(int i=0;i<LightLesson.TITLES.length;i++) if(saved.containsKey("lessonSlide"+i))lessonScenes.put(i,SceneJson.decode(lab.id(),saved.getString("lessonSlide"+i)));
@@ -437,7 +438,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private void updateLessonControls() {
     if(slideLabel==null)return;
     for(TextView view:new TextView[]{slideLabel,slidePrevious,slideNext,slideCheck}) view.setVisibility(lessonIndex<0?GONE:VISIBLE);
-    if(lessonIndex>=0) { slideLabel.setText((lessonIndex+1)+" / "+LightLesson.TITLES.length);slidePrevious.setEnabled(lessonIndex>0);slideNext.setEnabled(lessonIndex<LightLesson.TITLES.length-1);slideCheck.setVisibility(lessonIndex==6?VISIBLE:GONE); }
+    if(lessonIndex>=0) { slideLabel.setText((lessonIndex+1)+" / "+LightLesson.TITLES.length+" ⓘ");slideLabel.setContentDescription("Номер слайда. Натисніть для повного пояснення або інструкції");slidePrevious.setEnabled(lessonIndex>0);slideNext.setEnabled(lessonIndex<LightLesson.TITLES.length-1);slideCheck.setVisibility(LightLesson.isTask(lessonIndex)?VISIBLE:GONE); }
   }
   private void changeSlide(int delta) {
     if(lessonIndex<0)return;int next=lessonIndex+delta;if(next<0 || next>=LightLesson.TITLES.length)return;
@@ -445,16 +446,21 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   private void openLessonSlide() {
     pause();field.cancelAllTools();field.tool=LabTool.SELECT;field.selectedId=null;field.answerRays=Collections.emptyList();
-    session.open(lessonScenes.getOrDefault(lessonIndex,LightLesson.scene(lessonIndex)));hideResizePanels();resetPlots();updateLessonControls();refreshToolButtons();
+    session.open(lessonScenes.getOrDefault(lessonIndex,LightLesson.scene(lessonIndex)));
+    boolean showRays=!LightLesson.isTask(lessonIndex);
+    ui.setDisplayOption("optics:rays",showRays);ui.setDisplayOption("optics:virtual",showRays);
+    displayValues.put("optics:rays",showRays);displayValues.put("optics:virtual",showRays);
+    hideResizePanels();resetPlots();updateLessonControls();refreshToolButtons();
     post(()->{field.lessonCamera(); if(!session.scene().state.containsKey("canvas.note.lesson.length")) {
       session.apply(scene->CanvasContent.note(scene,"lesson",LightLesson.TEXT[lessonIndex],field.worldX(dp(24)),field.worldY(dp(65))));
     } field.invalidate();});
   }
   private void checkLightTask() {
-    if(lessonIndex!=6)return;
-    boolean correct=CanvasContent.matches(CanvasContent.rays(session.scene()),LightLesson.answer(),.008);
-    field.answerRays=LightLesson.answer();field.invalidate();
-    info(correct?"Правильно!":"Порівняй побудову",(correct?"Обидва промені побудовано правильно. ":"Почни в джерелі, доведи промінь до дзеркала й побудуй відбитий промінь. ")+"Зелений — правильна побудова. Кути від нормалі однакові. Свою побудову можна скасувати кнопкою ↶.");
+    if(!LightLesson.isTask(lessonIndex))return;
+    List<double[]> expected=LightLesson.answer(lessonIndex);
+    boolean correct=CanvasContent.matches(CanvasContent.rays(session.scene()),expected,.008);
+    field.answerRays=expected;field.invalidate();
+    info(correct?"Правильно!":"Порівняй побудову",(correct?"Побудову виконано правильно. ":"Перевір кількість відрізків, точки й напрямки. ")+LightLesson.feedback(lessonIndex));
   }
   private void textCard() {
     pause(); List<String> ids=CanvasContent.notes(session.scene()); List<String> names=new ArrayList<>();names.add("Додати текст");

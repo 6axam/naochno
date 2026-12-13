@@ -36,13 +36,47 @@ public class LightLessonTest {
     assertArrayEquals(new double[]{0,0,0,.04},CanvasContent.rays(restored).get(1),1e-12);
     assertTrue(LightLesson.catalogType("optics:mirror"));assertFalse(LightLesson.catalogType("circuits:lamp"));
   }
+  @Test public void lensAndRefractionAnswersAgreeWithOpticalSolver() {
+    for(int kind:new int[]{3,4,5}) {
+      int slide=LightLesson.TASK_START+kind;
+      List<double[]> answer=LightLesson.answer(slide);double[] incoming=answer.get(0),outgoing=answer.get(1);
+      Scene scene=ScenePartition.extract(LightLesson.scene(slide),"optics");
+      SceneObject source=ua.naochno.app.physics.optics.OpticsLab.object("source","laser",incoming[0],incoming[1]);
+      source=source.transform(source.x,source.y,Math.atan2(incoming[3]-incoming[1],incoming[2]-incoming[0]));
+      scene=scene.replace(source);
+      boolean agrees=false;
+      for(OpticsSolver.Segment ray:new OpticsSolver().trace(scene).segments) {
+        if(Math.hypot(ray.x1-outgoing[0],ray.y1-outgoing[1])>.0001)continue;
+        double dx=ray.x2-ray.x1,dy=ray.y2-ray.y1;
+        double distance=Math.abs((outgoing[2]-ray.x1)*dy-(outgoing[3]-ray.y1)*dx)/Math.hypot(dx,dy);
+        if(distance<.0001 && (outgoing[2]-ray.x1)*dx+(outgoing[3]-ray.y1)*dy>0)agrees=true;
+      }
+      assertTrue("task "+kind,agrees);
+    }
+  }
+  @Test public void everyExampleHasTaskAtEndWithToolsAndCheckableAnswer() throws Exception {
+    assertEquals(LightLesson.EXAMPLE_COUNT,LightLesson.TITLES.length-LightLesson.TASK_START);
+    for(int i=0;i<LightLesson.TITLES.length;i++) {
+      assertEquals(i>=LightLesson.TASK_START,LightLesson.isTask(i));
+      if(!LightLesson.isTask(i))continue;
+      assertTrue(LightLesson.TEXT[i].contains("Інструменти:"));
+      assertTrue(LightLesson.TEXT[i].contains("Перевірити"));
+      Scene scene=LightLesson.scene(i);
+      assertFalse(CanvasContent.matches(CanvasContent.rays(scene),LightLesson.answer(i),.008));
+      for(double[] ray:LightLesson.answer(i))scene=CanvasContent.ray(scene,ray[0],ray[1],ray[2],ray[3]);
+      Scene restored=SceneJson.decode("unified",SceneJson.encode("unified",scene));
+      new UnifiedSession().open(restored);
+      assertTrue(CanvasContent.matches(CanvasContent.rays(restored),LightLesson.answer(i),.008));
+      for(SceneObject object:scene.objects)assertTrue(object.locked);
+    }
+  }
   @Test public void answerMatchesReflectionAndLearnerMustDrawBothRays() {
-    Scene task=LightLesson.scene(6);
+    Scene task=LightLesson.scene(LightLesson.TASK_START+2);
     assertTrue(task.object("mirror").locked);
-    assertFalse(CanvasContent.matches(CanvasContent.rays(task),LightLesson.answer(),.008));
-    for(double[] ray:LightLesson.answer())task=CanvasContent.ray(task,ray[0],ray[1],ray[2],ray[3]);
-    assertTrue(CanvasContent.matches(CanvasContent.rays(task),LightLesson.answer(),.008));
-    assertFalse(CanvasContent.matches(Arrays.asList(new double[]{.02,.04,.10,.04},new double[]{.10,.04,.18,.04}),LightLesson.answer(),.008));
+    assertFalse(CanvasContent.matches(CanvasContent.rays(task),LightLesson.answer(LightLesson.TASK_START+2),.008));
+    for(double[] ray:LightLesson.answer(LightLesson.TASK_START+2))task=CanvasContent.ray(task,ray[0],ray[1],ray[2],ray[3]);
+    assertTrue(CanvasContent.matches(CanvasContent.rays(task),LightLesson.answer(LightLesson.TASK_START+2),.008));
+    assertFalse(CanvasContent.matches(Arrays.asList(new double[]{.02,.04,.10,.04},new double[]{.10,.04,.18,.04}),LightLesson.answer(LightLesson.TASK_START+2),.008));
     Scene active=LightLesson.scene(2);
     OpticsSolver.Result result=new OpticsSolver().trace(ScenePartition.extract(active,"optics"));
     boolean downward=false;
