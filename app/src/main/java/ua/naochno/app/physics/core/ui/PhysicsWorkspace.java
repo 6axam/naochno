@@ -1459,6 +1459,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
         .show();
   }
   private void playState() {
+    ui.setSimulationRunning(clock.running());
+    field.invalidate();
     play.setText(clock.running() ? "Пауза" : "Пуск");
     removeCallbacks(frame);
     if (clock.running()) {

@@ -29,6 +29,7 @@ public final class CircuitsUi implements LabUi {
   public void setExternalBodies(Set<String> ids) {
     renderer.externalBodies = new HashSet<>(ids);
   }
+  @Override public void setSimulationRunning(boolean running) { renderer.simulationRunning=running; }
   public double snapMetres() {
     return .005;
   }
@@ -291,6 +292,7 @@ public final class CircuitsUi implements LabUi {
     Map<String, WirePolarity.Pole> polarities = Collections.emptyMap();
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
+    boolean simulationRunning;
     boolean showCurrent, showDots=true, electrons=true;
     Map<String,Double> wireCurrents=Collections.emptyMap();
     final Map<String,Double> dotPhases=new HashMap<>();
@@ -431,7 +433,7 @@ public final class CircuitsUi implements LabUi {
           } else if (o.typeId.equals("lamp") || o.typeId.equals("ammeter")
               || o.typeId.equals("voltmeter")) {
             CircuitSolver.Reading r = solved.readings.get(o.id);
-            if (o.typeId.equals("lamp") && r != null) {
+            if (o.typeId.equals("lamp") && r != null && simulationRunning) {
               paint.setStyle(Paint.Style.FILL);
               paint.setColor(Color.argb((int) Math.min(150, Math.abs(r.power) * 35), 245, 195, 50));
               c.drawCircle(0, 0, body, paint);

@@ -8,6 +8,7 @@ import ua.naochno.app.physics.core.*;
 /** A fresh UI adapter is created for each workspace; solvers remain Android-independent. */
 public interface LabUi {
   LabRenderer renderer();
+  default void setSimulationRunning(boolean running) {}
   default boolean showProperty(SceneObject object, PropertySpec property) {
     return true;
   }

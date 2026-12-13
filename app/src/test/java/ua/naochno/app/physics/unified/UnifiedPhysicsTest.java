@@ -17,6 +17,18 @@ import ua.naochno.app.physics.optics.OpticsLab;
 import ua.naochno.app.physics.optics.OpticsSolver;
 
 public class UnifiedPhysicsTest {
+  @Test public void poweredLightsStopOnPauseAndResumeWithoutChangingCircuit() {
+    for(String type:new String[]{"lamp","laser","flashlight"}) {
+      Scene scene=Scene.empty().add(ScenePartition.qualify("circuits",CircuitsLab.object("battery","source",0,0)))
+          .add(ScenePartition.qualify("circuits",CircuitsLab.object("light",type,.1,0)))
+          .add(ScenePartition.qualify("optics",OpticsLab.object("independent","laser",.2,0)));
+      scene=link(scene,"one","battery","a","light","a");scene=link(scene,"two","battery","b","light","b");
+      assertFalse((Boolean)ElectricLight.opticalScene(scene,false).object("light").properties.get("enabled"));
+      assertTrue((Boolean)ElectricLight.opticalScene(scene,false).object("independent").properties.get("enabled"));
+      assertTrue((Boolean)ElectricLight.opticalScene(scene,true).object("light").properties.get("enabled"));
+      assertEquals(2,scene.connections.size());
+    }
+  }
   @Test public void savedExperimentRestoresObjectsWiresAndDirections() throws Exception {
     Scene scene = Scene.empty()
         .add(ScenePartition.qualify("circuits", CircuitsLab.object("battery", "source", .12, .32)))

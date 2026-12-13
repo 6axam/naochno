@@ -125,6 +125,7 @@ public final class CircuitsLab implements PhysicsLab {
     return new Session();
   }
   public static final class Session extends BaseLabSession {
+    public boolean timeDependent() { return true; }
     private Scene solved;
     private CircuitSolver.Result result;
     public CircuitSolver.Result result() {

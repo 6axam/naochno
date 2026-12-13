@@ -9,7 +9,8 @@ import ua.naochno.app.physics.optics.OpticsLab;
 public final class ElectricLight {
   private ElectricLight() {}
 
-  public static Scene opticalScene(Scene unified) {
+  public static Scene opticalScene(Scene unified) { return opticalScene(unified,true); }
+  public static Scene opticalScene(Scene unified, boolean running) {
     Scene circuit = CircuitBridge.project(unified);
     Scene optical = ScenePartition.extract(unified, "optics");
     CircuitSolver.Result result = new CircuitSolver().solve(circuit);
@@ -22,7 +23,7 @@ public final class ElectricLight {
       CircuitSolver.Reading reading = result.readings.get(object.id);
       double power = reading != null ? Math.abs(reading.power) : 0;
       optical = optical.replace(object.property("enabled", (Boolean) object.properties.get("enabled")
-          && power > 1e-9).property("brightness", Math.max(.1, Math.min(1, power))));
+          && running && power > 1e-9).property("brightness", Math.max(.1, Math.min(1, power))));
     }
     for (SceneObject object : circuit.objects) {
       if ((!object.typeId.equals("lamp") && !object.typeId.equals("laser")
@@ -36,7 +37,7 @@ public final class ElectricLight {
       double x = object.x + offset * Math.cos(object.angle), y = object.y + offset * Math.sin(object.angle);
       SceneObject lamp = OpticsLab.object(object.id, opticalType, x, y)
           .transform(x, y, object.angle)
-          .property("enabled", power > 1e-9)
+          .property("enabled", running && power > 1e-9)
           .property("brightness", Math.max(.1, Math.min(1, power)));
       optical = optical.add(lamp);
     }

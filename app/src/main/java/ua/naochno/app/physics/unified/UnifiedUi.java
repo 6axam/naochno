@@ -29,6 +29,7 @@ public final class UnifiedUi implements LabUi {
   private final List<PlotSpec> plots = new ArrayList<>();
   private final CompositeRenderer renderer = new CompositeRenderer();
   private final AttachmentTool attachment = new AttachmentTool();
+  private boolean simulationRunning;
 
   public UnifiedUi() {
     tools.add(attachment);
@@ -45,6 +46,10 @@ public final class UnifiedUi implements LabUi {
     }
   }
 
+  @Override public void setSimulationRunning(boolean running) {
+    if(simulationRunning!=running) { simulationRunning=running; renderer.last=null; }
+    for(LabUi ui:modules.values()) ui.setSimulationRunning(running);
+  }
   @Override public LabRenderer renderer() { return renderer; }
   @Override public List<LabTool> tools() { return Collections.unmodifiableList(tools); }
   @Override public List<DisplayOption> displayOptions() { return Collections.unmodifiableList(options); }
@@ -246,7 +251,7 @@ public final class UnifiedUi implements LabUi {
         if (scene.object(link.fromId).typeId.equals("mechanics:spring") && cross(scene, link))
           attachedSprings.add(link.fromId);
       ((MechanicsUi) modules.get("mechanics")).setExternallyConnectedSprings(attachedSprings);
-      optical = ElectricLight.opticalScene(scene);
+      optical = ElectricLight.opticalScene(scene,simulationRunning);
     }
     private Scene part(String lab) { return parts.get(lab); }
     private boolean cross(Scene scene, Scene.Connection link) {
