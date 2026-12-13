@@ -244,13 +244,9 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     lessonText=text("",14,false);lessonText.setPadding(dp(12),dp(10),dp(12),dp(10));
     lessonText.setTextIsSelectable(true);lessonText.setLineSpacing(dp(2),1);
     lessonTextPanel.addView(lessonText,new ScrollView.LayoutParams(-1,-2));
-    LayoutParams lessonTextParams=new LayoutParams(-1,dp(120),Gravity.TOP|Gravity.LEFT);
-    lessonTextParams.setMargins(dp(8),dp(60),dp(165),0);canvas.addView(lessonTextPanel,lessonTextParams);
-    canvas.addOnLayoutChangeListener((view,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
-      int target=Math.min(dp(160),Math.max(dp(72),(bottom-top)*30/100));
-      ViewGroup.LayoutParams params=lessonTextPanel.getLayoutParams();
-      if(params.height!=target){params.height=target;lessonTextPanel.setLayoutParams(params);}
-    });
+    int lessonTextWidth=Math.min(dp(380),(int)(getResources().getDisplayMetrics().widthPixels*.55f));
+    LayoutParams lessonTextParams=new LayoutParams(lessonTextWidth,-1,Gravity.TOP|Gravity.LEFT);
+    lessonTextParams.setMargins(dp(8),dp(60),0,dp(8));canvas.addView(lessonTextPanel,lessonTextParams);
     drawer = new ScrollView(context);
     drawer.setFillViewport(true);
     drawer.setBackground(shape(BG, 20));

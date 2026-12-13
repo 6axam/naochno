@@ -169,7 +169,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   void lessonCamera() {
     cancelAllTools(); viewport.reset();
     viewport.zoomAround(10f,0,0);
-    viewport.panBy(getWidth()*.5f,Math.max(dp(175),getHeight()*.60f)); updateScale(); invalidate();
+    float panelWidth=Math.min(dp(380),getResources().getDisplayMetrics().widthPixels*.55f);
+    viewport.panBy(panelWidth+(getWidth()-panelWidth)*.5f,Math.max(dp(175),getHeight()*.60f)); updateScale(); invalidate();
   }
   void resetCamera() {
     cancelAllTools();
