@@ -10,7 +10,7 @@ public final class LightLesson {
   private static final String[] NAMES={"Світло і промінь","Тінь","Відбиття","Заломлення","Збиральна лінза","Розсіювальна лінза","Зображення в лінзі","Око та оптична сила"};
   private static final String[] EXPLANATIONS={
     "Промінь — уявна лінія, яка показує напрям поширення світла. В однорідному прозорому середовищі він прямий. Стрілка вказує напрям від джерела до екрана. Екран зупиняє промінь і показує місце потрапляння.\nСпробуй: натисни лазер, щоб вимкнути або ввімкнути його. У режимі «Вибір» перемісти екран і простеж, як зміниться точка потрапляння.",
-    "Непрозора перешкода затримує світло. Точкове джерело дає чітку тінь: її межі визначають промені, що проходять біля країв перешкоди. За перешкодою між цими межами світло джерела не потрапляє.\nСпробуй: у режимі «Зміна» збільш висоту перешкоди. Потім у режимі «Вибір» посунь її ближче до джерела. В обох випадках тінь на екрані стане ширшою.",
+    "Непрозора перешкода затримує світло. Ліхтарик спрямовує конус променів на перешкоду. Тінь — ділянка за нею, куди світло не потрапляє. У цій моделі темна область не зафарбовується: видно лише хід окремих променів і їхню зупинку на перешкоді.\nСпробуй: у режимі «Зміна» збільш висоту перешкоди, а в режимі «Вибір» перемісти її. Спостерігай, які промені вона затримує, а які проходять повз.",
     "Кут падіння дорівнює куту відбиття. Кути вимірюють від нормалі — перпендикуляра до поверхні, а не від самого дзеркала. Падаючий промінь, відбитий промінь і нормаль лежать в одній площині.\nСпробуй: вибери дзеркало й поверни його за кружок. Навіть за незмінного джерела напрям відбитого променя зміниться. Дзеркало в центрі координат допомагає порівняти напрямки.",
     "На межі двох прозорих середовищ світло змінює швидкість і може змінити напрям. При переході з повітря у скло промінь наближається до нормалі. За перпендикулярного падіння напрям не змінюється. Закон заломлення: n₁ sin α = n₂ sin β.\nСпробуй: зміни показник заломлення у властивостях поверхні. Порівнюй кути від горизонтальної нормалі; більший показник дає менший кут у склі.",
     "Збиральна лінза спрямовує паралельні промені до фокуса F. Фокусна відстань f відлічується від оптичного центра лінзи. Промінь через центр тонкої лінзи практично не відхиляється. Ці два правила потрібні для побудови зображень.\nСпробуй: зміни f у властивостях. За більшої f паралельний пучок збиратиметься далі від лінзи. Позначки F і 2F допомагають порівнювати відстані.",
@@ -55,7 +55,7 @@ public final class LightLesson {
     Scene s=Scene.empty();
     if(kind==6){s=add(s,"object","arrow",-.08,0,0);s=add(s,"lens","converging",0,0,0);s=s.replace(s.object("lens").property("aperture",.06));s=add(s,"screen","screen",.048,0,0);return s.replace(s.object("screen").property("aperture",.06));}
     if(kind==7){s=add(s,"source","beam",-.08,0,0);s=add(s,"lens","converging",0,0,0);return add(s,"retina","screen",.03,0,0);}
-    if(kind==1){s=add(s,"source","point",-.08,0,0);s=add(s,"obstacle","obstacle",0,0,0);return add(s,"screen","screen",.08,0,0);}
+    if(kind==1){s=add(s,"source","flashlight",-.08,0,0);s=add(s,"obstacle","obstacle",0,0,0);return add(s,"screen","screen",.08,0,0);}
     if(kind==4 || kind==5){s=add(s,"source","beam",-.08,0,0);s=add(s,"lens",kind==5?"diverging":"converging",0,0,0);return add(s,"screen","screen",.08,0,0);}
     s=add(s,"source","laser",-.08,kind==3?.03:0,kind==3?-Math.atan2(.03,.08):0);
     if(kind==2)return add(s,"mirror","mirror",0,0,-Math.PI/4);
@@ -67,7 +67,7 @@ public final class LightLesson {
     int kind=slide-TASK_START;Scene s=example(kind);
     if(kind==0 || kind==2)s=s.replace(s.object("source").transform(-.06,0,0));
     if(kind==0)s=s.replace(s.object("screen").transform(.06,0,0));
-    if(kind==1)s=s.replace(s.object("screen").property("aperture",.08));
+    if(kind==1){s=s.replace(ScenePartition.qualify("optics",OpticsLab.object("source","point",-.08,0)));s=s.replace(s.object("screen").property("aperture",.08));}
     if(kind==3)s=s.replace(s.object("source").transform(-.06,.03,-Math.atan2(.03,.06)));
     if(kind==6){s=s.replace(s.object("object").transform(-.06,0,0).property("height",.02));s=s.replace(s.object("lens").property("aperture",.06));s=s.replace(s.object("screen").transform(.06,0,0).property("aperture",.06));}
     for(SceneObject object:new ArrayList<>(s.objects)){if(object.properties.containsKey("enabled"))object=object.property("enabled",false);s=s.replace(object.lock(true));}
