@@ -34,7 +34,7 @@ public final class ResizeGeometry {
       }
     } else if(group.equals("optics")) {
       if(o.properties.containsKey("aperture")) pair(out,o,"aperture",vx,vy,o.number("aperture")/2,2);
-      if((type.equals("plate") || type.equals("prism")) && o.properties.containsKey("width"))
+      if((type.equals("plate") || type.equals("prism") || type.equals("obstacle")) && o.properties.containsKey("width"))
         pair(out,o,"width",ux,uy,o.number("width")/2,2);
       if(type.equals("arrow")) {
         double h=o.number("height"); out.add(new Handle("height",o.x-vx*h,o.y-vy*h,-vx,-vy,1));

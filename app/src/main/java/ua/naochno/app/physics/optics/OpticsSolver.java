@@ -245,7 +245,7 @@ public final class OpticsSolver {
     String type = o.typeId;
     if (!OpticsLab.isSurface(type))
       return null;
-    if (type.equals("plate") || type.equals("prism")) {
+    if (type.equals("plate") || type.equals("prism") || type.equals("obstacle")) {
       double[][] vertices = vertices(o);
       Hit nearest = null;
       for (int i = 0; i < vertices.length; i++) {

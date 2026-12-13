@@ -37,7 +37,10 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private Scene preview;
   private SceneObject moving;
   private double rayStartX,rayStartY,rayEndX,rayEndY;
-  private boolean drawingRay;
+  private boolean drawingRay,rayInteraction,cameraGesture;
+  private int selectedRay=-1,rayEndpoint=-1,pendingRayHit=-1;
+  private double[] rayEdit;
+  private float cameraFocusX,cameraFocusY;
   java.util.List<double[]> answerRays=java.util.Collections.emptyList();
   private SceneObject resizing;
   private ResizeGeometry.Handle resizeHandle;
@@ -156,7 +159,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   void cancelAllTools() {
     cancelTool();
     for (LabTool tool : moduleTools) tool.cancel();
-    cancelPreview(); drawingRay=false;
+    cancelPreview(); drawingRay=false;rayInteraction=false;rayEndpoint=-1;rayEdit=null;
     rotationCandidate = null;
     rotating = null;
     consumeMultiTouch = false;
@@ -164,8 +167,8 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   }
   void lessonCamera() {
     cancelAllTools(); viewport.reset();
-    float scale=Math.min(18f, Math.min((getWidth()-dp(80))/(dp(220)*.22f),(getHeight()*.42f)/(dp(220)*.12f)));
-    viewport.zoomAround(Math.max(.5f,scale),0,0); viewport.panBy(getWidth()*.1f,getHeight()*.52f); invalidate();
+    viewport.zoomAround(10f,0,0);
+    viewport.panBy(getWidth()*.5f,Math.max(dp(175),getHeight()*.60f)); updateScale(); invalidate();
   }
   void resetCamera() {
     cancelAllTools();
@@ -326,7 +329,12 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
-    for(double[] ray:CanvasContent.rays(session.scene())) drawUserRay(c,ray,0xffbd603b);
+    java.util.List<double[]> drawnRays=CanvasContent.rays(session.scene());
+    for(int i=0;i<drawnRays.size();i++) drawUserRay(c,selectedRay==i && rayEdit!=null?rayEdit:drawnRays.get(i),0xffbd603b);
+    if(selectedRay>=0 && selectedRay<drawnRays.size() && (tool==LabTool.RAY || tool==LabTool.SELECT)) {
+      double[] r=rayEdit==null?drawnRays.get(selectedRay):rayEdit;
+      for(int i=0;i<4;i+=2) {paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);c.drawCircle(x(r[i]),y(r[i+1]),dp(7),paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));paint.setColor(0xffbd603b);c.drawCircle(x(r[i]),y(r[i+1]),dp(7),paint);}
+    }
     for(double[] ray:answerRays) drawUserRay(c,ray,0xff268644);
     if(drawingRay) drawUserRay(c,new double[]{rayStartX,rayStartY,rayEndX,rayEndY},0xffbd603b);
     for(String id:CanvasContent.notes(session.scene())) {
@@ -402,18 +410,43 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   public boolean onTouchEvent(MotionEvent e) {
     float x = e.getX(), y = e.getY();
     try {
+      if(e.getActionMasked()==MotionEvent.ACTION_POINTER_DOWN && (tool!=LabTool.SELECT || rotationCandidate==null)) {
+        cancelAllTools();cameraGesture=true;cameraFocusX=(e.getX(0)+e.getX(1))*.5f;cameraFocusY=(e.getY(0)+e.getY(1))*.5f;
+      }
+      if(cameraGesture) {
+        zoom.onTouchEvent(e);
+        if(e.getActionMasked()==MotionEvent.ACTION_MOVE && e.getPointerCount()==2) {
+          float fx=(e.getX(0)+e.getX(1))*.5f,fy=(e.getY(0)+e.getY(1))*.5f;
+          viewport.panBy(fx-cameraFocusX,fy-cameraFocusY);cameraFocusX=fx;cameraFocusY=fy;invalidate();
+        }
+        if(e.getActionMasked()==MotionEvent.ACTION_UP || e.getActionMasked()==MotionEvent.ACTION_CANCEL) {cameraGesture=false;multiple=false;}
+        return true;
+      }
       if (rotateTouch(e)) return true;
       zoom.onTouchEvent(e);
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
-          if(tool==LabTool.RAY) { drawingRay=true;rayStartX=rayEndX=snap(worldX(x));rayStartY=rayEndY=snap(worldY(y));listener.editing();return true; }
+          rotationCandidate=null;
+          if(tool==LabTool.RAY || tool==LabTool.SELECT) {
+            java.util.List<double[]> rays=CanvasContent.rays(session.scene());
+            if(selectedRay>=0 && selectedRay<rays.size()) {
+              double[] r=rays.get(selectedRay);
+              for(int end=0;end<4;end+=2) if(Math.hypot(x(r[end])-x,y(r[end+1])-y)<dp(18)) {
+                rayEndpoint=end;rayEdit=r.clone();rayInteraction=true;return true;
+              }
+            }
+            int hitRay=CanvasContent.hitRay(session.scene(),worldX(x),worldY(y),dp(12)/pixelsPerMetre());
+            if(hitRay>=0 && tool==LabTool.SELECT) {selectedRay=hitRay;rayInteraction=true;rayEndpoint=-1;invalidate();return true;}
+            pendingRayHit=hitRay;selectedRay=-1;
+          }
+          if(tool==LabTool.RAY) { drawingRay=true;rayStartX=rayEndX=snap(worldX(x));rayStartY=rayEndY=snap(worldY(y));return true; }
           if (tool == LabTool.RESIZE) {
             if (selectedId != null && !selectedId.startsWith("@connection:")) {
               try {
                 SceneObject object = session.scene().object(selectedId);
                 for (ResizeGeometry.Handle h : ResizeGeometry.handles(object, listener.labId()))
                   if (Math.hypot(x(h.x)-x, y(h.y)-y) <= dp(18)) {
-                    resizing=object; resizeHandle=h; listener.editing(); return true;
+                    resizing=object; resizeHandle=h; return true;
                   }
               } catch (IllegalArgumentException ignored) {}
             }
@@ -442,8 +475,6 @@ final class PhysicsField extends View implements LabRenderer.Projection {
                 candidate = t;
                 break;
               }
-          if (candidate != LabTool.SELECT && candidate != LabTool.PAN)
-            listener.editing();
           if (candidate.input(input(LabTool.Input.Action.DOWN, x, y), session)) {
             gestureTool = candidate;
             return true;
@@ -463,6 +494,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           invalidate();
           return true;
         case MotionEvent.ACTION_MOVE:
+          if(rayInteraction) { if(rayEndpoint>=0 && rayEdit!=null) {rayEdit[rayEndpoint]=snap(worldX(x));rayEdit[rayEndpoint+1]=snap(worldY(y));invalidate();} return true; }
           if(tool==LabTool.RAY && drawingRay) { rayEndX=snap(worldX(x));rayEndY=snap(worldY(y));invalidate();return true; }
           if (tool == LabTool.RESIZE) {
             if (resizing != null && resizeHandle != null) {
@@ -501,7 +533,17 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           lastY = y;
           return true;
         case MotionEvent.ACTION_UP:
-          if(tool==LabTool.RAY) { if(drawingRay && Math.hypot(rayEndX-rayStartX,rayEndY-rayStartY)>.001) session.apply(s->CanvasContent.ray(s,rayStartX,rayStartY,rayEndX,rayEndY)); drawingRay=false;listener.changed();invalidate();return true; }
+          if(rayInteraction) {
+            if(rayEndpoint>=0 && rayEdit!=null && selectedRay<CanvasContent.rays(session.scene()).size() && !java.util.Arrays.equals(rayEdit,CanvasContent.rays(session.scene()).get(selectedRay)) && Math.hypot(rayEdit[2]-rayEdit[0],rayEdit[3]-rayEdit[1])>.001) {
+              double[] r=rayEdit.clone();int index=selectedRay;session.apply(scene->CanvasContent.editRay(scene,index,r));listener.changed();
+            }
+            rayInteraction=false;rayEdit=null;rayEndpoint=-1;invalidate();return true;
+          }
+          if(tool==LabTool.RAY) {
+            if(drawingRay && Math.hypot(rayEndX-rayStartX,rayEndY-rayStartY)>.001) {session.apply(scene->CanvasContent.ray(scene,rayStartX,rayStartY,rayEndX,rayEndY));selectedRay=-1;listener.changed();}
+            if(drawingRay && Math.hypot(rayEndX-rayStartX,rayEndY-rayStartY)<=.001) selectedRay=pendingRayHit;
+            pendingRayHit=-1;drawingRay=false;invalidate();return true;
+          }
           if (tool == LabTool.RESIZE) {
             if (resizing != null && resizeHandle != null && preview != null) {
               PropertySpec property=listener.resizeProperty(resizing, resizeHandle.property);

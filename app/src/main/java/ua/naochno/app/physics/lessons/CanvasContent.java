@@ -26,6 +26,21 @@ public final class CanvasContent {
     String p="canvas.ray."+n+"."; s.put(p+"x1",x1);s.put(p+"y1",y1);s.put(p+"x2",x2);s.put(p+"y2",y2);s.put("canvas.rays",(double)n+1);
     return new Scene(scene.objects,scene.connections,s);
   }
+  public static Scene editRay(Scene scene,int index,double[] ray) {
+    if(index<0 || index>=rays(scene).size()) return scene;
+    Map<String,Double> s=new LinkedHashMap<>(scene.state);String p="canvas.ray."+index+".";
+    s.put(p+"x1",ray[0]);s.put(p+"y1",ray[1]);s.put(p+"x2",ray[2]);s.put(p+"y2",ray[3]);
+    return new Scene(scene.objects,scene.connections,s);
+  }
+  public static int hitRay(Scene scene,double x,double y,double tolerance) {
+    List<double[]> rays=rays(scene);int result=-1;double nearest=tolerance;
+    for(int i=0;i<rays.size();i++) {
+      double[] r=rays.get(i);double dx=r[2]-r[0],dy=r[3]-r[1],length=dx*dx+dy*dy;
+      double t=length==0?0:Math.max(0,Math.min(1,((x-r[0])*dx+(y-r[1])*dy)/length));
+      double distance=Math.hypot(x-r[0]-t*dx,y-r[1]-t*dy);
+      if(distance<nearest) {nearest=distance;result=i;}
+    }return result;
+  }
   public static List<double[]> rays(Scene scene) {
     List<double[]>out=new ArrayList<>(); int n=(int)(double)scene.state.getOrDefault("canvas.rays",0d);
     for(int i=0;i<Math.min(n,50);i++) { String p="canvas.ray."+i+"."; out.add(new double[]{scene.state.getOrDefault(p+"x1",0d),scene.state.getOrDefault(p+"y1",0d),scene.state.getOrDefault(p+"x2",0d),scene.state.getOrDefault(p+"y2",0d)}); }return out;

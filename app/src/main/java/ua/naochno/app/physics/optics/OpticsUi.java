@@ -91,7 +91,7 @@ public final class OpticsUi implements LabUi {
           label += String.format(Locale.ROOT, " · f=%s%.0f см",
               o.typeId.equals("diverging") ? "−" : "", o.number("focal") * 100);
         labels.put(o.id, label);
-        if (o.typeId.equals("plate") || o.typeId.equals("prism"))
+        if (o.typeId.equals("plate") || o.typeId.equals("prism") || o.typeId.equals("obstacle"))
           polygons.put(o.id, OpticsSolver.vertices(o));
       }
     }
@@ -160,7 +160,7 @@ public final class OpticsUi implements LabUi {
             path.lineTo(p.x(vertices[k][0]), p.y(vertices[k][1]));
           path.close();
           paint.setStyle(Paint.Style.FILL);
-          paint.setColor(0x445a7eb5);
+          paint.setColor(type.equals("obstacle") ? 0xff8c929b : 0x445a7eb5);
           c.drawPath(path, paint);
           paint.setStyle(Paint.Style.STROKE);
           paint.setColor(0xff5a7eb5);
@@ -353,7 +353,7 @@ public final class OpticsUi implements LabUi {
                localY = -dx * Math.sin(o.angle) + dy * Math.cos(o.angle);
         double tolerance = p.dp(24) / p.pixelsPerMetre();
         double h = o.properties.containsKey("aperture") ? o.number("aperture") / 2 : .15;
-        double halfWidth = (o.typeId.equals("plate") || o.typeId.equals("prism"))
+        double halfWidth = (o.typeId.equals("plate") || o.typeId.equals("prism") || o.typeId.equals("obstacle"))
             ? o.number("width") / 2
             : tolerance;
         if (o.typeId.equals("protractor")) {

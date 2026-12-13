@@ -433,7 +433,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (row.getChildCount() > 0) p.leftMargin = dp(6);
     row.addView(button, p);
   }
-  public void startLightLesson() { lessonIndex=0;openLessonSlide(); }
+  public void startLightLesson() { lessonIndex=0;category="Усі";populateCatalog();openLessonSlide(); }
   private void updateLessonControls() {
     if(slideLabel==null)return;
     for(TextView view:new TextView[]{slideLabel,slidePrevious,slideNext,slideCheck}) view.setVisibility(lessonIndex<0?GONE:VISIBLE);
@@ -717,7 +717,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (groups.isEmpty()) items.addView(text("Нічого не знайдено", 16, false));
   }
   private boolean visibleInCatalog(ObjectSpec spec) {
-    return CatalogVisibility.visible(lab.id(), spec.typeId);
+    return (lessonIndex<0 || LightLesson.catalogType(spec.typeId)) && CatalogVisibility.visible(lab.id(), spec.typeId);
   }
   private void add(ObjectSpec spec, double x, double y) {
     try {

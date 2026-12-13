@@ -49,6 +49,7 @@ public final class SceneJson {
         String key = it.next();
         properties.put(key, p.get(key));
       }
+      if ((o.getString("type").equals("optics:obstacle") || (labId.equals("optics") && o.getString("type").equals("obstacle"))) && !properties.containsKey("width")) properties.put("width",.005);
       objects.add(new SceneObject(o.getString("id"), o.getString("type"), o.getDouble("x"),
           o.getDouble("y"), o.getDouble("angle"), o.getBoolean("locked"), properties));
     }
