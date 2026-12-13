@@ -13,6 +13,7 @@ import ua.naochno.app.physics.core.*;
 import ua.naochno.app.physics.unified.UnifiedLab;
 import ua.naochno.app.physics.unified.ScenePartition;
 import ua.naochno.app.physics.optics.OpticsUi;
+import ua.naochno.app.physics.lessons.*;
 
 /** Shared native host. No module calculation or module object drawing belongs here. */
 public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.Listener {
@@ -54,6 +55,10 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   private final Runnable exit;
   private long previousFrame;
   private Preset activePreset;
+  private int lessonIndex=-1;
+  private final Map<Integer,Scene> lessonScenes=new HashMap<>();
+  private TextView slideLabel,slidePrevious,slideNext,slideCheck;
+
   private final Runnable frame = new Runnable() {
     public void run() {
       if (!clock.running())
@@ -196,6 +201,13 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     speedButton.setContentDescription("Швидкість часу");
     addSpaced(tools, speedButton);
     addSpaced(tools, button("▶", () -> adjustSpeed(.25)));
+    addSpaced(tools,button("Текст",this::textCard));
+    addSpaced(tools,button("Промінь",()->{field.cancelAllTools();field.tool=LabTool.RAY;refreshToolButtons();}));
+    slidePrevious=button("‹ Слайд",()->changeSlide(-1));addSpaced(tools,slidePrevious);
+    slideLabel=button("",()->{});addSpaced(tools,slideLabel);
+    slideNext=button("Слайд ›",()->changeSlide(1));addSpaced(tools,slideNext);
+    slideCheck=button("Перевірити",this::checkLightTask);addSpaced(tools,slideCheck);
+    updateLessonControls();
     refreshToolButtons();
     LayoutParams tp = new LayoutParams(-2, dp(48), Gravity.TOP | Gravity.LEFT);
     tp.setMargins(dp(6), dp(6), 0, 0);
@@ -311,6 +323,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
       out.putString("baseline", SceneJson.encode(lab.id(), session.initialSnapshot()));
     } catch (Exception ignored) {
     }
+    out.putInt("lightLesson",lessonIndex);
+    if(lessonIndex>=0) {lessonScenes.put(lessonIndex,session.snapshot());for(Map.Entry<Integer,Scene> entry:lessonScenes.entrySet())try{out.putString("lessonSlide"+entry.getKey(),SceneJson.encode(lab.id(),entry.getValue()));}catch(Exception ignored){} }
     out.putString("preset", activePreset == null ? "" : activePreset.id);
     out.putString("category", category);
     out.putString("search", search.getText().toString());
@@ -328,6 +342,8 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     if (saved == null)
       return;
     try {
+      lessonIndex=saved.getInt("lightLesson",-1);updateLessonControls();
+      for(int i=0;i<LightLesson.TITLES.length;i++) if(saved.containsKey("lessonSlide"+i))lessonScenes.put(i,SceneJson.decode(lab.id(),saved.getString("lessonSlide"+i)));
       Scene restored = SceneJson.decode(lab.id(), saved.getString("scene"));
       Scene baseline = SceneJson.decode(lab.id(), saved.getString("baseline"));
       activePreset = null;
@@ -416,6 +432,41 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, dp(48));
     if (row.getChildCount() > 0) p.leftMargin = dp(6);
     row.addView(button, p);
+  }
+  public void startLightLesson() { lessonIndex=0;openLessonSlide(); }
+  private void updateLessonControls() {
+    if(slideLabel==null)return;
+    for(TextView view:new TextView[]{slideLabel,slidePrevious,slideNext,slideCheck}) view.setVisibility(lessonIndex<0?GONE:VISIBLE);
+    if(lessonIndex>=0) { slideLabel.setText((lessonIndex+1)+" / "+LightLesson.TITLES.length);slidePrevious.setEnabled(lessonIndex>0);slideNext.setEnabled(lessonIndex<LightLesson.TITLES.length-1);slideCheck.setVisibility(lessonIndex==6?VISIBLE:GONE); }
+  }
+  private void changeSlide(int delta) {
+    if(lessonIndex<0)return;int next=lessonIndex+delta;if(next<0 || next>=LightLesson.TITLES.length)return;
+    lessonScenes.put(lessonIndex,session.snapshot());lessonIndex=next;openLessonSlide();
+  }
+  private void openLessonSlide() {
+    pause();field.cancelAllTools();field.tool=LabTool.SELECT;field.selectedId=null;field.answerRays=Collections.emptyList();
+    session.open(lessonScenes.getOrDefault(lessonIndex,LightLesson.scene(lessonIndex)));hideResizePanels();resetPlots();updateLessonControls();refreshToolButtons();
+    post(()->{field.lessonCamera(); if(!session.scene().state.containsKey("canvas.note.lesson.length")) {
+      session.apply(scene->CanvasContent.note(scene,"lesson",LightLesson.TEXT[lessonIndex],field.worldX(dp(24)),field.worldY(dp(65))));
+    } field.invalidate();});
+  }
+  private void checkLightTask() {
+    if(lessonIndex!=6)return;
+    boolean correct=CanvasContent.matches(CanvasContent.rays(session.scene()),LightLesson.answer(),.008);
+    field.answerRays=LightLesson.answer();field.invalidate();
+    info(correct?"Правильно!":"Порівняй побудову",(correct?"Обидва промені побудовано правильно. ":"Почни в джерелі, доведи промінь до дзеркала й побудуй відбитий промінь. ")+"Зелений — правильна побудова. Кути від нормалі однакові. Свою побудову можна скасувати кнопкою ↶.");
+  }
+  private void textCard() {
+    pause(); List<String> ids=CanvasContent.notes(session.scene()); List<String> names=new ArrayList<>();names.add("Додати текст");
+    for(String id:ids) names.add(CanvasContent.text(session.scene(),id).split("\n")[0]);
+    new AlertDialog.Builder(getContext()).setTitle("Текст на полотні").setItems(names.toArray(new String[0]),(dialog,index)->{
+      String id=index==0?UUID.randomUUID().toString():ids.get(index-1); EditText input=new EditText(getContext());input.setMinLines(3);input.setMaxLines(10);input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(1000)});
+      input.setText(index==0?"":CanvasContent.text(session.scene(),id));
+      new AlertDialog.Builder(getContext()).setTitle("Текстова плашка").setView(input).setNegativeButton("Скасувати",null).setPositiveButton("Зберегти",(a,b)->{
+        String prefix="canvas.note."+id+".";double x=session.scene().state.getOrDefault(prefix+"x",field.worldX(dp(24))), y=session.scene().state.getOrDefault(prefix+"y",field.worldY(dp(70+ids.size()*32)));
+        edit(scene->CanvasContent.note(scene,id,input.getText().toString(),x,y));
+      }).show();
+    }).setNegativeButton("Закрити",null).show();
   }
   private void hideResizePanels() { drawer.setVisibility(GONE); inspector.setVisibility(GONE); }
   private void refreshToolButtons() {
@@ -680,6 +731,12 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
     }
   }
   public void selected(String id) {
+    if(id!=null && !id.startsWith("@connection:")) {
+      SceneObject object=session.scene().object(id);
+      String property=object.typeId.equals("circuits:switch") || (lab.id().equals("circuits") && object.typeId.equals("switch"))?"closed":null;
+      if((object.typeId.startsWith("optics:") || lab.id().equals("optics")) && object.properties.containsKey("enabled")) property="enabled";
+      if(property!=null && !object.locked) { String key=property;session.apply(Commands.property(id,spec(object.typeId).property(key),!Boolean.TRUE.equals(object.properties.get(key))));field.invalidate(); }
+    }
     if (!java.util.Objects.equals(inspectorObject, id)) { inspectorDescription = false; inspectorObject = id; }
     field.selectedId = id;
     if (id != null && !id.startsWith("@connection:")) {

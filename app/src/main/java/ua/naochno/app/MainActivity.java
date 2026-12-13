@@ -270,7 +270,7 @@ public final class MainActivity extends Activity {
     private void showLesson(){setPage(new ChemistryLesson(this,()->{screen=Screen.TOPICS;render();}));}
     private void showChemistrySandbox(){chemistrySandbox=new ChemistrySandbox(this,()->{screen=Screen.SANDBOX;render();});setPage(chemistrySandbox);}
     private void showPhysicsLab(){
-        if(physicsLabId.equals("unified")){physicsWorkspace=new PhysicsWorkspace(this,new UnifiedLab(),()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();});setPage(physicsWorkspace);return;}
+        if(physicsLabId.equals("unified")){physicsWorkspace=new PhysicsWorkspace(this,new UnifiedLab(),()->{screen=physicsFromTopic?Screen.TOPICS:Screen.SANDBOX;render();});if(physicsFromTopic&&grade==9&&physicsTopicIndex==3)physicsWorkspace.startLightLesson();setPage(physicsWorkspace);return;}
         for(PhysicsLab lab:PhysicsRegistry.labs())if(lab.id().equals(physicsLabId)){
             physicsWorkspace=new PhysicsWorkspace(this,lab,()->{screen=Screen.PHYSICS_CATALOG;render();});setPage(physicsWorkspace);return;
         }

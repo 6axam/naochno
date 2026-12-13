@@ -3,6 +3,7 @@ package ua.naochno.app.physics.core.ui;
 import android.content.Context;
 import android.graphics.*;
 import android.view.*;
+import ua.naochno.app.physics.lessons.CanvasContent;
 import ua.naochno.app.SandboxViewport;
 import ua.naochno.app.physics.core.*;
 
@@ -35,6 +36,9 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   private boolean cameraInitialized;
   private Scene preview;
   private SceneObject moving;
+  private double rayStartX,rayStartY,rayEndX,rayEndY;
+  private boolean drawingRay;
+  java.util.List<double[]> answerRays=java.util.Collections.emptyList();
   private SceneObject resizing;
   private ResizeGeometry.Handle resizeHandle;
   private SceneObject rotationCandidate, rotating;
@@ -152,11 +156,16 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   void cancelAllTools() {
     cancelTool();
     for (LabTool tool : moduleTools) tool.cancel();
-    cancelPreview();
+    cancelPreview(); drawingRay=false;
     rotationCandidate = null;
     rotating = null;
     consumeMultiTouch = false;
     invalidate();
+  }
+  void lessonCamera() {
+    cancelAllTools(); viewport.reset();
+    float scale=Math.min(18f, Math.min((getWidth()-dp(80))/(dp(220)*.22f),(getHeight()*.42f)/(dp(220)*.12f)));
+    viewport.zoomAround(Math.max(.5f,scale),0,0); viewport.panBy(getWidth()*.1f,getHeight()*.52f); invalidate();
   }
   void resetCamera() {
     cancelAllTools();
@@ -223,7 +232,6 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       consumeMultiTouch = true;
       multiple = true;
       selectedId = target.id;
-      listener.editing();
       invalidate();
       return true;
     }
@@ -253,7 +261,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       }
       rotating = null;
       cancelPreview();
-      listener.changed();
+      if(rotationChanged) listener.changed();
       invalidate();
     } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
       rotating = null;
@@ -318,6 +326,18 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     }
     paint.setStyle(Paint.Style.STROKE);
     renderer.draw(c, preview == null ? session.scene() : preview, this, selectedId, values);
+    for(double[] ray:CanvasContent.rays(session.scene())) drawUserRay(c,ray,0xffbd603b);
+    for(double[] ray:answerRays) drawUserRay(c,ray,0xff268644);
+    if(drawingRay) drawUserRay(c,new double[]{rayStartX,rayStartY,rayEndX,rayEndY},0xffbd603b);
+    for(String id:CanvasContent.notes(session.scene())) {
+      String prefix="canvas.note."+id+".";
+      float nx=x(session.scene().state.get(prefix+"x")),ny=y(session.scene().state.get(prefix+"y"));
+      android.text.TextPaint tp=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);tp.setColor(0xff263c54);tp.setTextSize(dp(14));
+      int width=(int)Math.min(dp(420),Math.max(dp(180),getWidth()-dp(75)));
+      android.text.StaticLayout layout=new android.text.StaticLayout(CanvasContent.text(session.scene(),id),tp,width,android.text.Layout.Alignment.ALIGN_NORMAL,1.12f,0,false);
+      paint.setStyle(Paint.Style.FILL);paint.setColor(0xf2e8f0fc);c.drawRoundRect(nx-dp(10),ny-dp(8),nx+width+dp(10),ny+layout.getHeight()+dp(8),dp(12),dp(12),paint);
+      c.save();c.translate(nx,ny);layout.draw(c);c.restore();
+    }
     if (tool == LabTool.RESIZE && selectedId != null && !selectedId.startsWith("@connection:")) {
       try {
         SceneObject object = (preview == null ? session.scene() : preview).object(selectedId);
@@ -353,6 +373,13 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     paint.setTextSize(dp(12));
     c.drawText("Видалити", tx - dp(28), ty + dp(32), paint);
   }
+  private void drawUserRay(Canvas c,double[] r,int color) {
+    float ax=x(r[0]),ay=y(r[1]),bx=x(r[2]),by=y(r[3]);
+    paint.setStyle(Paint.Style.STROKE);paint.setColor(color);paint.setStrokeWidth(dp(2.5f));c.drawLine(ax,ay,bx,by,paint);
+    double angle=Math.atan2(by-ay,bx-ax);float mx=(ax+bx)/2,my=(ay+by)/2;
+    c.drawLine(mx,my,mx-(float)Math.cos(angle-.5)*dp(8),my-(float)Math.sin(angle-.5)*dp(8),paint);
+    c.drawLine(mx,my,mx-(float)Math.cos(angle+.5)*dp(8),my-(float)Math.sin(angle+.5)*dp(8),paint);
+  }
   private String axisNumber(double metres) {
     double cm = metres * 100;
     if (Math.abs(cm) >= 1e7) return String.format(java.util.Locale.ROOT, "%.2e", cm);
@@ -379,6 +406,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
       zoom.onTouchEvent(e);
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
+          if(tool==LabTool.RAY) { drawingRay=true;rayStartX=rayEndX=snap(worldX(x));rayStartY=rayEndY=snap(worldY(y));listener.editing();return true; }
           if (tool == LabTool.RESIZE) {
             if (selectedId != null && !selectedId.startsWith("@connection:")) {
               try {
@@ -422,8 +450,6 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           }
           String hit =
               tool == LabTool.SELECT ? renderer.hitTest(session.scene(), this, x, y) : null;
-          if (hit != null)
-            listener.editing();
           moving = hit == null ? null : session.scene().object(hit);
           String wire = hit == null && tool == LabTool.SELECT
               ? renderer.hitConnection(session.scene(), this, x, y)
@@ -437,6 +463,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           invalidate();
           return true;
         case MotionEvent.ACTION_MOVE:
+          if(tool==LabTool.RAY && drawingRay) { rayEndX=snap(worldX(x));rayEndY=snap(worldY(y));invalidate();return true; }
           if (tool == LabTool.RESIZE) {
             if (resizing != null && resizeHandle != null) {
               PropertySpec property=listener.resizeProperty(resizing, resizeHandle.property);
@@ -474,6 +501,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
           lastY = y;
           return true;
         case MotionEvent.ACTION_UP:
+          if(tool==LabTool.RAY) { if(drawingRay && Math.hypot(rayEndX-rayStartX,rayEndY-rayStartY)>.001) session.apply(s->CanvasContent.ray(s,rayStartX,rayStartY,rayEndX,rayEndY)); drawingRay=false;listener.changed();invalidate();return true; }
           if (tool == LabTool.RESIZE) {
             if (resizing != null && resizeHandle != null && preview != null) {
               PropertySpec property=listener.resizeProperty(resizing, resizeHandle.property);
@@ -483,10 +511,11 @@ final class PhysicsField extends View implements LabRenderer.Projection {
             resizing=null; resizeHandle=null; invalidate(); return true;
           }
           if (gestureTool != null) {
+            Scene before=session.scene();
             gestureTool.input(input(LabTool.Input.Action.UP, x, y), session);
             gestureTool = null;
             handleId = null;
-            listener.changed();
+            if(session.scene()!=before) listener.changed();
             invalidate();
             return true;
           }

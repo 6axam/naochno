@@ -31,6 +31,7 @@ public interface LabTool {
   }
   LabTool SELECT = new Builtin("select", "Вибір");
   LabTool PAN = new Builtin("pan", "Переміщення");
+  LabTool RAY = new Builtin("draw-ray", "Промінь");
   LabTool RESIZE = new Builtin("resize", "Зміна");
   final class Builtin implements LabTool {
     private final String id, label;
