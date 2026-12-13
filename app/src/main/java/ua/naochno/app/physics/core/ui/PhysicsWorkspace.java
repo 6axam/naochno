@@ -910,6 +910,7 @@ public final class PhysicsWorkspace extends FrameLayout implements PhysicsField.
   }
   public PropertySpec resizeProperty(SceneObject object, String property) { return spec(object.typeId).property(property); }
   public String labId() { return lab.id(); }
+  public double animationTime() { return simulationTime; }
   public boolean movable(SceneObject object) {
     return spec(object.typeId).capabilities.contains(ObjectSpec.Capability.MOVE);
   }

@@ -33,11 +33,14 @@ public final class CircuitsUi implements LabUi {
     return .005;
   }
   public List<DisplayOption> displayOptions() {
-    return Collections.singletonList(new DisplayOption("current", "Напрям умовного струму", false));
+    return Arrays.asList(new DisplayOption("flow-dots", "Рух зарядів", true),
+        new DisplayOption("electrons", "Напрям електронів (вимкнено — умовний струм)", true),
+        new DisplayOption("current", "Стрілки умовного струму", false));
   }
   public void setDisplayOption(String id, boolean enabled) {
-    if (id.equals("current"))
-      renderer.showCurrent = enabled;
+    if (id.equals("current")) renderer.showCurrent = enabled;
+    if (id.equals("flow-dots")) renderer.showDots = enabled;
+    if (id.equals("electrons")) renderer.electrons = enabled;
   }
   public double rotationStepRadians() {
     return Math.PI / 2;
@@ -288,7 +291,10 @@ public final class CircuitsUi implements LabUi {
     Map<String, WirePolarity.Pole> polarities = Collections.emptyMap();
     final Map<String, double[][]> pins = new LinkedHashMap<>();
     CircuitSolver.Result solved;
-    boolean showCurrent;
+    boolean showCurrent, showDots=true, electrons=true;
+    Map<String,Double> wireCurrents=Collections.emptyMap();
+    final Map<String,Double> dotPhases=new HashMap<>();
+    double lastAnimationTime=Double.NaN;
     Projection projection;
     double pinTolerance() { return projection == null ? .01 : projection.dp(22) / projection.pixelsPerMetre(); }
     Set<String> externalBodies = Collections.emptySet();
@@ -311,6 +317,7 @@ public final class CircuitsUi implements LabUi {
       labels.clear();
       pins.clear();
       solved = new CircuitSolver().solve(scene);
+      wireCurrents = WireCurrents.calculate(scene, solved);
       polarities = WirePolarity.classify(scene);
       int index = 0;
       for (Scene.Connection c : scene.connections)
@@ -348,6 +355,14 @@ public final class CircuitsUi implements LabUi {
           c.drawLine(p.x(points[i - 1][0]), p.y(points[i - 1][1]), p.x(points[i][0]),
               p.y(points[i][1]), paint);
       }
+      double flowDt=0;
+      if (showDots) {
+        double now=p.animationTime();
+        double dt=Double.isNaN(lastAnimationTime) || now<lastAnimationTime ? 0 : Math.min(.2,now-lastAnimationTime);
+        lastAnimationTime=now; flowDt=dt;
+        for (Map.Entry<String,double[][]> entry:routes.entrySet())
+          drawFlow(c,p,"wire:"+entry.getKey(),entry.getValue(),wireCurrents.getOrDefault(entry.getKey(),0d),dt);
+      } else lastAnimationTime=p.animationTime();
       if (pendingStart != null) {
         int k = pendingStart.lastIndexOf(':');
         try {
@@ -484,6 +499,33 @@ public final class CircuitsUi implements LabUi {
           paint.setColor(0xff5a7eb5);
           c.drawCircle(p.x(v[0]), p.y(v[1]), p.dp(4), paint);
         }
+      }
+      if (showDots) for (SceneObject object:scene.objects) {
+        if (CircuitSolver.onePin(object) || externalBodies.contains(object.id)) continue;
+        CircuitSolver.Reading reading=solved.readings.get(object.id);
+        if(reading!=null) drawFlow(c,p,"object:"+object.id,pins.get(object.id),reading.current,flowDt);
+      }
+    }
+    private void drawFlow(Canvas canvas, Projection p, String id, double[][] points, double current, double dt) {
+      if(points==null || points.length<2) return;
+      double sign=electrons?-1:1;
+      double speed=Math.abs(current)<1e-12 ? 0 : Math.min(100,12+38*Math.log1p(Math.abs(current)*10));
+      double phase=dotPhases.getOrDefault(id,0d)+Math.signum(current)*sign*speed*dt;
+      phase=((phase%18)+18)%18; dotPhases.put(id,phase);
+      float spacing=p.dp(18), offset=(float)(phase*p.dp(1)), total=0;
+      for(int i=1;i<points.length;i++) total+=(float)Math.hypot(p.x(points[i][0])-p.x(points[i-1][0]),p.y(points[i][1])-p.y(points[i-1][1]));
+      if(spacing<=0 || total<=0) return;
+      paint.setStyle(Paint.Style.FILL); paint.setColor(0xffffc135);
+      float accumulated=0; int drawn=0;
+      for(int i=1;i<points.length;i++) {
+        float ax=p.x(points[i-1][0]), ay=p.y(points[i-1][1]), bx=p.x(points[i][0]), by=p.y(points[i][1]);
+        float length=(float)Math.hypot(bx-ax,by-ay); if(length<.01f) continue;
+        float first=offset+(float)Math.ceil((accumulated-offset)/spacing)*spacing;
+        for(float distance=first;distance<accumulated+length && drawn<300;distance+=spacing) {
+          float t=(distance-accumulated)/length;
+          canvas.drawCircle(ax+(bx-ax)*t,ay+(by-ay)*t,p.dp(2.5f),paint); drawn++;
+        }
+        accumulated+=length;
       }
     }
     private void lampTerminals(Canvas c, Projection p, double[][] terminals) {

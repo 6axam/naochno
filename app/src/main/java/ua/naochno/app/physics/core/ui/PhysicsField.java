@@ -17,6 +17,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
     void editing();
     PropertySpec resizeProperty(SceneObject object, String property);
     String labId();
+    double animationTime();
   }
   private final LabSession session;
   private final LabRenderer renderer;
@@ -80,6 +81,7 @@ final class PhysicsField extends View implements LabRenderer.Projection {
   public float dp(float n) {
     return density * n;
   }
+  public double animationTime() { return listener.animationTime(); }
   public float pixelsPerMetre() {
     return (float) (dp(220) * viewport.getScale() / metresPerUnit);
   }

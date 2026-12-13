@@ -28,5 +28,6 @@ public interface LabRenderer {
     double worldY(float screenY);
     float pixelsPerMetre();
     float dp(float value);
+    default double animationTime() { return 0; }
   }
 }
